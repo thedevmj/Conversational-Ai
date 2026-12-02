@@ -2,5 +2,22 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Environment files / secrets (never commit)
 .env
-.env.local
+.env.*
+.env*.local
+!.env.example
+!.env.*.example
+
+# Common secret/key material
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*secret*
+*secrets*
+*credential*
+*credentials*

@@ -2,4 +2,10 @@ node_modules/
 .next/
 out/
 *.tsbuildinfo
+
+# Environment files / secrets (never commit)
+.env
+.env.*
 .env*.local
+!.env.example
+!.env.*.example
