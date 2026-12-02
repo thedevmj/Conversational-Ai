@@ -1,0 +1,1521 @@
+tag,pattern,response
+shop_cancel_order,Cancel cancel cancel order order.,I can help cancel that order.
+shop_shipping_delay,Why is why why delivery why why delivery delivery.,Sorry about the delay — I'd check the tracking details.
+shop_exchange,I do shirt this how i.,I can start an exchange for you.
+shop_cancel_order,Please booking cancel please please booking.,I can help cancel that order.
+shop_refund,Initiate initiate refund initiate process initiate initiate refund process.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Use gift how to to how to.,Gift card details are available in your account.
+shop_order_status,Is is order where is.,Let me check the status of that order for you.
+shop_damaged_product,Damaged damaged item is is item.,I'm sorry the item arrived damaged. We can replace it.
+shop_complaint,Very disappointed disappointed disappointed disappointed disappointed disappointed very.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,Shipped my is shipped.,Let me check the status of that order for you.
+shop_damaged_product,Product a faulty a product a a got faulty.,I'm sorry the item arrived damaged. We can replace it.
+shop_gift_card_query,Not voucher not voucher working gift.,Gift card details are available in your account.
+shop_invoice_request,Want want want tax invoice my want my.,Your invoice is available in your account.
+shop_shipping_delay,Is late late shipment late late is shipment.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,Still for for delivery delivery waiting for.,I'll check where your package is.
+shop_technical_issue,Loading page loading properly loading.,"Try refreshing first, then describe the error you see."
+shop_payment_issue,Transaction checkout on checkout on.,Let's sort out the payment problem.
+shop_technical_issue,Keeps keeps app keeps.,"Try refreshing first, then describe the error you see."
+shop_refund,Refund refund my need last last.,Refunds are usually processed within a few business days.
+shop_cancel_order,The want cancel cancel to product cancel to.,I can help cancel that order.
+shop_change_address,Entered entered entered address entered address entered address wrong.,I can help update the delivery address.
+shop_shipping_delay,Is is shipment shipment.,Sorry about the delay — I'd check the tracking details.
+shop_invoice_request,Tax want want want.,Your invoice is available in your account.
+shop_cancel_order,Can can cancel can can it cancel.,I can help cancel that order.
+shop_refund,Initiate refund refund initiate refund refund refund process.,Refunds are usually processed within a few business days.
+shop_account_issue,Accessible accessible profile not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Entered wrong wrong address wrong wrong address.,I can help update the delivery address.
+shop_damaged_product,Broken product broken received.,I'm sorry the item arrived damaged. We can replace it.
+shop_return,Item item item item return for process for return.,You can return unused items within the return window.
+shop_account_issue,Can'T login account my login my my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,The exchange want to want the want to want.,I can start an exchange for you.
+shop_wrong_item_received,What bought order bought order doesn't what i.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,To invoice download download how how.,Your invoice is available in your account.
+shop_product_not_received,In lost lost in lost lost package in lost.,I'll check where your package is.
+shop_change_address,Entered wrong wrong entered.,I can help update the delivery address.
+shop_shipping_delay,Shipment shipment late late late is shipment late.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,Is missing is my missing parcel.,I'll check where your package is.
+shop_exchange,Shirt how how how exchange.,I can start an exchange for you.
+shop_invoice_request,Receipt receipt receipt request request request.,Your invoice is available in your account.
+shop_shipping_delay,Reported reported shipping issue shipping shipping.,Sorry about the delay — I'd check the tracking details.
+shop_exchange,Process exchange please process process.,I can start an exchange for you.
+shop_return,Return item this return.,You can return unused items within the return window.
+shop_return,Shoes return how how.,You can return unused items within the return window.
+shop_wrong_item_received,Match bought bought order match i.,I'm sorry you got the wrong item. We'll fix that.
+shop_refund,Not received yet yet received.,Refunds are usually processed within a few business days.
+shop_others,There there there there hi there.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,Defective do defective defective to what defective.,I'm sorry the item arrived damaged. We can replace it.
+shop_wrong_item_received,Item item sent item wrong sent item.,I'm sorry you got the wrong item. We'll fix that.
+shop_payment_issue,Payment going not not payment through.,Let's sort out the payment problem.
+shop_payment_issue,On error checkout on checkout transaction checkout.,Let's sort out the payment problem.
+shop_feedback,Website website awesome website awesome.,Thanks for the feedback - that helps us improve.
+shop_shipping_delay,Issue reported shipping reported shipping shipping issue.,Sorry about the delay — I'd check the tracking details.
+shop_gift_card_query,Check balance balance balance balance card gift balance.,Gift card details are available in your account.
+shop_wrong_item_received,What what order bought what i doesn't.,I'm sorry you got the wrong item. We'll fix that.
+shop_exchange,Exchange do exchange i this do.,I can start an exchange for you.
+shop_complaint,Worst customer worst worst customer customer customer customer customer.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,Get my refund my get will.,Refunds are usually processed within a few business days.
+shop_cancel_order,To order an an to how how to cancel.,I can help cancel that order.
+shop_product_not_received,For delivery for the.,I'll check where your package is.
+shop_refund,For refund my need last last need.,Refunds are usually processed within a few business days.
+shop_wrong_item_received,Wrong delivered delivered item item delivered wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,Invoice tax invoice tax invoice.,Your invoice is available in your account.
+shop_shipping_delay,Issue reported issue reported issue reported reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Order order is order is where.,Let me check the status of that order for you.
+shop_feedback,Excellent excellent excellent excellent delivery excellent excellent experience.,Thanks for the feedback - that helps us improve.
+shop_technical_issue,App keeps keeps keeps app keeps.,"Try refreshing first, then describe the error you see."
+shop_account_issue,Website login website on issue website issue issue website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_not_received,For the the delivery for waiting for.,I'll check where your package is.
+shop_order_status,Not delivered not order not order delivered.,Let me check the status of that order for you.
+shop_complaint,Delivery with with bad.,I'm sorry to hear that. Let me pass this to support.
+shop_complaint,I have i have i have complaint.,I'm sorry to hear that. Let me pass this to support.
+shop_account_issue,Profile accessible not accessible not accessible profile.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_damaged_product,Item item damaged item item item damaged.,I'm sorry the item arrived damaged. We can replace it.
+shop_change_address,Entered entered address wrong entered address address entered wrong.,I can help update the delivery address.
+shop_feedback,Website awesome awesome website website.,Thanks for the feedback - that helps us improve.
+shop_order_status,Package shipped my package is package package is shipped.,Let me check the status of that order for you.
+shop_technical_issue,Issues issues technical facing technical technical facing technical facing.,"Try refreshing first, then describe the error you see."
+shop_order_status,Order where order my order my is.,Let me check the status of that order for you.
+shop_change_address,Location to location change change change shipping to.,I can help update the delivery address.
+shop_exchange,Product want product to exchange the.,I can start an exchange for you.
+shop_exchange,Exchange exchange product exchange exchange product product.,I can start an exchange for you.
+shop_refund,My will when refund when my i my my.,Refunds are usually processed within a few business days.
+shop_product_query,This is this this is phone this phone.,I can answer product questions. Tell me which product and what you would like to know.
+shop_feedback,The product loved product loved loved loved.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,Not after payment after order.,Let's sort out the payment problem.
+shop_feedback,Loved the product the product product loved the.,Thanks for the feedback - that helps us improve.
+shop_shipping_delay,Shipping issue shipping reported issue reported.,Sorry about the delay — I'd check the tracking details.
+shop_gift_card_query,Not working gift gift voucher.,Gift card details are available in your account.
+shop_feedback,The loved loved product the product the loved.,Thanks for the feedback - that helps us improve.
+shop_account_issue,On login website website login login on issue on.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Update my my my address address update my my.,I can help update the delivery address.
+shop_complaint,Service worst worst customer worst.,I'm sorry to hear that. Let me pass this to support.
+shop_cancel_order,Cancel how cancel an cancel.,I can help cancel that order.
+shop_exchange,To the the exchange.,I can start an exchange for you.
+shop_technical_issue,Crashing crashing keeps keeps crashing keeps.,"Try refreshing first, then describe the error you see."
+shop_others,Contact contact contact contact contact care customer care care.,Tell me a bit more and I'll do my best to help.
+shop_exchange,Product request request request exchange exchange product product.,I can start an exchange for you.
+shop_exchange,The the want to the product exchange want.,I can start an exchange for you.
+shop_refund,Get my will get i will.,Refunds are usually processed within a few business days.
+shop_exchange,Exchange product product exchange exchange to want want exchange.,I can start an exchange for you.
+shop_return,Do shoes the return i do do shoes.,You can return unused items within the return window.
+shop_refund,Process process initiate process refund initiate refund.,Refunds are usually processed within a few business days.
+shop_exchange,Please process please exchange process please process please exchange.,I can start an exchange for you.
+shop_product_query,Of are are features features what bag bag features.,I can answer product questions. Tell me which product and what you would like to know.
+shop_feedback,The loved product loved product.,Thanks for the feedback - that helps us improve.
+shop_others,Care care contact customer customer care customer.,Tell me a bit more and I'll do my best to help.
+shop_product_query,Bag are this the bag.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,This does wireless charging support wireless charging support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_damaged_product,Broken broken broken broken received received product broken.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,It you you you it you.,I can help cancel that order.
+shop_change_address,My update my my address.,I can help update the delivery address.
+shop_gift_card_query,Redeem coupon redeem redeem coupon coupon redeem coupon.,Gift card details are available in your account.
+shop_return,To my return product product product.,You can return unused items within the return window.
+shop_return,Shirt this shirt return return this i.,You can return unused items within the return window.
+shop_technical_issue,Crashing crashing keeps app keeps crashing.,"Try refreshing first, then describe the error you see."
+shop_exchange,How do how do how i i do.,I can start an exchange for you.
+shop_damaged_product,Faulty product got got product faulty got.,I'm sorry the item arrived damaged. We can replace it.
+shop_invoice_request,Send me me me send bill bill the send.,Your invoice is available in your account.
+shop_gift_card_query,Working working voucher working not voucher voucher working.,Gift card details are available in your account.
+shop_shipping_delay,Package not not not on package time not.,Sorry about the delay — I'd check the tracking details.
+shop_exchange,Exchange the the want.,I can start an exchange for you.
+shop_invoice_request,Tax invoice invoice invoice want invoice want want my.,Your invoice is available in your account.
+shop_cancel_order,My order my cancel my.,I can help cancel that order.
+shop_feedback,Great great service great great great service service great.,Thanks for the feedback - that helps us improve.
+shop_refund,Yet yet not yet not yet received not.,Refunds are usually processed within a few business days.
+shop_product_not_received,For still the waiting the.,I'll check where your package is.
+shop_product_query,Charging charging this wireless does support support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_damaged_product,With defective item what to what.,I'm sorry the item arrived damaged. We can replace it.
+shop_return,Process this this this for this this return return.,You can return unused items within the return window.
+shop_wrong_item_received,Got wrong got product.,I'm sorry you got the wrong item. We'll fix that.
+shop_wrong_item_received,Match match bought i what.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,Download how to how to to invoice how to.,Your invoice is available in your account.
+shop_gift_card_query,Card gift card check card check balance gift.,Gift card details are available in your account.
+shop_product_query,Are what this features of of.,I can answer product questions. Tell me which product and what you would like to know.
+shop_damaged_product,Condition product arrived condition bad arrived condition in in.,I'm sorry the item arrived damaged. We can replace it.
+shop_damaged_product,Received received product received product received.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,Customer care contact care contact.,Tell me a bit more and I'll do my best to help.
+shop_return,The do do do how the return.,You can return unused items within the return window.
+shop_return,To my return i.,You can return unused items within the return window.
+shop_others,What your your name your is your what.,Tell me a bit more and I'll do my best to help.
+shop_complaint,Disappointed very very disappointed very disappointed very very.,I'm sorry to hear that. Let me pass this to support.
+shop_product_not_received,Didn'T the get didn't product.,I'll check where your package is.
+shop_complaint,Have a have complaint i a complaint a.,I'm sorry to hear that. Let me pass this to support.
+shop_product_not_received,Get product get product didn't the.,I'll check where your package is.
+shop_refund,Not received not refund yet refund yet.,Refunds are usually processed within a few business days.
+shop_wrong_item_received,Wrong product wrong got.,I'm sorry you got the wrong item. We'll fix that.
+shop_others,Need need i i.,Tell me a bit more and I'll do my best to help.
+shop_others,Care care customer care contact contact contact.,Tell me a bit more and I'll do my best to help.
+shop_return,Initiate to a to need.,You can return unused items within the return window.
+shop_refund,For last my last order order last my my.,Refunds are usually processed within a few business days.
+shop_others,Customer customer care contact.,Tell me a bit more and I'll do my best to help.
+shop_complaint,The with with unsatisfied product the.,I'm sorry to hear that. Let me pass this to support.
+shop_shipping_delay,Why delivery delayed why delivery is is.,Sorry about the delay — I'd check the tracking details.
+shop_technical_issue,Not working working not website.,"Try refreshing first, then describe the error you see."
+shop_shipping_delay,Package on package package.,Sorry about the delay — I'd check the tracking details.
+shop_payment_issue,Going not not not through payment not not.,Let's sort out the payment problem.
+shop_invoice_request,To download how to download how to how how.,Your invoice is available in your account.
+shop_refund,Will when i i when get.,Refunds are usually processed within a few business days.
+shop_invoice_request,Tax invoice invoice want invoice want.,Your invoice is available in your account.
+shop_others,Hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_refund,Process refund initiate initiate initiate process refund.,Refunds are usually processed within a few business days.
+shop_damaged_product,Got product got faulty faulty a a.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Why delayed why delivery delivery why delayed.,Sorry about the delay — I'd check the tracking details.
+shop_change_address,Delivery address address to need need delivery.,I can help update the delivery address.
+shop_exchange,Exchange please process please.,I can start an exchange for you.
+shop_account_issue,Password help password password password help password forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_invoice_request,Tax invoice tax my want my want my.,Your invoice is available in your account.
+shop_account_issue,Profile accessible accessible not not not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_complaint,Complaint a i complaint a i a a complaint.,I'm sorry to hear that. Let me pass this to support.
+shop_feedback,Excellent experience delivery experience delivery excellent excellent delivery.,Thanks for the feedback - that helps us improve.
+shop_cancel_order,Cancel an to order to an an how.,I can help cancel that order.
+shop_shipping_delay,Is shipment shipment late shipment late is late late.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Please my booking cancel my my please.,I can help cancel that order.
+shop_payment_issue,Not not through through.,Let's sort out the payment problem.
+shop_account_issue,Profile accessible not profile profile accessible not accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_damaged_product,Arrived product product condition product.,I'm sorry the item arrived damaged. We can replace it.
+shop_damaged_product,Condition condition product arrived bad product arrived product condition.,I'm sorry the item arrived damaged. We can replace it.
+shop_complaint,Service worst customer customer service worst customer worst service.,I'm sorry to hear that. Let me pass this to support.
+shop_shipping_delay,Shipment shipment late late late shipment late is.,Sorry about the delay — I'd check the tracking details.
+shop_refund,For refund for my order last last need.,Refunds are usually processed within a few business days.
+shop_shipping_delay,Shipment is is late late is.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Not yet not yet order.,Let me check the status of that order for you.
+shop_payment_issue,Payment through through through through not not not.,Let's sort out the payment problem.
+shop_product_not_received,Delivery waiting still delivery delivery the the.,I'll check where your package is.
+shop_feedback,Satisfied purchase with purchase purchase.,Thanks for the feedback - that helps us improve.
+shop_feedback,Great great great great service service service service.,Thanks for the feedback - that helps us improve.
+shop_cancel_order,Order cancel cancel cancel my.,I can help cancel that order.
+shop_payment_issue,But money missing but money but debited money but.,Let's sort out the payment problem.
+shop_return,I return do the return i shoes return the.,You can return unused items within the return window.
+shop_others,Customer customer customer customer care contact contact care.,Tell me a bit more and I'll do my best to help.
+shop_payment_issue,Not after order confirmed after order not.,Let's sort out the payment problem.
+shop_payment_issue,Deducted payment money but money money deducted.,Let's sort out the payment problem.
+shop_account_issue,Locked locked account account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,Shoes do do i the.,You can return unused items within the return window.
+shop_damaged_product,Item damaged item is damaged damaged item item.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,Cancel cancel cancel product to want the.,I can help cancel that order.
+shop_feedback,Purchase the purchase the satisfied the purchase.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,Error transaction error error error on transaction error error.,Let's sort out the payment problem.
+shop_product_not_received,Received not received yet item received not.,I'll check where your package is.
+shop_gift_card_query,Card gift card how gift gift how how.,Gift card details are available in your account.
+shop_product_not_received,Lost transit package package lost lost lost.,I'll check where your package is.
+shop_gift_card_query,Not not voucher not.,Gift card details are available in your account.
+shop_shipping_delay,Delayed why why delivery delayed why.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Cancel can cancel cancel it can.,I can help cancel that order.
+shop_return,Shirt return shirt return can.,You can return unused items within the return window.
+shop_exchange,This this exchange do do how this.,I can start an exchange for you.
+shop_invoice_request,Invoice download how how how.,Your invoice is available in your account.
+shop_account_issue,Forgot password password help password password forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,Exchange the product want product the exchange the.,I can start an exchange for you.
+shop_damaged_product,What defective with with defective what with.,I'm sorry the item arrived damaged. We can replace it.
+shop_technical_issue,Properly loading not page.,"Try refreshing first, then describe the error you see."
+shop_refund,To refund refund refund to a.,Refunds are usually processed within a few business days.
+shop_change_address,Wrong address address wrong address address address wrong address.,I can help update the delivery address.
+shop_wrong_item_received,Item delivered wrong delivered wrong delivered delivered wrong wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Keeps keeps keeps keeps app crashing keeps crashing crashing.,"Try refreshing first, then describe the error you see."
+shop_cancel_order,Cancel the want cancel cancel to.,I can help cancel that order.
+shop_product_not_received,Parcel is is missing missing.,I'll check where your package is.
+shop_shipping_delay,Late is shipment shipment shipment.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Please please cancel cancel my please booking please.,I can help cancel that order.
+shop_gift_card_query,Code code apply apply code promo code.,Gift card details are available in your account.
+shop_technical_issue,Facing issues technical issues facing technical facing technical.,"Try refreshing first, then describe the error you see."
+shop_complaint,Have i i i have have have i.,I'm sorry to hear that. Let me pass this to support.
+shop_wrong_item_received,Item wrong item wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_damaged_product,In in condition bad bad product product arrived.,I'm sorry the item arrived damaged. We can replace it.
+shop_return,Return i can this return can can.,You can return unused items within the return window.
+shop_order_status,Shipped package is shipped is shipped my.,Let me check the status of that order for you.
+shop_feedback,Product product loved the product the product.,Thanks for the feedback - that helps us improve.
+shop_change_address,My update update update my update.,I can help update the delivery address.
+shop_refund,How request refund a a request a request how.,Refunds are usually processed within a few business days.
+shop_technical_issue,Crashing crashing keeps crashing app keeps crashing app keeps.,"Try refreshing first, then describe the error you see."
+shop_account_issue,Profile accessible not accessible accessible accessible accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_account_issue,On on on website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_technical_issue,Technical facing facing issues technical technical issues issues.,"Try refreshing first, then describe the error you see."
+shop_account_issue,Not profile profile not profile accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_payment_issue,Checkout on on error error on.,Let's sort out the payment problem.
+shop_gift_card_query,Redeem my my coupon my my.,Gift card details are available in your account.
+shop_product_not_received,Parcel parcel is parcel parcel.,I'll check where your package is.
+shop_others,There hi there hi there hi.,Tell me a bit more and I'll do my best to help.
+shop_wrong_item_received,Item item wrong delivered item.,I'm sorry you got the wrong item. We'll fix that.
+shop_order_status,Order not delivered order yet order.,Let me check the status of that order for you.
+shop_account_issue,Help forgot password help password password help forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_gift_card_query,Check gift balance balance.,Gift card details are available in your account.
+shop_technical_issue,Issues facing issues facing.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Request receipt receipt request.,Your invoice is available in your account.
+shop_damaged_product,Product got faulty got product a.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Features bag what features are this the this of.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,How to to a how.,Refunds are usually processed within a few business days.
+shop_complaint,Disappointed disappointed disappointed disappointed very disappointed very very very.,I'm sorry to hear that. Let me pass this to support.
+shop_technical_issue,App keeps keeps app app keeps.,"Try refreshing first, then describe the error you see."
+shop_exchange,Exchange process please exchange exchange exchange process process please.,I can start an exchange for you.
+shop_exchange,This exchange shirt i do shirt.,I can start an exchange for you.
+shop_payment_issue,Payment money money but but but but money.,Let's sort out the payment problem.
+shop_return,This this for this for for.,You can return unused items within the return window.
+shop_product_query,How is how is is is how.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Order for last last for order for.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Card balance card gift.,Gift card details are available in your account.
+shop_damaged_product,Defective to what to what to what do.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Support does charging charging.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,How i this this shirt exchange i shirt.,I can start an exchange for you.
+shop_order_status,Is order is where order order where.,Let me check the status of that order for you.
+shop_gift_card_query,Gift working voucher gift working working working.,Gift card details are available in your account.
+shop_product_not_received,Parcel is parcel parcel my parcel.,I'll check where your package is.
+shop_invoice_request,Invoice purchase my need purchase.,Your invoice is available in your account.
+shop_feedback,The product product loved loved the the.,Thanks for the feedback - that helps us improve.
+shop_cancel_order,Can can you cancel.,I can help cancel that order.
+shop_payment_issue,Order payment not payment.,Let's sort out the payment problem.
+shop_complaint,Very disappointed disappointed very very very disappointed very very.,I'm sorry to hear that. Let me pass this to support.
+shop_technical_issue,Technical technical issues facing.,"Try refreshing first, then describe the error you see."
+shop_complaint,Customer worst customer customer customer customer service.,I'm sorry to hear that. Let me pass this to support.
+shop_feedback,Satisfied with purchase with purchase with the.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Delivery for delivery for still waiting waiting the.,I'll check where your package is.
+shop_invoice_request,Invoice how download how to download download invoice.,Your invoice is available in your account.
+shop_exchange,Please process please exchange exchange.,I can start an exchange for you.
+shop_complaint,Worst service worst worst service service service.,I'm sorry to hear that. Let me pass this to support.
+shop_exchange,Please please process exchange exchange exchange.,I can start an exchange for you.
+shop_invoice_request,For invoice invoice for for need purchase for.,Your invoice is available in your account.
+shop_account_issue,Help password password password forgot forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_shipping_delay,Order in delay in in delivery in order order.,Sorry about the delay — I'd check the tracking details.
+shop_technical_issue,Down is down down is down.,"Try refreshing first, then describe the error you see."
+shop_refund,Refund received not yet received received refund.,Refunds are usually processed within a few business days.
+shop_payment_issue,Checkout transaction checkout transaction.,Let's sort out the payment problem.
+shop_wrong_item_received,Something else received else.,I'm sorry you got the wrong item. We'll fix that.
+shop_damaged_product,Received broken received broken.,I'm sorry the item arrived damaged. We can replace it.
+shop_gift_card_query,Coupon my redeem my my redeem coupon my redeem.,Gift card details are available in your account.
+shop_technical_issue,Down down down down site site site site.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Receipt receipt request receipt request receipt receipt request.,Your invoice is available in your account.
+shop_return,This item this item this return.,You can return unused items within the return window.
+shop_gift_card_query,My my my coupon redeem coupon my.,Gift card details are available in your account.
+shop_others,Hello hello hello hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_others,Is what what name name your what name is.,Tell me a bit more and I'll do my best to help.
+shop_product_query,Phone waterproof phone this is is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,Change location shipping change to shipping.,I can help update the delivery address.
+shop_wrong_item_received,Wrong item sent wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_feedback,Awesome website website awesome.,Thanks for the feedback - that helps us improve.
+shop_exchange,Can i size get get size get.,I can start an exchange for you.
+shop_exchange,Process exchange process please please exchange exchange please process.,I can start an exchange for you.
+shop_gift_card_query,Redeem redeem redeem redeem my redeem redeem.,Gift card details are available in your account.
+shop_order_status,The delivery delivery what's what's.,Let me check the status of that order for you.
+shop_technical_issue,Facing technical facing technical facing technical facing issues issues.,"Try refreshing first, then describe the error you see."
+shop_product_not_received,For still waiting still waiting for.,I'll check where your package is.
+shop_payment_issue,Money debited debited order.,Let's sort out the payment problem.
+shop_feedback,Great great service service great great great.,Thanks for the feedback - that helps us improve.
+shop_wrong_item_received,Wrong item delivered wrong item delivered delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_others,Hello hello hello hello hello hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_refund,Order last refund refund last for order refund.,Refunds are usually processed within a few business days.
+shop_payment_issue,Order after order after payment not after payment order.,Let's sort out the payment problem.
+shop_product_not_received,The i didn't didn't i get didn't.,I'll check where your package is.
+shop_shipping_delay,Time arrived arrived arrived time on arrived on.,Sorry about the delay — I'd check the tracking details.
+shop_technical_issue,Working working not working website website not.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Download how invoice download to.,Your invoice is available in your account.
+shop_technical_issue,Issues technical facing facing technical technical technical.,"Try refreshing first, then describe the error you see."
+shop_shipping_delay,Not not arrived on on package time arrived not.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Shipment late shipment shipment.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,Waterproof phone this is phone this is is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_feedback,Great great great service service.,Thanks for the feedback - that helps us improve.
+shop_change_address,Wrong wrong entered wrong wrong address.,I can help update the delivery address.
+shop_refund,Will get i when get will get i my.,Refunds are usually processed within a few business days.
+shop_order_status,Track shipment shipment my shipment my.,Let me check the status of that order for you.
+shop_damaged_product,Received broken received product broken broken broken.,I'm sorry the item arrived damaged. We can replace it.
+shop_payment_issue,Error transaction error error transaction on checkout checkout on.,Let's sort out the payment problem.
+shop_payment_issue,Not not order not order.,Let's sort out the payment problem.
+shop_cancel_order,Cancel please cancel please my my my.,I can help cancel that order.
+shop_damaged_product,With do what to do.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Delivery delivery in delay.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,Missing is parcel is parcel missing parcel.,I'll check where your package is.
+shop_cancel_order,Cancel an to how.,I can help cancel that order.
+shop_account_issue,To can't to my my to.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_others,Hello hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_account_issue,Accessible not profile not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Sent item wrong wrong item wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_damaged_product,Product received product broken broken.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,Need i i i i i need i need.,Tell me a bit more and I'll do my best to help.
+shop_cancel_order,Product to cancel product cancel product product.,I can help cancel that order.
+shop_cancel_order,Booking booking booking booking booking.,I can help cancel that order.
+shop_return,The how how do do.,You can return unused items within the return window.
+shop_feedback,With the with with with the purchase.,Thanks for the feedback - that helps us improve.
+shop_change_address,Update delivery delivery address.,I can help update the delivery address.
+shop_complaint,Product with unsatisfied product the the with the.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,Status status the status status the the.,Let me check the status of that order for you.
+shop_product_query,This phone phone this this phone.,I can answer product questions. Tell me which product and what you would like to know.
+shop_gift_card_query,Apply promo code apply.,Gift card details are available in your account.
+shop_invoice_request,Me send bill send the.,Your invoice is available in your account.
+shop_gift_card_query,Working voucher working working gift.,Gift card details are available in your account.
+shop_complaint,With with product unsatisfied with with the.,I'm sorry to hear that. Let me pass this to support.
+shop_feedback,With satisfied satisfied satisfied satisfied the.,Thanks for the feedback - that helps us improve.
+shop_invoice_request,Request receipt request request request receipt receipt receipt.,Your invoice is available in your account.
+shop_others,Hi there hi hi hi hi there.,Tell me a bit more and I'll do my best to help.
+shop_technical_issue,Not working website not not.,"Try refreshing first, then describe the error you see."
+shop_refund,Request a a how request.,Refunds are usually processed within a few business days.
+shop_invoice_request,Bill send send bill the me bill me.,Your invoice is available in your account.
+shop_invoice_request,Want tax want tax tax.,Your invoice is available in your account.
+shop_wrong_item_received,I i bought what doesn't what.,I'm sorry you got the wrong item. We'll fix that.
+shop_order_status,What'S the delivery status status what's the what's.,Let me check the status of that order for you.
+shop_technical_issue,Website working website not website not working not not.,"Try refreshing first, then describe the error you see."
+shop_product_query,This bag this what what.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,To location location to to shipping.,I can help update the delivery address.
+shop_technical_issue,Not not loading loading page page page.,"Try refreshing first, then describe the error you see."
+shop_shipping_delay,Reported shipping shipping issue reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,My my shipped is.,Let me check the status of that order for you.
+shop_damaged_product,Received broken broken broken received product.,I'm sorry the item arrived damaged. We can replace it.
+shop_exchange,Can different different can size.,I can start an exchange for you.
+shop_product_query,Is this many liters this backpack this how.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,Get get a i.,I can start an exchange for you.
+shop_product_query,Wireless support support does charging does does wireless charging.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,Where my where order where.,Let me check the status of that order for you.
+shop_account_issue,Password help forgot help forgot help help password.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Received something else received received something.,I'm sorry you got the wrong item. We'll fix that.
+shop_account_issue,Accessible profile profile not profile not accessible accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Update my update update my update.,I can help update the delivery address.
+shop_feedback,Awesome awesome website website website website website website awesome.,Thanks for the feedback - that helps us improve.
+shop_change_address,Update my my address update my address.,I can help update the delivery address.
+shop_feedback,Experience experience excellent delivery excellent delivery excellent.,Thanks for the feedback - that helps us improve.
+shop_change_address,Address update address address my.,I can help update the delivery address.
+shop_shipping_delay,In order order order order in order.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Is delayed why is.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Order to order to cancel to order.,I can help cancel that order.
+shop_technical_issue,Crashing keeps app app keeps.,"Try refreshing first, then describe the error you see."
+shop_feedback,Loved the product the the product loved.,Thanks for the feedback - that helps us improve.
+shop_damaged_product,Damaged damaged item damaged item item.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Available? options color color available? color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_others,Care customer customer contact contact care contact.,Tell me a bit more and I'll do my best to help.
+shop_account_issue,Account account can't account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_damaged_product,Bad condition product in condition product condition.,I'm sorry the item arrived damaged. We can replace it.
+shop_exchange,Please process exchange please please.,I can start an exchange for you.
+shop_product_not_received,Package transit package transit lost in lost.,I'll check where your package is.
+shop_order_status,Package is is is my shipped is.,Let me check the status of that order for you.
+shop_payment_issue,Going going not through not payment not not going.,Let's sort out the payment problem.
+shop_return,Want product return i to my to my.,You can return unused items within the return window.
+shop_feedback,Experience delivery delivery excellent excellent excellent experience.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,Order payment confirmed after payment payment.,Let's sort out the payment problem.
+shop_cancel_order,Cancel cancel my order order.,I can help cancel that order.
+shop_others,There there hi there there hi.,Tell me a bit more and I'll do my best to help.
+shop_product_query,Support charging wireless charging does wireless.,I can answer product questions. Tell me which product and what you would like to know.
+shop_invoice_request,Download download how invoice invoice to to to how.,Your invoice is available in your account.
+shop_product_not_received,The i get didn't the product.,I'll check where your package is.
+shop_shipping_delay,On time time not package arrived time.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Order order order my order.,I can help cancel that order.
+shop_wrong_item_received,Wrong wrong sent item item wrong wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_refund,Refund initiate process process process process initiate refund.,Refunds are usually processed within a few business days.
+shop_return,Process this process return return.,You can return unused items within the return window.
+shop_payment_issue,Debited missing missing money order missing missing debited but.,Let's sort out the payment problem.
+shop_account_issue,Can'T my login account can't account can't my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,Exchange to to want to want want.,I can start an exchange for you.
+shop_feedback,With with satisfied with purchase with with.,Thanks for the feedback - that helps us improve.
+shop_exchange,Request exchange request product exchange request product product.,I can start an exchange for you.
+shop_wrong_item_received,Item sent sent wrong item wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,To invoice invoice download.,Your invoice is available in your account.
+shop_others,Name what name what what what what your.,Tell me a bit more and I'll do my best to help.
+shop_account_issue,Profile profile profile profile not accessible profile not not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,Return a initiate need to a.,You can return unused items within the return window.
+shop_cancel_order,Cancel how an cancel.,I can help cancel that order.
+shop_damaged_product,Product in product condition arrived in.,I'm sorry the item arrived damaged. We can replace it.
+shop_refund,Not not yet received refund received.,Refunds are usually processed within a few business days.
+shop_exchange,How i exchange shirt exchange.,I can start an exchange for you.
+shop_feedback,Great great service service service service service great great.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Product the get product product the the.,I'll check where your package is.
+shop_gift_card_query,Coupon my coupon redeem redeem.,Gift card details are available in your account.
+shop_product_query,Color options available? options available?.,I can answer product questions. Tell me which product and what you would like to know.
+shop_return,Return for process this item return for for item.,You can return unused items within the return window.
+shop_account_issue,Account locked locked locked locked account account account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_invoice_request,For purchase need need my my purchase purchase purchase.,Your invoice is available in your account.
+shop_exchange,Process process process exchange exchange exchange.,I can start an exchange for you.
+shop_others,Help need need help help i need i need.,Tell me a bit more and I'll do my best to help.
+shop_gift_card_query,Card to to use gift how card.,Gift card details are available in your account.
+shop_feedback,Loved product product loved product.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,Going payment payment through going through through through going.,Let's sort out the payment problem.
+shop_payment_issue,Payment money but money but.,Let's sort out the payment problem.
+shop_return,Return return item item process for item this process.,You can return unused items within the return window.
+shop_account_issue,Not not profile profile not not profile accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_others,There hi there hi there hi hi hi there.,Tell me a bit more and I'll do my best to help.
+shop_invoice_request,Purchase my my invoice for need.,Your invoice is available in your account.
+shop_invoice_request,To how how invoice.,Your invoice is available in your account.
+shop_wrong_item_received,Doesn'T i doesn't bought what match.,I'm sorry you got the wrong item. We'll fix that.
+shop_complaint,Disappointed very very very disappointed disappointed disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,Support wireless charging this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Refund initiate initiate initiate process refund process initiate process.,Refunds are usually processed within a few business days.
+shop_return,Can return i can shirt shirt.,You can return unused items within the return window.
+shop_technical_issue,Is down down is down site is.,"Try refreshing first, then describe the error you see."
+shop_shipping_delay,Late is late late is late late.,Sorry about the delay — I'd check the tracking details.
+shop_refund,Yet received received yet yet yet refund refund.,Refunds are usually processed within a few business days.
+shop_others,Care care customer care care.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Delivered order order yet not yet not.,Let me check the status of that order for you.
+shop_product_not_received,For for delivery still delivery waiting delivery.,I'll check where your package is.
+shop_complaint,Worst service worst worst worst service worst worst.,I'm sorry to hear that. Let me pass this to support.
+shop_shipping_delay,Is delayed why delayed is delayed why delivery.,Sorry about the delay — I'd check the tracking details.
+shop_others,Is name is what what is what.,Tell me a bit more and I'll do my best to help.
+shop_product_query,Waterproof phone is is phone is waterproof.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,Color options options color available? color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_gift_card_query,Promo promo promo promo code apply.,Gift card details are available in your account.
+shop_technical_issue,Keeps app crashing crashing keeps app crashing app.,"Try refreshing first, then describe the error you see."
+shop_product_not_received,In package lost in.,I'll check where your package is.
+shop_gift_card_query,My my coupon my.,Gift card details are available in your account.
+shop_account_issue,Website on on login on issue issue on issue.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_feedback,Great service great great great.,Thanks for the feedback - that helps us improve.
+shop_invoice_request,Invoice my need purchase need my need need.,Your invoice is available in your account.
+shop_technical_issue,Not loading properly properly properly.,"Try refreshing first, then describe the error you see."
+shop_technical_issue,Crashing app app keeps app crashing app.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Wrong wrong wrong item.,I'm sorry you got the wrong item. We'll fix that.
+shop_order_status,Is is package package is my is shipped.,Let me check the status of that order for you.
+shop_invoice_request,Receipt receipt request request request receipt.,Your invoice is available in your account.
+shop_return,For return item item return return this.,You can return unused items within the return window.
+shop_complaint,With with the product unsatisfied product unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,Support support charging wireless support support charging.,I can answer product questions. Tell me which product and what you would like to know.
+shop_return,Return this return item return.,You can return unused items within the return window.
+shop_shipping_delay,Reported issue issue issue issue reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_payment_issue,Not not through not payment.,Let's sort out the payment problem.
+shop_invoice_request,Receipt request request request request receipt request.,Your invoice is available in your account.
+shop_cancel_order,My order my my order my my.,I can help cancel that order.
+shop_exchange,How this shirt exchange how shirt exchange.,I can start an exchange for you.
+shop_account_issue,Accessible accessible profile not profile accessible profile profile.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,My is my shipped my shipped my.,Let me check the status of that order for you.
+shop_gift_card_query,Card gift how use how.,Gift card details are available in your account.
+shop_exchange,Want want the the to exchange to the product.,I can start an exchange for you.
+shop_invoice_request,Purchase purchase purchase invoice my for my.,Your invoice is available in your account.
+shop_payment_issue,After order after not not payment payment.,Let's sort out the payment problem.
+shop_account_issue,Not not profile accessible not accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_shipping_delay,Package on package time not arrived on.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,Does support charging charging support wireless support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,Size can get a can size size get a.,I can start an exchange for you.
+shop_feedback,Product loved product loved the.,Thanks for the feedback - that helps us improve.
+shop_wrong_item_received,Else something something else else else received else else.,I'm sorry you got the wrong item. We'll fix that.
+shop_complaint,Delivery bad with delivery with delivery with experience.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,A to a to to a refund a refund.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Promo promo code code promo promo code code.,Gift card details are available in your account.
+shop_complaint,With product product the unsatisfied unsatisfied the unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,Yet delivered order order yet.,Let me check the status of that order for you.
+shop_account_issue,Accessible profile accessible profile accessible accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_others,Your your what name name is.,Tell me a bit more and I'll do my best to help.
+shop_payment_issue,Payment not payment payment.,Let's sort out the payment problem.
+shop_feedback,Purchase satisfied the satisfied purchase purchase with.,Thanks for the feedback - that helps us improve.
+shop_change_address,Location shipping shipping shipping change shipping.,I can help update the delivery address.
+shop_feedback,Awesome awesome website awesome awesome.,Thanks for the feedback - that helps us improve.
+shop_wrong_item_received,Sent sent sent sent sent item sent wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Website working not working not.,"Try refreshing first, then describe the error you see."
+shop_exchange,Exchange exchange exchange request product product.,I can start an exchange for you.
+shop_wrong_item_received,Something else received something something.,I'm sorry you got the wrong item. We'll fix that.
+shop_gift_card_query,To to to to to gift use.,Gift card details are available in your account.
+shop_technical_issue,Issues issues facing issues technical issues technical technical issues.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Wrong item sent sent item sent wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_payment_issue,Confirmed confirmed confirmed not after not order.,Let's sort out the payment problem.
+shop_return,Return item for return return.,You can return unused items within the return window.
+shop_complaint,Disappointed disappointed very very disappointed disappointed disappointed disappointed disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_technical_issue,Crashing app keeps app.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Need need invoice need.,Your invoice is available in your account.
+shop_complaint,Service customer customer customer worst customer.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,My my my shipment my.,Let me check the status of that order for you.
+shop_gift_card_query,Voucher not voucher not.,Gift card details are available in your account.
+shop_refund,Need last for for my for my need for.,Refunds are usually processed within a few business days.
+shop_shipping_delay,In order in delivery delivery delivery order delivery delay.,Sorry about the delay — I'd check the tracking details.
+shop_wrong_item_received,Got got wrong wrong wrong got got product product.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Is is is site site down.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Order i what order i.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_query,Liters is many how how this liters many how.,I can answer product questions. Tell me which product and what you would like to know.
+shop_return,Need a return to initiate a.,You can return unused items within the return window.
+shop_refund,Received refund received yet yet refund.,Refunds are usually processed within a few business days.
+shop_account_issue,Forgot forgot help password help forgot help.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_refund,For for refund my refund my order order.,Refunds are usually processed within a few business days.
+shop_cancel_order,Order cancel order my order.,I can help cancel that order.
+shop_invoice_request,Bill the bill the.,Your invoice is available in your account.
+shop_account_issue,Login can't login account to my can't login account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,The do i return i return return shoes the.,You can return unused items within the return window.
+shop_return,The the how how return return shoes how the.,You can return unused items within the return window.
+shop_change_address,How shipping to to to shipping change.,I can help update the delivery address.
+shop_gift_card_query,Voucher working working gift not gift working.,Gift card details are available in your account.
+shop_exchange,Request product exchange product exchange exchange.,I can start an exchange for you.
+shop_gift_card_query,Balance card check balance.,Gift card details are available in your account.
+shop_product_not_received,Yet not yet yet item yet not.,I'll check where your package is.
+shop_product_not_received,I the didn't i didn't the.,I'll check where your package is.
+shop_wrong_item_received,Item item wrong wrong delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_exchange,I can size can can a can a.,I can start an exchange for you.
+shop_others,Help i i help.,Tell me a bit more and I'll do my best to help.
+shop_exchange,Size a a can different a i can.,I can start an exchange for you.
+shop_shipping_delay,On arrived arrived not arrived package arrived on.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Is shipment late is is is shipment is shipment.,Sorry about the delay — I'd check the tracking details.
+shop_invoice_request,Download invoice download invoice download.,Your invoice is available in your account.
+shop_feedback,The the loved product the.,Thanks for the feedback - that helps us improve.
+shop_refund,Need my order my need.,Refunds are usually processed within a few business days.
+shop_change_address,Address address wrong address wrong entered entered address.,I can help update the delivery address.
+shop_account_issue,Website website website on issue issue website website login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_shipping_delay,Time arrived package on on arrived package package on.,Sorry about the delay — I'd check the tracking details.
+shop_account_issue,Password forgot password password forgot password password.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Sent item item wrong item wrong wrong wrong sent.,I'm sorry you got the wrong item. We'll fix that.
+shop_cancel_order,Cancel an to how order how.,I can help cancel that order.
+shop_wrong_item_received,Item delivered wrong wrong item item.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Address entered wrong address address entered entered address address.,I can help update the delivery address.
+shop_account_issue,Account account account account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,Status the delivery the status what's status.,Let me check the status of that order for you.
+shop_shipping_delay,Is is shipment is late.,Sorry about the delay — I'd check the tracking details.
+shop_others,Hello hello hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_product_query,Color color color available? available? options options.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,Product product request request exchange request exchange exchange exchange.,I can start an exchange for you.
+shop_change_address,Entered address wrong wrong entered entered.,I can help update the delivery address.
+shop_damaged_product,Got got a product product product product product.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Is is is is why is delayed delivery delayed.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,My cancel my order.,I can help cancel that order.
+shop_account_issue,On login issue website on login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,To need a return need return.,You can return unused items within the return window.
+shop_change_address,Entered entered wrong entered address address entered address.,I can help update the delivery address.
+shop_refund,A refund to to to a.,Refunds are usually processed within a few business days.
+shop_technical_issue,Issues facing facing issues technical.,"Try refreshing first, then describe the error you see."
+shop_product_not_received,Yet received item not.,I'll check where your package is.
+shop_payment_issue,Debited missing missing but debited money order but debited.,Let's sort out the payment problem.
+shop_change_address,Wrong address address entered wrong address entered entered address.,I can help update the delivery address.
+shop_complaint,The with the unsatisfied unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_product_not_received,Package lost transit package lost lost transit lost package.,I'll check where your package is.
+shop_product_query,Color available? options available? color color color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_technical_issue,Crashing crashing crashing crashing keeps crashing app crashing crashing.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Purchase need for purchase purchase for my my.,Your invoice is available in your account.
+shop_payment_issue,Error checkout transaction transaction transaction transaction.,Let's sort out the payment problem.
+shop_wrong_item_received,Item item item item item item.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,To update to delivery delivery update.,I can help update the delivery address.
+shop_wrong_item_received,Got product wrong product wrong product product wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_shipping_delay,Issue reported reported issue reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Cancel it can can can you you you cancel.,I can help cancel that order.
+shop_change_address,Location shipping location shipping change change.,I can help update the delivery address.
+shop_others,What what your your name.,Tell me a bit more and I'll do my best to help.
+shop_change_address,To to need address.,I can help update the delivery address.
+shop_exchange,A can get different can i can a.,I can start an exchange for you.
+shop_order_status,My is my package is shipped is.,Let me check the status of that order for you.
+shop_feedback,Experience excellent delivery experience delivery excellent delivery.,Thanks for the feedback - that helps us improve.
+shop_exchange,Want exchange the the exchange exchange the to to.,I can start an exchange for you.
+shop_invoice_request,How how to to how how download invoice how.,Your invoice is available in your account.
+shop_gift_card_query,Use how card card use how.,Gift card details are available in your account.
+shop_payment_issue,Money but money but payment deducted but failed.,Let's sort out the payment problem.
+shop_return,The do how return return the return.,You can return unused items within the return window.
+shop_product_query,This phone waterproof this waterproof is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,How cancel cancel an cancel to.,I can help cancel that order.
+shop_feedback,Loved the loved loved loved.,Thanks for the feedback - that helps us improve.
+shop_wrong_item_received,Item sent sent wrong wrong sent item item.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Entered wrong wrong entered wrong wrong address address.,I can help update the delivery address.
+shop_gift_card_query,Gift check check check gift.,Gift card details are available in your account.
+shop_payment_issue,Not payment not payment order after.,Let's sort out the payment problem.
+shop_cancel_order,Cancel it you cancel you.,I can help cancel that order.
+shop_gift_card_query,Apply code code promo apply promo apply.,Gift card details are available in your account.
+shop_return,Shoes shoes do how return do do.,You can return unused items within the return window.
+shop_damaged_product,With do to item with defective.,I'm sorry the item arrived damaged. We can replace it.
+shop_invoice_request,Send bill send me the me bill bill send.,Your invoice is available in your account.
+shop_change_address,Delivery delivery delivery need to address delivery.,I can help update the delivery address.
+shop_change_address,Entered address wrong entered address wrong entered.,I can help update the delivery address.
+shop_change_address,Delivery update update update update update to update.,I can help update the delivery address.
+shop_wrong_item_received,Bought what order order doesn't doesn't match order what.,I'm sorry you got the wrong item. We'll fix that.
+shop_damaged_product,Product product broken broken broken received received.,I'm sorry the item arrived damaged. We can replace it.
+shop_invoice_request,Purchase need my my need invoice for invoice.,Your invoice is available in your account.
+shop_damaged_product,Faulty got product got product.,I'm sorry the item arrived damaged. We can replace it.
+shop_order_status,Where where where my is.,Let me check the status of that order for you.
+shop_technical_issue,Not working website not not website working website.,"Try refreshing first, then describe the error you see."
+shop_payment_issue,Missing missing but order debited order missing missing.,Let's sort out the payment problem.
+shop_damaged_product,Product received received received.,I'm sorry the item arrived damaged. We can replace it.
+shop_feedback,Loved loved the loved loved the.,Thanks for the feedback - that helps us improve.
+shop_others,Need i need i help.,Tell me a bit more and I'll do my best to help.
+shop_exchange,Please please process please please process exchange.,I can start an exchange for you.
+shop_payment_issue,But but order but but.,Let's sort out the payment problem.
+shop_order_status,Yet delivered yet yet not delivered yet.,Let me check the status of that order for you.
+shop_payment_issue,On on transaction checkout checkout error checkout.,Let's sort out the payment problem.
+shop_feedback,Experience excellent excellent excellent excellent excellent experience excellent.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Didn'T didn't the product product product.,I'll check where your package is.
+shop_order_status,My shipment track track my track my my.,Let me check the status of that order for you.
+shop_order_status,Not not delivered delivered order order.,Let me check the status of that order for you.
+shop_exchange,Request product request request exchange request exchange.,I can start an exchange for you.
+shop_technical_issue,App crashing keeps crashing crashing keeps.,"Try refreshing first, then describe the error you see."
+shop_product_not_received,Lost transit transit package in in package transit.,I'll check where your package is.
+shop_return,Return for process for process this return.,You can return unused items within the return window.
+shop_gift_card_query,Check check balance gift card check gift.,Gift card details are available in your account.
+shop_cancel_order,Cancel my cancel my cancel my order.,I can help cancel that order.
+shop_product_query,Wireless support does this support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,Address entered wrong wrong entered wrong entered wrong entered.,I can help update the delivery address.
+shop_invoice_request,Tax my invoice want tax want tax want.,Your invoice is available in your account.
+shop_exchange,Product exchange product request.,I can start an exchange for you.
+shop_return,Need a need initiate need to.,You can return unused items within the return window.
+shop_account_issue,Login on website on on website on on.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,My my where where is order my.,Let me check the status of that order for you.
+shop_product_query,Support charging does wireless.,I can answer product questions. Tell me which product and what you would like to know.
+shop_gift_card_query,Card how card gift to to card.,Gift card details are available in your account.
+shop_product_query,Charging support support does does.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Get my when refund will i my when.,Refunds are usually processed within a few business days.
+shop_technical_issue,Is site down down site site site.,"Try refreshing first, then describe the error you see."
+shop_payment_issue,Deducted deducted payment but failed payment deducted.,Let's sort out the payment problem.
+shop_payment_issue,Payment not through going going.,Let's sort out the payment problem.
+shop_others,Customer customer customer contact customer customer.,Tell me a bit more and I'll do my best to help.
+shop_technical_issue,Facing facing technical issues issues.,"Try refreshing first, then describe the error you see."
+shop_complaint,The product product with product product.,I'm sorry to hear that. Let me pass this to support.
+shop_invoice_request,Invoice my tax invoice want my invoice tax invoice.,Your invoice is available in your account.
+shop_gift_card_query,Card to gift card gift gift how.,Gift card details are available in your account.
+shop_cancel_order,Please please booking my cancel.,I can help cancel that order.
+shop_damaged_product,With with to what what defective what item do.,I'm sorry the item arrived damaged. We can replace it.
+shop_invoice_request,Send me me send send me bill.,Your invoice is available in your account.
+shop_gift_card_query,Code apply code apply apply apply.,Gift card details are available in your account.
+shop_invoice_request,Request receipt receipt receipt receipt receipt receipt request.,Your invoice is available in your account.
+shop_gift_card_query,Gift to card use use gift gift.,Gift card details are available in your account.
+shop_technical_issue,Loading not loading loading loading loading.,"Try refreshing first, then describe the error you see."
+shop_change_address,Entered wrong address address.,I can help update the delivery address.
+shop_product_query,This this phone is phone is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,When get will get refund get i will.,Refunds are usually processed within a few business days.
+shop_refund,Refund my last refund.,Refunds are usually processed within a few business days.
+shop_cancel_order,Want to the the want the want the.,I can help cancel that order.
+shop_payment_issue,Money order order missing order money but.,Let's sort out the payment problem.
+shop_return,A return initiate a.,You can return unused items within the return window.
+shop_technical_issue,App app crashing crashing app crashing app keeps.,"Try refreshing first, then describe the error you see."
+shop_gift_card_query,Promo apply code apply promo promo promo apply.,Gift card details are available in your account.
+shop_gift_card_query,How card to gift card to how how to.,Gift card details are available in your account.
+shop_account_issue,Accessible accessible accessible profile accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_account_issue,Account locked account account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_cancel_order,My my booking my cancel please booking cancel booking.,I can help cancel that order.
+shop_complaint,Delivery delivery bad experience.,I'm sorry to hear that. Let me pass this to support.
+shop_payment_issue,After not confirmed confirmed after.,Let's sort out the payment problem.
+shop_exchange,Want exchange product exchange want the the the the.,I can start an exchange for you.
+shop_change_address,Address wrong address entered address wrong address.,I can help update the delivery address.
+shop_change_address,Delivery update address address to to need need.,I can help update the delivery address.
+shop_shipping_delay,Issue shipping reported reported reported issue issue issue.,Sorry about the delay — I'd check the tracking details.
+shop_exchange,Can i i different i a.,I can start an exchange for you.
+shop_feedback,Website awesome awesome awesome website website website.,Thanks for the feedback - that helps us improve.
+shop_feedback,Great great service service service.,Thanks for the feedback - that helps us improve.
+shop_shipping_delay,Is is late is is.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,Transit package in in in in package.,I'll check where your package is.
+shop_account_issue,Locked locked locked account locked account account locked locked.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Update to update address delivery.,I can help update the delivery address.
+shop_product_not_received,Received not item yet not yet not.,I'll check where your package is.
+shop_others,Is what name name name is what is.,Tell me a bit more and I'll do my best to help.
+shop_refund,Refund not not yet not not yet refund.,Refunds are usually processed within a few business days.
+shop_order_status,My where my is my my where order.,Let me check the status of that order for you.
+shop_complaint,Delivery experience delivery bad delivery with bad delivery with.,I'm sorry to hear that. Let me pass this to support.
+shop_wrong_item_received,Sent sent sent sent wrong sent.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,How how invoice download how.,Your invoice is available in your account.
+shop_product_not_received,Lost lost package in lost package package in lost.,I'll check where your package is.
+shop_account_issue,Account account locked account account account account locked.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_others,Customer care customer customer contact contact care care contact.,Tell me a bit more and I'll do my best to help.
+shop_refund,Get when my my when will get my.,Refunds are usually processed within a few business days.
+shop_payment_issue,Transaction transaction checkout on checkout error on on.,Let's sort out the payment problem.
+shop_return,To i to to to want my.,You can return unused items within the return window.
+shop_shipping_delay,Arrived arrived arrived on package arrived package not arrived.,Sorry about the delay — I'd check the tracking details.
+shop_gift_card_query,My my my coupon my my coupon my coupon.,Gift card details are available in your account.
+shop_invoice_request,Request receipt request receipt request request request request.,Your invoice is available in your account.
+shop_shipping_delay,Delivery is delivery delayed why.,Sorry about the delay — I'd check the tracking details.
+shop_complaint,I i complaint complaint have have a.,I'm sorry to hear that. Let me pass this to support.
+shop_change_address,Update update my address.,I can help update the delivery address.
+shop_cancel_order,The the cancel to.,I can help cancel that order.
+shop_others,Your what your is your name is name is.,Tell me a bit more and I'll do my best to help.
+shop_complaint,Product the the the product product unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_return,Item return for item return process return for for.,You can return unused items within the return window.
+shop_wrong_item_received,Wrong item item item item item wrong item delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_return,I product my i i i my.,You can return unused items within the return window.
+shop_damaged_product,Bad condition product product condition condition condition bad.,I'm sorry the item arrived damaged. We can replace it.
+shop_damaged_product,Is is is damaged is item is.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Order delivery delay order.,Sorry about the delay — I'd check the tracking details.
+shop_technical_issue,Crashing keeps app app keeps keeps keeps.,"Try refreshing first, then describe the error you see."
+shop_order_status,What'S delivery status status.,Let me check the status of that order for you.
+shop_gift_card_query,Voucher gift working gift voucher not.,Gift card details are available in your account.
+shop_payment_issue,After confirmed confirmed after.,Let's sort out the payment problem.
+shop_feedback,The loved the product the loved the.,Thanks for the feedback - that helps us improve.
+shop_complaint,Very very disappointed disappointed disappointed disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_change_address,Delivery update update delivery.,I can help update the delivery address.
+shop_wrong_item_received,Product wrong got got wrong product.,I'm sorry you got the wrong item. We'll fix that.
+shop_gift_card_query,To gift to to gift gift.,Gift card details are available in your account.
+shop_invoice_request,My my invoice need my invoice need for need.,Your invoice is available in your account.
+shop_technical_issue,Down is down down.,"Try refreshing first, then describe the error you see."
+shop_gift_card_query,Check gift card balance gift balance card.,Gift card details are available in your account.
+shop_wrong_item_received,Item sent sent wrong sent item.,I'm sorry you got the wrong item. We'll fix that.
+shop_account_issue,Login my login login to to login my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Product product product got product wrong product.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Not not website website working website not not.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Download download how to download how.,Your invoice is available in your account.
+shop_refund,Need need need for my last for last refund.,Refunds are usually processed within a few business days.
+shop_cancel_order,How how order an.,I can help cancel that order.
+shop_gift_card_query,Check balance balance gift check gift.,Gift card details are available in your account.
+shop_wrong_item_received,Delivered wrong wrong wrong wrong item wrong item delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_refund,Last last last refund last refund need.,Refunds are usually processed within a few business days.
+shop_account_issue,Account account locked account account account locked.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,Process process exchange process process process exchange process exchange.,I can start an exchange for you.
+shop_product_not_received,I get didn't get.,I'll check where your package is.
+shop_complaint,I a complaint a have a complaint a.,I'm sorry to hear that. Let me pass this to support.
+shop_complaint,Disappointed disappointed very very disappointed disappointed very very.,I'm sorry to hear that. Let me pass this to support.
+shop_damaged_product,Condition condition in in condition arrived bad.,I'm sorry the item arrived damaged. We can replace it.
+shop_change_address,Entered address wrong wrong address wrong address.,I can help update the delivery address.
+shop_exchange,The want want to want the.,I can start an exchange for you.
+shop_payment_issue,Going not payment going going.,Let's sort out the payment problem.
+shop_damaged_product,Item item damaged item is.,I'm sorry the item arrived damaged. We can replace it.
+shop_payment_issue,Money but deducted deducted deducted payment failed failed money.,Let's sort out the payment problem.
+shop_product_not_received,Still delivery the for the delivery still.,I'll check where your package is.
+shop_invoice_request,Want want tax my want invoice tax want tax.,Your invoice is available in your account.
+shop_others,What what is name.,Tell me a bit more and I'll do my best to help.
+shop_others,Customer care contact care contact customer customer contact.,Tell me a bit more and I'll do my best to help.
+shop_technical_issue,Not properly properly loading not.,"Try refreshing first, then describe the error you see."
+shop_payment_issue,Confirmed not payment not order order order not after.,Let's sort out the payment problem.
+shop_refund,Last my for order need.,Refunds are usually processed within a few business days.
+shop_invoice_request,Invoice download to how invoice.,Your invoice is available in your account.
+shop_shipping_delay,Shipping shipping shipping issue.,Sorry about the delay — I'd check the tracking details.
+shop_return,I the the the do return.,You can return unused items within the return window.
+shop_complaint,Have i i a a a a i.,I'm sorry to hear that. Let me pass this to support.
+shop_account_issue,Issue login login login on login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_invoice_request,Purchase purchase for for my invoice need.,Your invoice is available in your account.
+shop_return,The the shoes i do.,You can return unused items within the return window.
+shop_account_issue,Can'T login login login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_refund,Process process initiate process process initiate process refund initiate.,Refunds are usually processed within a few business days.
+shop_complaint,Service customer worst worst service worst.,I'm sorry to hear that. Let me pass this to support.
+shop_invoice_request,My want tax invoice my.,Your invoice is available in your account.
+shop_feedback,Great service great great great service.,Thanks for the feedback - that helps us improve.
+shop_invoice_request,My want tax tax invoice.,Your invoice is available in your account.
+shop_damaged_product,Arrived product in arrived product.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Liters many liters backpack is this is is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_payment_issue,But but failed but but.,Let's sort out the payment problem.
+shop_invoice_request,For purchase invoice my my invoice.,Your invoice is available in your account.
+shop_technical_issue,Keeps app crashing crashing crashing crashing keeps.,"Try refreshing first, then describe the error you see."
+shop_complaint,Bad experience delivery bad.,I'm sorry to hear that. Let me pass this to support.
+shop_return,Process item this return for return this this.,You can return unused items within the return window.
+shop_invoice_request,Request receipt receipt request receipt receipt receipt.,Your invoice is available in your account.
+shop_complaint,Disappointed disappointed very very disappointed disappointed very disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_product_not_received,In in package in lost in in.,I'll check where your package is.
+shop_change_address,Change to location change shipping shipping.,I can help update the delivery address.
+shop_wrong_item_received,Wrong wrong item wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Down site is is is site is.,"Try refreshing first, then describe the error you see."
+shop_return,Return the how i.,You can return unused items within the return window.
+shop_refund,How request refund request refund to a to to.,Refunds are usually processed within a few business days.
+shop_cancel_order,My cancel please cancel cancel my.,I can help cancel that order.
+shop_wrong_item_received,Match what i bought match.,I'm sorry you got the wrong item. We'll fix that.
+shop_shipping_delay,Reported reported reported reported shipping reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_payment_issue,Not payment through payment.,Let's sort out the payment problem.
+shop_refund,Initiate process refund process refund.,Refunds are usually processed within a few business days.
+shop_payment_issue,Payment not going through not not going payment payment.,Let's sort out the payment problem.
+shop_account_issue,Website login website on.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_payment_issue,But order order but order but but.,Let's sort out the payment problem.
+shop_refund,To how a how to request refund a.,Refunds are usually processed within a few business days.
+shop_feedback,Satisfied with purchase the.,Thanks for the feedback - that helps us improve.
+shop_technical_issue,Working website working working working.,"Try refreshing first, then describe the error you see."
+shop_complaint,I i complaint a have.,I'm sorry to hear that. Let me pass this to support.
+shop_gift_card_query,Gift balance gift card card card balance.,Gift card details are available in your account.
+shop_change_address,Update need need address delivery.,I can help update the delivery address.
+shop_change_address,Location how location change change shipping to location.,I can help update the delivery address.
+shop_product_not_received,Received yet received yet not item not item received.,I'll check where your package is.
+shop_technical_issue,Facing technical issues technical facing.,"Try refreshing first, then describe the error you see."
+shop_damaged_product,Is item is damaged.,I'm sorry the item arrived damaged. We can replace it.
+shop_payment_issue,Transaction transaction checkout on checkout checkout.,Let's sort out the payment problem.
+shop_refund,How to a refund refund to how.,Refunds are usually processed within a few business days.
+shop_cancel_order,Cancel cancel cancel cancel booking booking please.,I can help cancel that order.
+shop_feedback,Website awesome awesome awesome website website website awesome.,Thanks for the feedback - that helps us improve.
+shop_return,Return how do shoes return i shoes return i.,You can return unused items within the return window.
+shop_payment_issue,But missing but but.,Let's sort out the payment problem.
+shop_wrong_item_received,Else received received something something received else else received.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_not_received,Received item yet item not received received item received.,I'll check where your package is.
+shop_product_not_received,For for the waiting still waiting.,I'll check where your package is.
+shop_return,Return i return return.,You can return unused items within the return window.
+shop_change_address,Wrong wrong address entered wrong wrong.,I can help update the delivery address.
+shop_invoice_request,Want want my invoice want want.,Your invoice is available in your account.
+shop_account_issue,Issue on website login issue on.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,Exchange request product product.,I can start an exchange for you.
+shop_exchange,Process please please please exchange.,I can start an exchange for you.
+shop_product_query,What of this what features the features.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,Entered wrong wrong address entered entered address.,I can help update the delivery address.
+shop_invoice_request,Request request request request receipt request receipt receipt.,Your invoice is available in your account.
+shop_account_issue,Issue issue issue website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_complaint,Disappointed disappointed very very disappointed very very disappointed disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_gift_card_query,Gift gift gift not working gift.,Gift card details are available in your account.
+shop_damaged_product,Product got got product faulty got got a.,I'm sorry the item arrived damaged. We can replace it.
+shop_payment_issue,Not payment payment payment.,Let's sort out the payment problem.
+shop_return,I shirt can i can shirt shirt shirt i.,You can return unused items within the return window.
+shop_change_address,Entered entered address address wrong.,I can help update the delivery address.
+shop_cancel_order,Booking my my booking please booking please my booking.,I can help cancel that order.
+shop_cancel_order,Product cancel the want the want product product.,I can help cancel that order.
+shop_refund,Refund refund refund yet refund refund refund.,Refunds are usually processed within a few business days.
+shop_shipping_delay,On arrived package not package not on.,Sorry about the delay — I'd check the tracking details.
+shop_complaint,With delivery bad experience delivery experience.,I'm sorry to hear that. Let me pass this to support.
+shop_gift_card_query,Card card card to.,Gift card details are available in your account.
+shop_exchange,Size get can get.,I can start an exchange for you.
+shop_change_address,Need to delivery address.,I can help update the delivery address.
+shop_gift_card_query,How card to use card.,Gift card details are available in your account.
+shop_wrong_item_received,Wrong item item delivered delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Entered address wrong wrong wrong wrong wrong wrong entered.,I can help update the delivery address.
+shop_wrong_item_received,Got got wrong wrong got got got got.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Address wrong address entered.,I can help update the delivery address.
+shop_order_status,Delivered yet delivered delivered not not not not delivered.,Let me check the status of that order for you.
+shop_cancel_order,To product cancel product want cancel product to to.,I can help cancel that order.
+shop_payment_issue,Error transaction transaction on checkout checkout transaction.,Let's sort out the payment problem.
+shop_return,How the i how the return the return.,You can return unused items within the return window.
+shop_product_query,Features are what are of the of this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,This does does charging this wireless.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,Order my is is.,Let me check the status of that order for you.
+shop_order_status,Not order order order not order delivered.,Let me check the status of that order for you.
+shop_damaged_product,Item item is item is is.,I'm sorry the item arrived damaged. We can replace it.
+shop_feedback,Website awesome website website website awesome awesome website.,Thanks for the feedback - that helps us improve.
+shop_complaint,Worst service customer customer service customer customer customer.,I'm sorry to hear that. Let me pass this to support.
+shop_cancel_order,To the product want product to to to.,I can help cancel that order.
+shop_exchange,Process exchange please exchange please exchange process exchange please.,I can start an exchange for you.
+shop_cancel_order,My my cancel order my cancel my cancel.,I can help cancel that order.
+shop_exchange,Get a get different i can different.,I can start an exchange for you.
+shop_invoice_request,For invoice purchase my for.,Your invoice is available in your account.
+shop_cancel_order,It it it it cancel can can you.,I can help cancel that order.
+shop_complaint,Disappointed disappointed very very.,I'm sorry to hear that. Let me pass this to support.
+shop_exchange,Do exchange i how do.,I can start an exchange for you.
+shop_account_issue,Website issue issue website issue website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,Is is my shipped package.,Let me check the status of that order for you.
+shop_change_address,Wrong entered address address entered.,I can help update the delivery address.
+shop_others,Is is what name.,Tell me a bit more and I'll do my best to help.
+shop_product_not_received,The product didn't product product didn't get.,I'll check where your package is.
+shop_complaint,Product the product product product with product unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,Process initiate process process process.,Refunds are usually processed within a few business days.
+shop_feedback,Website awesome awesome awesome awesome awesome.,Thanks for the feedback - that helps us improve.
+shop_complaint,Very disappointed disappointed very disappointed very very very disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,The delivery status what's status.,Let me check the status of that order for you.
+shop_product_query,Is phone waterproof is waterproof phone this this phone.,I can answer product questions. Tell me which product and what you would like to know.
+shop_wrong_item_received,Bought i what doesn't match order bought.,I'm sorry you got the wrong item. We'll fix that.
+shop_shipping_delay,Shipment late late shipment late shipment.,Sorry about the delay — I'd check the tracking details.
+shop_change_address,Delivery address delivery update need address address address.,I can help update the delivery address.
+shop_change_address,Address address entered wrong address entered entered entered.,I can help update the delivery address.
+shop_cancel_order,Cancel my booking my.,I can help cancel that order.
+shop_technical_issue,Working working not website not not website website.,"Try refreshing first, then describe the error you see."
+shop_return,Do how how return shoes the.,You can return unused items within the return window.
+shop_feedback,Experience experience experience excellent delivery.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Waiting the delivery the still.,I'll check where your package is.
+shop_product_query,The the the this features what what.,I can answer product questions. Tell me which product and what you would like to know.
+shop_payment_issue,Money money deducted deducted payment money payment but but.,Let's sort out the payment problem.
+shop_invoice_request,Need purchase need for need for.,Your invoice is available in your account.
+shop_account_issue,Help password forgot forgot help help forgot help.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,Return item this item process this for.,You can return unused items within the return window.
+shop_return,The how shoes do i do return.,You can return unused items within the return window.
+shop_account_issue,Profile not accessible accessible not profile not not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Wrong wrong wrong wrong wrong delivered delivered delivered delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_query,Available? available? color options options available? available? color available?.,I can answer product questions. Tell me which product and what you would like to know.
+shop_return,For process for item.,You can return unused items within the return window.
+shop_return,The shoes do shoes return the.,You can return unused items within the return window.
+shop_shipping_delay,Is is shipment late is late.,Sorry about the delay — I'd check the tracking details.
+shop_change_address,Address my address update update update update update address.,I can help update the delivery address.
+shop_wrong_item_received,Sent item wrong wrong item wrong wrong sent.,I'm sorry you got the wrong item. We'll fix that.
+shop_wrong_item_received,Order order bought doesn't doesn't.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_not_received,Delivery for the waiting delivery still the still.,I'll check where your package is.
+shop_product_query,Color options color color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_complaint,The the with the product product.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,Need for last for my.,Refunds are usually processed within a few business days.
+shop_refund,My need order my order refund.,Refunds are usually processed within a few business days.
+shop_product_not_received,My missing missing parcel missing is is is my.,I'll check where your package is.
+shop_account_issue,Account locked locked account locked account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_cancel_order,Cancel order my cancel my my order.,I can help cancel that order.
+shop_technical_issue,Properly loading not page not page.,"Try refreshing first, then describe the error you see."
+shop_account_issue,Website issue on issue website website on issue.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_gift_card_query,Gift not working not not not working.,Gift card details are available in your account.
+shop_invoice_request,Download download to to invoice to how how.,Your invoice is available in your account.
+shop_invoice_request,Purchase for invoice need need need.,Your invoice is available in your account.
+shop_change_address,Address address address entered entered.,I can help update the delivery address.
+shop_gift_card_query,Apply apply promo apply promo apply apply.,Gift card details are available in your account.
+shop_return,I to my want my my to.,You can return unused items within the return window.
+shop_wrong_item_received,Match bought i doesn't order bought.,I'm sorry you got the wrong item. We'll fix that.
+shop_complaint,Delivery bad with bad bad bad.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,My my my shipment shipment track shipment my.,Let me check the status of that order for you.
+shop_invoice_request,Purchase need need need purchase my need.,Your invoice is available in your account.
+shop_payment_issue,Failed money money but.,Let's sort out the payment problem.
+shop_exchange,Please process exchange please exchange process exchange please please.,I can start an exchange for you.
+shop_change_address,Address my address my update my address update.,I can help update the delivery address.
+shop_payment_issue,After confirmed confirmed not confirmed confirmed confirmed after.,Let's sort out the payment problem.
+shop_change_address,To how how change change to shipping location.,I can help update the delivery address.
+shop_invoice_request,For purchase invoice my need.,Your invoice is available in your account.
+shop_others,Help need need need need help.,Tell me a bit more and I'll do my best to help.
+shop_complaint,Product the with product the with with product the.,I'm sorry to hear that. Let me pass this to support.
+shop_wrong_item_received,I i bought what doesn't i i.,I'm sorry you got the wrong item. We'll fix that.
+shop_shipping_delay,Why why is delayed delayed.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Cancel cancel cancel cancel order my cancel order.,I can help cancel that order.
+shop_product_not_received,Still still for the still waiting waiting waiting.,I'll check where your package is.
+shop_complaint,Service service customer service service service customer.,I'm sorry to hear that. Let me pass this to support.
+shop_feedback,Service service great great service.,Thanks for the feedback - that helps us improve.
+shop_shipping_delay,Delivery delivery order delivery delay.,Sorry about the delay — I'd check the tracking details.
+shop_invoice_request,Send send the bill bill send me me the.,Your invoice is available in your account.
+shop_account_issue,Login issue website login login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_damaged_product,Product received product broken received received received.,I'm sorry the item arrived damaged. We can replace it.
+shop_payment_issue,Failed money payment money but failed deducted.,Let's sort out the payment problem.
+shop_invoice_request,Bill bill bill the the bill me.,Your invoice is available in your account.
+shop_invoice_request,My for need invoice.,Your invoice is available in your account.
+shop_technical_issue,Properly page page properly loading loading properly.,"Try refreshing first, then describe the error you see."
+shop_refund,Process process process process.,Refunds are usually processed within a few business days.
+shop_feedback,Delivery experience experience experience experience excellent.,Thanks for the feedback - that helps us improve.
+shop_account_issue,Forgot forgot password help help password forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_not_received,In in lost lost transit in transit transit package.,I'll check where your package is.
+shop_complaint,Experience with with bad delivery experience bad with.,I'm sorry to hear that. Let me pass this to support.
+shop_cancel_order,To an how order cancel to order to.,I can help cancel that order.
+shop_payment_issue,Checkout transaction transaction error on error transaction.,Let's sort out the payment problem.
+shop_product_query,This phone is this is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,Address entered address address address address wrong entered entered.,I can help update the delivery address.
+shop_others,There there hi hi there.,Tell me a bit more and I'll do my best to help.
+shop_invoice_request,My want my my want my want.,Your invoice is available in your account.
+shop_payment_issue,But debited but but but debited.,Let's sort out the payment problem.
+shop_refund,Get get refund my refund my.,Refunds are usually processed within a few business days.
+shop_account_issue,Website login login on login on website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_query,This liters how how is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_gift_card_query,My my redeem my redeem.,Gift card details are available in your account.
+shop_payment_issue,Payment going payment through through.,Let's sort out the payment problem.
+shop_refund,Refund last need my need need.,Refunds are usually processed within a few business days.
+shop_invoice_request,Tax tax invoice invoice my tax tax invoice.,Your invoice is available in your account.
+shop_change_address,Wrong address address entered address entered wrong wrong.,I can help update the delivery address.
+shop_feedback,Awesome awesome website website website website website.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Received received yet received received.,I'll check where your package is.
+shop_gift_card_query,Balance gift check balance check.,Gift card details are available in your account.
+shop_return,Return my return i return return product want want.,You can return unused items within the return window.
+shop_complaint,Experience delivery with experience bad delivery bad experience experience.,I'm sorry to hear that. Let me pass this to support.
+shop_account_issue,Forgot forgot forgot forgot forgot forgot forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_not_received,Transit in package transit package in.,I'll check where your package is.
+shop_exchange,Process exchange process exchange process please.,I can start an exchange for you.
+shop_complaint,Unsatisfied unsatisfied the unsatisfied the.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,To how how request request request request to.,Refunds are usually processed within a few business days.
+shop_damaged_product,A product faulty got.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Delivery why delivery is delayed delivery delayed why delivery.,Sorry about the delay — I'd check the tracking details.
+shop_account_issue,Accessible not not accessible not.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_feedback,Service service service service.,Thanks for the feedback - that helps us improve.
+shop_complaint,Bad delivery experience with delivery.,I'm sorry to hear that. Let me pass this to support.
+shop_others,Care care contact care contact contact customer.,Tell me a bit more and I'll do my best to help.
+shop_payment_issue,Error error transaction transaction.,Let's sort out the payment problem.
+shop_technical_issue,Down down site is down down down is down.,"Try refreshing first, then describe the error you see."
+shop_return,Want return want want product want product i.,You can return unused items within the return window.
+shop_refund,Get when when will.,Refunds are usually processed within a few business days.
+shop_others,There there there there there there hi hi there.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,Faulty a product product a got product faulty.,I'm sorry the item arrived damaged. We can replace it.
+shop_gift_card_query,Gift card gift gift.,Gift card details are available in your account.
+shop_order_status,Status delivery delivery what's.,Let me check the status of that order for you.
+shop_feedback,Delivery experience excellent experience experience excellent delivery experience delivery.,Thanks for the feedback - that helps us improve.
+shop_account_issue,Login website issue website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_exchange,A i i different different a i a different.,I can start an exchange for you.
+shop_account_issue,Issue on login on website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_refund,Refund when refund my get.,Refunds are usually processed within a few business days.
+shop_product_not_received,Delivery still for the the delivery waiting delivery for.,I'll check where your package is.
+shop_gift_card_query,Coupon my my coupon coupon.,Gift card details are available in your account.
+shop_invoice_request,Send bill the me me me.,Your invoice is available in your account.
+shop_technical_issue,Down down site down down down site site site.,"Try refreshing first, then describe the error you see."
+shop_payment_issue,Payment not through going going not not payment payment.,Let's sort out the payment problem.
+shop_technical_issue,Properly properly loading page page loading not.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Something something received received received.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Entered entered entered wrong entered wrong address.,I can help update the delivery address.
+shop_feedback,Great service service great great great service great.,Thanks for the feedback - that helps us improve.
+shop_technical_issue,Working not not not not not website not working.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,For invoice need need.,Your invoice is available in your account.
+shop_shipping_delay,On arrived time time package arrived not arrived on.,Sorry about the delay — I'd check the tracking details.
+shop_exchange,Do this how do i.,I can start an exchange for you.
+shop_cancel_order,Cancel order order cancel cancel my my.,I can help cancel that order.
+shop_account_issue,On on login login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_gift_card_query,Working voucher gift gift working working voucher not not.,Gift card details are available in your account.
+shop_product_not_received,In lost in transit in lost package lost.,I'll check where your package is.
+shop_others,Hi there there there.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,Is item damaged damaged item damaged item item.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Liters how how how.,I can answer product questions. Tell me which product and what you would like to know.
+shop_invoice_request,Receipt request request receipt request receipt.,Your invoice is available in your account.
+shop_account_issue,Login website on issue on login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,Where is where order.,Let me check the status of that order for you.
+shop_wrong_item_received,Item delivered wrong delivered wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,Me me send the bill the.,Your invoice is available in your account.
+shop_damaged_product,Product got got product product got a a.,I'm sorry the item arrived damaged. We can replace it.
+shop_change_address,Update delivery address delivery update address to need to.,I can help update the delivery address.
+shop_return,The shoes shoes shoes shoes do how i return.,You can return unused items within the return window.
+shop_product_query,Many liters backpack this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,Options options color options available? available? options.,I can answer product questions. Tell me which product and what you would like to know.
+shop_feedback,Service service service service great service.,Thanks for the feedback - that helps us improve.
+shop_cancel_order,It you you it cancel it you cancel.,I can help cancel that order.
+shop_payment_issue,Through not going payment payment.,Let's sort out the payment problem.
+shop_change_address,My my my my address update my update.,I can help update the delivery address.
+shop_change_address,To need address to update update.,I can help update the delivery address.
+shop_wrong_item_received,Product product got got.,I'm sorry you got the wrong item. We'll fix that.
+shop_damaged_product,Product bad product condition bad in.,I'm sorry the item arrived damaged. We can replace it.
+shop_feedback,Excellent excellent experience experience delivery delivery.,Thanks for the feedback - that helps us improve.
+shop_refund,Last need my order order order refund last refund.,Refunds are usually processed within a few business days.
+shop_complaint,Customer service service service customer service.,I'm sorry to hear that. Let me pass this to support.
+shop_feedback,Experience delivery experience delivery delivery experience excellent.,Thanks for the feedback - that helps us improve.
+shop_cancel_order,Cancel how order how order.,I can help cancel that order.
+shop_cancel_order,You you cancel you it cancel you.,I can help cancel that order.
+shop_change_address,Change how how location.,I can help update the delivery address.
+shop_feedback,Delivery experience experience delivery delivery delivery experience.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,On transaction transaction on.,Let's sort out the payment problem.
+shop_complaint,Customer worst worst service worst service customer worst.,I'm sorry to hear that. Let me pass this to support.
+shop_complaint,I complaint have i a.,I'm sorry to hear that. Let me pass this to support.
+shop_return,To to i want.,You can return unused items within the return window.
+shop_payment_issue,Not through payment not going not through.,Let's sort out the payment problem.
+shop_product_query,How many liters this liters is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_invoice_request,The the the me send send.,Your invoice is available in your account.
+shop_complaint,Delivery with bad experience.,I'm sorry to hear that. Let me pass this to support.
+shop_technical_issue,Down is is down site down is down down.,"Try refreshing first, then describe the error you see."
+shop_technical_issue,Not working working not website not.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Item delivered wrong item item delivered wrong delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_account_issue,Accessible not not profile accessible accessible.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_technical_issue,Is down site is down is down is.,"Try refreshing first, then describe the error you see."
+shop_complaint,Very disappointed very very disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,Liters this backpack liters how how backpack many.,I can answer product questions. Tell me which product and what you would like to know.
+shop_account_issue,Issue login on login website login website website.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_order_status,Yet delivered order order delivered.,Let me check the status of that order for you.
+shop_technical_issue,App crashing crashing app keeps.,"Try refreshing first, then describe the error you see."
+shop_gift_card_query,Balance check balance card gift balance.,Gift card details are available in your account.
+shop_account_issue,My my account login login can't can't my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_query,Available? options color color options.,I can answer product questions. Tell me which product and what you would like to know.
+shop_others,Customer contact care contact.,Tell me a bit more and I'll do my best to help.
+shop_exchange,The product want want exchange.,I can start an exchange for you.
+shop_others,Name is your your name.,Tell me a bit more and I'll do my best to help.
+shop_product_not_received,Missing my my parcel my parcel parcel.,I'll check where your package is.
+shop_wrong_item_received,Received received something received something received else.,I'm sorry you got the wrong item. We'll fix that.
+shop_exchange,To exchange product want exchange product product.,I can start an exchange for you.
+shop_damaged_product,Received broken product received product.,I'm sorry the item arrived damaged. We can replace it.
+shop_invoice_request,How how invoice to download download download download.,Your invoice is available in your account.
+shop_gift_card_query,Gift not working voucher.,Gift card details are available in your account.
+shop_gift_card_query,Working not gift voucher voucher gift gift.,Gift card details are available in your account.
+shop_gift_card_query,Gift balance check card.,Gift card details are available in your account.
+shop_product_query,Is this waterproof is waterproof this waterproof.,I can answer product questions. Tell me which product and what you would like to know.
+shop_payment_issue,Debited order debited debited.,Let's sort out the payment problem.
+shop_damaged_product,Product faulty got faulty.,I'm sorry the item arrived damaged. We can replace it.
+shop_technical_issue,Technical technical facing technical facing issues.,"Try refreshing first, then describe the error you see."
+shop_complaint,Service worst service service.,I'm sorry to hear that. Let me pass this to support.
+shop_technical_issue,Website not working working website.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,My my want want.,Your invoice is available in your account.
+shop_technical_issue,Site site site is is site down.,"Try refreshing first, then describe the error you see."
+shop_change_address,Location to to change.,I can help update the delivery address.
+shop_product_query,Features this this this this what the.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,Please please process exchange.,I can start an exchange for you.
+shop_feedback,Excellent delivery delivery delivery delivery.,Thanks for the feedback - that helps us improve.
+shop_exchange,Exchange please exchange please.,I can start an exchange for you.
+shop_account_issue,Forgot password help password.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_query,Available? available? options options options options options.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,Available? color available? color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_feedback,Experience experience experience delivery experience delivery delivery excellent.,Thanks for the feedback - that helps us improve.
+shop_account_issue,Account my login can't account my my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_others,Contact customer care contact customer.,Tell me a bit more and I'll do my best to help.
+shop_wrong_item_received,Sent item wrong item wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Address entered address address entered wrong address wrong wrong.,I can help update the delivery address.
+shop_account_issue,To my my account account can't to.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_account_issue,Account login login my my can't can't.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Update update address my my address update my.,I can help update the delivery address.
+shop_shipping_delay,Package package time arrived time.,Sorry about the delay — I'd check the tracking details.
+shop_damaged_product,Item damaged damaged item damaged.,I'm sorry the item arrived damaged. We can replace it.
+shop_feedback,Delivery experience excellent delivery excellent excellent excellent.,Thanks for the feedback - that helps us improve.
+shop_feedback,Delivery delivery delivery experience.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,Payment failed deducted money money.,Let's sort out the payment problem.
+shop_others,I need i need.,Tell me a bit more and I'll do my best to help.
+shop_exchange,Product exchange to exchange to product.,I can start an exchange for you.
+shop_complaint,Delivery delivery with experience bad experience experience.,I'm sorry to hear that. Let me pass this to support.
+shop_exchange,Want product exchange product product.,I can start an exchange for you.
+shop_cancel_order,Cancel it you cancel.,I can help cancel that order.
+shop_technical_issue,Technical technical technical technical technical facing.,"Try refreshing first, then describe the error you see."
+shop_cancel_order,How to how order to cancel an.,I can help cancel that order.
+shop_order_status,Package shipped my shipped shipped my package.,Let me check the status of that order for you.
+shop_product_not_received,The waiting still still for.,I'll check where your package is.
+shop_product_query,Wireless wireless does support does charging charging charging support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_damaged_product,Condition in in arrived product condition bad product.,I'm sorry the item arrived damaged. We can replace it.
+shop_technical_issue,Page properly properly properly.,"Try refreshing first, then describe the error you see."
+shop_return,My return product my return product.,You can return unused items within the return window.
+shop_others,I help help help help need need need.,Tell me a bit more and I'll do my best to help.
+shop_feedback,Service service service great great great great.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Still the delivery the still.,I'll check where your package is.
+shop_product_not_received,I didn't didn't the didn't get i.,I'll check where your package is.
+shop_wrong_item_received,Item sent wrong item item wrong wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_not_received,Package package transit lost transit lost.,I'll check where your package is.
+shop_return,To to return i return my.,You can return unused items within the return window.
+shop_account_issue,Not profile accessible profile.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_cancel_order,Cancel product cancel the to product to product to.,I can help cancel that order.
+shop_account_issue,On login website login issue issue.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_feedback,Website website awesome website website.,Thanks for the feedback - that helps us improve.
+shop_product_query,The features are of are this the.,I can answer product questions. Tell me which product and what you would like to know.
+shop_complaint,Worst service service worst service.,I'm sorry to hear that. Let me pass this to support.
+shop_shipping_delay,Is why why delivery is why.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,Product want the to product want.,I can help cancel that order.
+shop_product_not_received,Waiting delivery the still still.,I'll check where your package is.
+shop_shipping_delay,Delayed why why delayed delivery delivery delayed.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Delivered order order not not delivered order delivered yet.,Let me check the status of that order for you.
+shop_account_issue,Accessible accessible not profile.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_damaged_product,Is item item is damaged is item is.,I'm sorry the item arrived damaged. We can replace it.
+shop_wrong_item_received,Wrong item sent wrong wrong item item sent sent.,I'm sorry you got the wrong item. We'll fix that.
+shop_complaint,Unsatisfied product product unsatisfied product unsatisfied the.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,Last my need order my last my last.,Refunds are usually processed within a few business days.
+shop_cancel_order,Order order how cancel how cancel.,I can help cancel that order.
+shop_payment_issue,Order order not order confirmed payment order.,Let's sort out the payment problem.
+shop_technical_issue,Not not not not working.,"Try refreshing first, then describe the error you see."
+shop_order_status,Order order yet yet.,Let me check the status of that order for you.
+shop_wrong_item_received,Something something something else something else.,I'm sorry you got the wrong item. We'll fix that.
+shop_invoice_request,Download download download download how how how.,Your invoice is available in your account.
+shop_technical_issue,Properly loading page not page loading.,"Try refreshing first, then describe the error you see."
+shop_others,Customer contact customer contact.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Order not not delivered delivered order delivered yet.,Let me check the status of that order for you.
+shop_change_address,Address wrong wrong wrong entered.,I can help update the delivery address.
+shop_return,Want my to product want.,You can return unused items within the return window.
+shop_invoice_request,How how download how download to.,Your invoice is available in your account.
+shop_product_not_received,The still the waiting still delivery waiting.,I'll check where your package is.
+shop_complaint,Product unsatisfied the product the.,I'm sorry to hear that. Let me pass this to support.
+shop_cancel_order,Want to cancel to to want want to.,I can help cancel that order.
+shop_change_address,Wrong entered entered entered address entered address.,I can help update the delivery address.
+shop_exchange,How how exchange how how i this how this.,I can start an exchange for you.
+shop_payment_issue,After not after after order payment after.,Let's sort out the payment problem.
+shop_payment_issue,Not payment confirmed after payment not after order.,Let's sort out the payment problem.
+shop_change_address,My update update update address address.,I can help update the delivery address.
+shop_feedback,The satisfied with purchase purchase.,Thanks for the feedback - that helps us improve.
+shop_feedback,Product the the product.,Thanks for the feedback - that helps us improve.
+shop_exchange,Exchange request request exchange product product product request.,I can start an exchange for you.
+shop_refund,Process process process initiate.,Refunds are usually processed within a few business days.
+shop_invoice_request,Tax want my want invoice invoice invoice want.,Your invoice is available in your account.
+shop_change_address,Address update address update to to need.,I can help update the delivery address.
+shop_return,A initiate to to.,You can return unused items within the return window.
+shop_complaint,Delivery bad experience with experience experience with experience.,I'm sorry to hear that. Let me pass this to support.
+shop_others,Contact customer care customer contact customer contact.,Tell me a bit more and I'll do my best to help.
+shop_payment_issue,On transaction transaction error transaction on transaction error.,Let's sort out the payment problem.
+shop_technical_issue,Is down is site down is.,"Try refreshing first, then describe the error you see."
+shop_invoice_request,Need invoice for invoice purchase need need need.,Your invoice is available in your account.
+shop_damaged_product,A a got faulty product product product.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,This phone waterproof phone this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_complaint,Customer service service customer worst worst worst.,I'm sorry to hear that. Let me pass this to support.
+shop_return,I can this can shirt.,You can return unused items within the return window.
+shop_payment_issue,Missing order but debited but order debited.,Let's sort out the payment problem.
+shop_gift_card_query,Coupon redeem redeem redeem redeem.,Gift card details are available in your account.
+shop_feedback,Satisfied purchase the the satisfied satisfied satisfied purchase purchase.,Thanks for the feedback - that helps us improve.
+shop_account_issue,Can'T can't account login to my account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_wrong_item_received,Match match what what doesn't doesn't.,I'm sorry you got the wrong item. We'll fix that.
+shop_order_status,Shipment shipment track shipment track track.,Let me check the status of that order for you.
+shop_return,Can this this this can i.,You can return unused items within the return window.
+shop_change_address,Delivery update delivery to to update need.,I can help update the delivery address.
+shop_feedback,Great service great service service.,Thanks for the feedback - that helps us improve.
+shop_refund,Refund for need order my.,Refunds are usually processed within a few business days.
+shop_return,The shoes do the how do.,You can return unused items within the return window.
+shop_gift_card_query,Not working working working not voucher voucher not gift.,Gift card details are available in your account.
+shop_payment_issue,Order confirmed payment confirmed order confirmed after order.,Let's sort out the payment problem.
+shop_change_address,Address update address update.,I can help update the delivery address.
+shop_invoice_request,Receipt request request receipt receipt request request.,Your invoice is available in your account.
+shop_wrong_item_received,Wrong got got got got product product.,I'm sorry you got the wrong item. We'll fix that.
+shop_feedback,The product the loved loved product the loved.,Thanks for the feedback - that helps us improve.
+shop_change_address,Update to delivery address.,I can help update the delivery address.
+shop_product_not_received,Missing parcel missing is my missing.,I'll check where your package is.
+shop_wrong_item_received,Wrong item item delivered wrong delivered delivered wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_payment_issue,Error on error transaction checkout.,Let's sort out the payment problem.
+shop_order_status,Where order where order my order order.,Let me check the status of that order for you.
+shop_account_issue,Login on issue on website on on website login.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_feedback,Satisfied the purchase with with the.,Thanks for the feedback - that helps us improve.
+shop_feedback,With purchase satisfied satisfied satisfied purchase satisfied with.,Thanks for the feedback - that helps us improve.
+shop_exchange,Exchange how how do i.,I can start an exchange for you.
+shop_invoice_request,How how to to download to download how invoice.,Your invoice is available in your account.
+shop_payment_issue,Going not payment through.,Let's sort out the payment problem.
+shop_damaged_product,Received product received product.,I'm sorry the item arrived damaged. We can replace it.
+shop_return,Can shirt shirt can this i this i return.,You can return unused items within the return window.
+shop_order_status,Shipment shipment track my track my track my track.,Let me check the status of that order for you.
+shop_damaged_product,Received received broken product.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,Please please please cancel cancel.,I can help cancel that order.
+shop_return,I shirt i shirt shirt can.,You can return unused items within the return window.
+shop_return,Item process item process return.,You can return unused items within the return window.
+shop_return,Can shirt shirt shirt this can return.,You can return unused items within the return window.
+shop_invoice_request,Send me bill the the me bill me me.,Your invoice is available in your account.
+shop_feedback,Product product product loved loved product loved.,Thanks for the feedback - that helps us improve.
+shop_return,Process process this this for.,You can return unused items within the return window.
+shop_complaint,Unsatisfied with the unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_exchange,Request product exchange product exchange request exchange.,I can start an exchange for you.
+shop_technical_issue,Site down down is is is is.,"Try refreshing first, then describe the error you see."
+shop_technical_issue,Working not not not not working working working.,"Try refreshing first, then describe the error you see."
+shop_account_issue,Password forgot help password password forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_complaint,Bad experience delivery delivery delivery.,I'm sorry to hear that. Let me pass this to support.
+shop_gift_card_query,Promo code promo code promo apply.,Gift card details are available in your account.
+shop_shipping_delay,Shipment shipment late late is shipment.,Sorry about the delay — I'd check the tracking details.
+shop_feedback,Awesome website website awesome website website awesome.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Still waiting still delivery for the for.,I'll check where your package is.
+shop_feedback,The the with with with.,Thanks for the feedback - that helps us improve.
+shop_return,Do how shoes how.,You can return unused items within the return window.
+shop_wrong_item_received,Item wrong delivered delivered delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Issues facing technical facing facing issues facing facing technical.,"Try refreshing first, then describe the error you see."
+shop_gift_card_query,Not voucher gift voucher working.,Gift card details are available in your account.
+shop_account_issue,On login on issue on issue issue login issue.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_not_received,My my my is missing my parcel.,I'll check where your package is.
+shop_product_query,What are what bag are are bag are what.,I can answer product questions. Tell me which product and what you would like to know.
+shop_exchange,Process process please exchange exchange please exchange process exchange.,I can start an exchange for you.
+shop_payment_issue,Confirmed not not not order after not.,Let's sort out the payment problem.
+shop_return,Need return need initiate to initiate return to.,You can return unused items within the return window.
+shop_gift_card_query,Coupon redeem my coupon redeem.,Gift card details are available in your account.
+shop_feedback,Website website website awesome website website.,Thanks for the feedback - that helps us improve.
+shop_payment_issue,After payment not after not not payment confirmed payment.,Let's sort out the payment problem.
+shop_exchange,Exchange please process please process please exchange.,I can start an exchange for you.
+shop_damaged_product,Product condition in condition.,I'm sorry the item arrived damaged. We can replace it.
+shop_refund,For for refund refund.,Refunds are usually processed within a few business days.
+shop_change_address,To to need need.,I can help update the delivery address.
+shop_feedback,Loved the loved product the loved loved the.,Thanks for the feedback - that helps us improve.
+shop_return,I do i return.,You can return unused items within the return window.
+shop_wrong_item_received,Item item item wrong wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_return,Return want product my return return my.,You can return unused items within the return window.
+shop_damaged_product,Faulty faulty got got a faulty.,I'm sorry the item arrived damaged. We can replace it.
+shop_feedback,Loved product product the.,Thanks for the feedback - that helps us improve.
+shop_product_query,Of bag features what this bag bag this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_technical_issue,Not page not loading page.,"Try refreshing first, then describe the error you see."
+shop_order_status,Track my my shipment track track my shipment.,Let me check the status of that order for you.
+shop_damaged_product,Received product product product received received received.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Are of what what the the of.,I can answer product questions. Tell me which product and what you would like to know.
+shop_damaged_product,With defective to defective what item do.,I'm sorry the item arrived damaged. We can replace it.
+shop_exchange,Product exchange exchange exchange request product.,I can start an exchange for you.
+shop_technical_issue,Not loading not page properly loading page loading.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Sent wrong item item item item sent item item.,I'm sorry you got the wrong item. We'll fix that.
+shop_feedback,Experience excellent experience delivery delivery excellent delivery experience.,Thanks for the feedback - that helps us improve.
+shop_account_issue,Locked locked locked account locked.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Address address wrong address address.,I can help update the delivery address.
+shop_product_query,Charging support does charging does.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,Cancel it cancel cancel you you.,I can help cancel that order.
+shop_technical_issue,Working not working not working not not.,"Try refreshing first, then describe the error you see."
+shop_change_address,Change change to location shipping change to shipping location.,I can help update the delivery address.
+shop_gift_card_query,Card card how gift gift.,Gift card details are available in your account.
+shop_others,I help need need need need help.,Tell me a bit more and I'll do my best to help.
+shop_payment_issue,Deducted failed money but payment deducted.,Let's sort out the payment problem.
+shop_shipping_delay,Issue reported issue reported issue.,Sorry about the delay — I'd check the tracking details.
+shop_others,Contact customer contact contact care contact care.,Tell me a bit more and I'll do my best to help.
+shop_gift_card_query,Code apply code apply apply code code.,Gift card details are available in your account.
+shop_payment_issue,Checkout on error checkout checkout transaction checkout transaction.,Let's sort out the payment problem.
+shop_technical_issue,Working working not website not working website.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Item item wrong delivered item item delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_exchange,Size size can i can can can different can.,I can start an exchange for you.
+shop_feedback,Experience experience excellent delivery experience excellent delivery delivery delivery.,Thanks for the feedback - that helps us improve.
+shop_shipping_delay,On not package time on time.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,Wireless wireless this charging wireless wireless support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_not_received,Package transit package package lost.,I'll check where your package is.
+shop_product_not_received,Item not not yet not.,I'll check where your package is.
+shop_feedback,Purchase with with the satisfied with purchase the.,Thanks for the feedback - that helps us improve.
+shop_product_not_received,Missing my my my is is my missing.,I'll check where your package is.
+shop_return,Initiate a initiate need a return need.,You can return unused items within the return window.
+shop_return,Return return my want.,You can return unused items within the return window.
+shop_return,I want want want my product want.,You can return unused items within the return window.
+shop_gift_card_query,Gift gift not not voucher working voucher working.,Gift card details are available in your account.
+shop_exchange,To want product the product.,I can start an exchange for you.
+shop_payment_issue,But money failed money deducted.,Let's sort out the payment problem.
+shop_damaged_product,A a faulty a a got a got.,I'm sorry the item arrived damaged. We can replace it.
+shop_return,A return return initiate to need.,You can return unused items within the return window.
+shop_product_query,Support does this this this does this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,Is where is is.,Let me check the status of that order for you.
+shop_feedback,Website website awesome website website awesome awesome.,Thanks for the feedback - that helps us improve.
+shop_gift_card_query,Card card gift use gift gift use card how.,Gift card details are available in your account.
+shop_order_status,Shipped my shipped my.,Let me check the status of that order for you.
+shop_shipping_delay,Issue issue issue shipping shipping.,Sorry about the delay — I'd check the tracking details.
+shop_account_issue,My account account account.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_complaint,Worst service worst customer customer customer.,I'm sorry to hear that. Let me pass this to support.
+shop_product_not_received,I i product the.,I'll check where your package is.
+shop_cancel_order,Cancel cancel please booking cancel please.,I can help cancel that order.
+shop_payment_issue,On error checkout checkout transaction error.,Let's sort out the payment problem.
+shop_damaged_product,Got got product got product product faulty got got.,I'm sorry the item arrived damaged. We can replace it.
+shop_complaint,Product the unsatisfied the unsatisfied product unsatisfied.,I'm sorry to hear that. Let me pass this to support.
+shop_change_address,Location how to shipping.,I can help update the delivery address.
+shop_wrong_item_received,Got got got wrong got product product.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,My address my update my my update.,I can help update the delivery address.
+shop_exchange,This how i do this i.,I can start an exchange for you.
+shop_account_issue,Can'T can't login to to account my.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_return,My return product i i product.,You can return unused items within the return window.
+shop_wrong_item_received,Item item wrong item sent sent sent.,I'm sorry you got the wrong item. We'll fix that.
+shop_wrong_item_received,Delivered item wrong item wrong wrong.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_query,Waterproof is is phone.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,My track my my track my my my.,Let me check the status of that order for you.
+shop_refund,Refund need my last for refund for my.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Promo promo apply apply apply apply apply code.,Gift card details are available in your account.
+shop_complaint,Have i i a a have.,I'm sorry to hear that. Let me pass this to support.
+shop_exchange,How exchange this i.,I can start an exchange for you.
+shop_others,Name your what your what is.,Tell me a bit more and I'll do my best to help.
+shop_shipping_delay,Shipment shipment is is shipment shipment shipment late.,Sorry about the delay — I'd check the tracking details.
+shop_refund,Request refund request request.,Refunds are usually processed within a few business days.
+shop_feedback,Awesome awesome awesome website awesome awesome.,Thanks for the feedback - that helps us improve.
+shop_return,Return return return process this for this item.,You can return unused items within the return window.
+shop_technical_issue,Keeps app keeps crashing app keeps.,"Try refreshing first, then describe the error you see."
+shop_damaged_product,Product product product faulty got faulty faulty got.,I'm sorry the item arrived damaged. We can replace it.
+shop_refund,To how refund to how to a.,Refunds are usually processed within a few business days.
+shop_product_not_received,Missing parcel missing is parcel is missing parcel parcel.,I'll check where your package is.
+shop_exchange,Product product exchange exchange exchange exchange.,I can start an exchange for you.
+shop_wrong_item_received,Item delivered item wrong wrong delivered wrong delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_technical_issue,Issues technical technical facing facing issues facing facing.,"Try refreshing first, then describe the error you see."
+shop_complaint,With with with product.,I'm sorry to hear that. Let me pass this to support.
+shop_return,I i want product want return i want to.,You can return unused items within the return window.
+shop_gift_card_query,Gift not voucher voucher working working working.,Gift card details are available in your account.
+shop_refund,To request a to request a how how request.,Refunds are usually processed within a few business days.
+shop_wrong_item_received,Doesn'T doesn't bought match doesn't i.,I'm sorry you got the wrong item. We'll fix that.
+shop_order_status,Order delivered delivered delivered delivered not not not.,Let me check the status of that order for you.
+shop_exchange,Process process process please please exchange.,I can start an exchange for you.
+shop_feedback,Satisfied the with purchase the purchase satisfied.,Thanks for the feedback - that helps us improve.
+shop_gift_card_query,Working not voucher gift voucher voucher.,Gift card details are available in your account.
+shop_others,Name what your your your your your.,Tell me a bit more and I'll do my best to help.
+shop_refund,Process refund initiate process process initiate initiate process initiate.,Refunds are usually processed within a few business days.
+shop_account_issue,Password forgot forgot forgot help password forgot forgot.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_refund,My i when when.,Refunds are usually processed within a few business days.
+shop_shipping_delay,Is why why delayed is delivery is.,Sorry about the delay — I'd check the tracking details.
+shop_wrong_item_received,Received received received received else received something else received.,I'm sorry you got the wrong item. We'll fix that.
+shop_wrong_item_received,Doesn'T i bought match i match i order.,I'm sorry you got the wrong item. We'll fix that.
+shop_change_address,Address need to need to update need.,I can help update the delivery address.
+shop_refund,I refund i when refund i when when get.,Refunds are usually processed within a few business days.
+shop_account_issue,Login website on on login login on on.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_change_address,Shipping shipping to shipping to to location shipping.,I can help update the delivery address.
+shop_cancel_order,Order an how an cancel an to.,I can help cancel that order.
+shop_refund,Received received received yet refund refund received.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Redeem redeem coupon my coupon coupon.,Gift card details are available in your account.
+shop_complaint,Customer worst service worst.,I'm sorry to hear that. Let me pass this to support.
+shop_cancel_order,My order order cancel order my order.,I can help cancel that order.
+shop_refund,Request how request a to a request request a.,Refunds are usually processed within a few business days.
+shop_technical_issue,Issues technical technical technical facing.,"Try refreshing first, then describe the error you see."
+shop_order_status,Delivered yet delivered delivered order.,Let me check the status of that order for you.
+shop_gift_card_query,My my my my my redeem.,Gift card details are available in your account.
+shop_refund,Refund refund process refund.,Refunds are usually processed within a few business days.
+shop_exchange,Request product product product exchange.,I can start an exchange for you.
+shop_complaint,Bad delivery experience delivery experience experience delivery.,I'm sorry to hear that. Let me pass this to support.
+shop_wrong_item_received,Else received something else else.,I'm sorry you got the wrong item. We'll fix that.
+shop_account_issue,Account account account locked.,I can help with account access. Try resetting your password or checking your profile settings.
+shop_product_query,Are this the this bag.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Refund refund yet yet.,Refunds are usually processed within a few business days.
+shop_gift_card_query,Promo apply promo code.,Gift card details are available in your account.
+shop_gift_card_query,Code promo apply code.,Gift card details are available in your account.
+shop_product_query,Is phone phone this this.,I can answer product questions. Tell me which product and what you would like to know.
+shop_change_address,How how shipping location change location.,I can help update the delivery address.
+shop_exchange,A can different different.,I can start an exchange for you.
+shop_damaged_product,Defective with what what with item do do.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,To how how cancel.,I can help cancel that order.
+shop_wrong_item_received,Doesn'T what bought bought.,I'm sorry you got the wrong item. We'll fix that.
+shop_wrong_item_received,What match order order doesn't.,I'm sorry you got the wrong item. We'll fix that.
+shop_gift_card_query,Balance card balance balance gift check.,Gift card details are available in your account.
+shop_technical_issue,Site site is down down.,"Try refreshing first, then describe the error you see."
+shop_damaged_product,Do what to do.,I'm sorry the item arrived damaged. We can replace it.
+shop_technical_issue,Website working not website.,"Try refreshing first, then describe the error you see."
+shop_wrong_item_received,Match order doesn't doesn't match order doesn't.,I'm sorry you got the wrong item. We'll fix that.
+shop_others,Need help need need.,Tell me a bit more and I'll do my best to help.
+shop_technical_issue,Issues technical issues issues.,"Try refreshing first, then describe the error you see."
+shop_shipping_delay,Time time arrived arrived arrived arrived.,Sorry about the delay — I'd check the tracking details.
+shop_others,Help help i i need need.,Tell me a bit more and I'll do my best to help.
+shop_others,Contact contact contact contact customer care contact.,Tell me a bit more and I'll do my best to help.
+shop_product_not_received,Is parcel parcel my parcel parcel.,I'll check where your package is.
+shop_order_status,What'S the delivery delivery the delivery what's status.,Let me check the status of that order for you.
+shop_damaged_product,To what to defective to item what with what.,I'm sorry the item arrived damaged. We can replace it.
+shop_gift_card_query,Coupon redeem coupon coupon my redeem.,Gift card details are available in your account.
+shop_exchange,Please please exchange process exchange exchange process.,I can start an exchange for you.
+shop_wrong_item_received,Got got wrong got.,I'm sorry you got the wrong item. We'll fix that.
+shop_product_query,Liters is is how this is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_wrong_item_received,Delivered delivered item delivered.,I'm sorry you got the wrong item. We'll fix that.
+shop_complaint,Customer customer service service customer worst customer customer customer.,I'm sorry to hear that. Let me pass this to support.
+shop_refund,When get when i i will my.,Refunds are usually processed within a few business days.
+shop_product_not_received,Is is missing parcel my parcel is my parcel.,I'll check where your package is.
+shop_return,Return return need need to.,You can return unused items within the return window.
+shop_gift_card_query,Card card to use use gift how card.,Gift card details are available in your account.
+shop_order_status,My my order where my is is.,Let me check the status of that order for you.
+shop_shipping_delay,Delivery delivery is delayed delivery delivery delivery.,Sorry about the delay — I'd check the tracking details.
+shop_complaint,Disappointed disappointed very disappointed disappointed very disappointed very very.,I'm sorry to hear that. Let me pass this to support.
+shop_others,Help need i i i i help help.,Tell me a bit more and I'll do my best to help.
+shop_others,Care customer contact contact care.,Tell me a bit more and I'll do my best to help.
+shop_order_status,The status the the.,Let me check the status of that order for you.
+shop_cancel_order,Cancel cancel want cancel product the product want product.,I can help cancel that order.
+shop_gift_card_query,To card card gift how to how gift.,Gift card details are available in your account.
+shop_cancel_order,To cancel to an.,I can help cancel that order.
+shop_damaged_product,Got faulty product got.,I'm sorry the item arrived damaged. We can replace it.
+shop_product_query,Color color available? available? color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_query,Phone is phone phone is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,Cancel my cancel order my my my.,I can help cancel that order.
+shop_product_not_received,Item not item yet not received.,I'll check where your package is.
+shop_complaint,Experience experience experience experience experience delivery experience.,I'm sorry to hear that. Let me pass this to support.
+shop_gift_card_query,Coupon redeem coupon coupon.,Gift card details are available in your account.
+shop_product_not_received,Yet not item received yet.,I'll check where your package is.
+shop_order_status,Is my is package package is package shipped.,Let me check the status of that order for you.
+shop_damaged_product,With what defective to what what defective.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,What your your name what your is.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,Item item damaged is is damaged is.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Is late late late late late.,Sorry about the delay — I'd check the tracking details.
+shop_others,Hello hello hello hello hello hello hello hello.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,To to with do.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,To the to the cancel product product want.,I can help cancel that order.
+shop_product_query,Liters how how how is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,Cancel the to the want cancel.,I can help cancel that order.
+shop_product_not_received,Transit in transit package in transit package.,I'll check where your package is.
+shop_cancel_order,To order order cancel to.,I can help cancel that order.
+shop_product_not_received,Package transit in transit lost transit in lost transit.,I'll check where your package is.
+shop_product_not_received,The delivery for for the the.,I'll check where your package is.
+shop_product_query,Color options color available? available? options color color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,What'S status what's the delivery.,Let me check the status of that order for you.
+shop_complaint,Service service worst service customer service worst.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,The of what are what.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Refund process process initiate process process process.,Refunds are usually processed within a few business days.
+shop_order_status,Track my track track my.,Let me check the status of that order for you.
+shop_shipping_delay,Is is delayed delivery delayed delivery why delayed.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,For the waiting for waiting waiting waiting delivery.,I'll check where your package is.
+shop_others,Your what what your is is your what.,Tell me a bit more and I'll do my best to help.
+shop_cancel_order,Please cancel please my booking.,I can help cancel that order.
+shop_cancel_order,Product cancel cancel cancel to product to to.,I can help cancel that order.
+shop_damaged_product,Defective what what defective what do do.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,How how order to how to to how.,I can help cancel that order.
+shop_others,Hi hi hi there.,Tell me a bit more and I'll do my best to help.
+shop_others,Hi there hi there.,Tell me a bit more and I'll do my best to help.
+shop_shipping_delay,Shipping issue issue reported.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,To to to order cancel how to.,I can help cancel that order.
+shop_shipping_delay,Delivery is why delivery.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,The are this this this what bag.,I can answer product questions. Tell me which product and what you would like to know.
+shop_others,There there there there there.,Tell me a bit more and I'll do my best to help.
+shop_refund,Need refund last my refund for.,Refunds are usually processed within a few business days.
+shop_complaint,Unsatisfied unsatisfied the unsatisfied the the the.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,Color available? options options color options options options.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,Need my refund for for order need order.,Refunds are usually processed within a few business days.
+shop_damaged_product,With do to item to defective with.,I'm sorry the item arrived damaged. We can replace it.
+shop_damaged_product,With with to do defective to item.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Delivery delay in order in.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,Options available? available? color options available? color.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,Cancel you can can you cancel.,I can help cancel that order.
+shop_order_status,Order order order where my where my my is.,Let me check the status of that order for you.
+shop_product_not_received,Delivery delivery still for waiting the still the.,I'll check where your package is.
+shop_product_not_received,Lost in transit transit.,I'll check where your package is.
+shop_refund,To request a a request request a.,Refunds are usually processed within a few business days.
+shop_shipping_delay,Is shipment late is late.,Sorry about the delay — I'd check the tracking details.
+shop_cancel_order,My order my my my order cancel cancel.,I can help cancel that order.
+shop_damaged_product,To to defective defective with do.,I'm sorry the item arrived damaged. We can replace it.
+shop_refund,Received received refund received yet yet yet received.,Refunds are usually processed within a few business days.
+shop_others,Need need i i i need need.,Tell me a bit more and I'll do my best to help.
+shop_complaint,Service service worst customer worst worst service service.,I'm sorry to hear that. Let me pass this to support.
+shop_order_status,Where my where order is is.,Let me check the status of that order for you.
+shop_product_query,Waterproof is this this this is phone.,I can answer product questions. Tell me which product and what you would like to know.
+shop_refund,My refund will i will get will i will.,Refunds are usually processed within a few business days.
+shop_cancel_order,To cancel to the cancel the.,I can help cancel that order.
+shop_refund,Refund process process initiate process initiate initiate refund.,Refunds are usually processed within a few business days.
+shop_product_not_received,The the waiting delivery for delivery waiting still waiting.,I'll check where your package is.
+shop_others,Name is name your.,Tell me a bit more and I'll do my best to help.
+shop_complaint,Disappointed disappointed very disappointed very disappointed disappointed disappointed.,I'm sorry to hear that. Let me pass this to support.
+shop_complaint,Delivery experience with with with with delivery.,I'm sorry to hear that. Let me pass this to support.
+shop_product_query,Does wireless this support wireless charging support.,I can answer product questions. Tell me which product and what you would like to know.
+shop_cancel_order,Cancel to an to.,I can help cancel that order.
+shop_product_query,Many liters many many.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,Order yet order order order delivered yet yet delivered.,Let me check the status of that order for you.
+shop_product_query,Phone is waterproof is this phone phone this is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_order_status,Shipped my my is.,Let me check the status of that order for you.
+shop_shipping_delay,Why delivery delivery delayed delayed why.,Sorry about the delay — I'd check the tracking details.
+shop_damaged_product,Item item item damaged item item item is damaged.,I'm sorry the item arrived damaged. We can replace it.
+shop_cancel_order,It you it you can cancel can.,I can help cancel that order.
+shop_product_not_received,I product product get i the the i.,I'll check where your package is.
+shop_order_status,My shipment my my track my my.,Let me check the status of that order for you.
+shop_order_status,Track track shipment my shipment track shipment shipment.,Let me check the status of that order for you.
+shop_product_query,Available? options available? color available? available? color available? available?.,I can answer product questions. Tell me which product and what you would like to know.
+shop_shipping_delay,Delivery why delayed why is why delayed delayed delayed.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Shipment is late is late shipment.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Delivered yet order order not.,Let me check the status of that order for you.
+shop_shipping_delay,Shipping issue issue reported reported reported.,Sorry about the delay — I'd check the tracking details.
+shop_product_query,Many liters is is how this this is.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_not_received,Lost in transit lost in in transit transit in.,I'll check where your package is.
+shop_product_not_received,Transit package in in in.,I'll check where your package is.
+shop_product_query,Available? color options color options options available?.,I can answer product questions. Tell me which product and what you would like to know.
+shop_product_not_received,The didn't product get didn't.,I'll check where your package is.
+shop_product_not_received,Received received yet yet not not yet.,I'll check where your package is.
+shop_product_query,What the what the of bag features are.,I can answer product questions. Tell me which product and what you would like to know.
+shop_shipping_delay,Is shipment shipment shipment is is shipment.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Delay order delay order delivery order order in.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Is why why is why delivery why is.,Sorry about the delay — I'd check the tracking details.
+shop_product_not_received,Transit transit package in package lost transit lost lost.,I'll check where your package is.
+shop_order_status,Is is order my order is is.,Let me check the status of that order for you.
+shop_damaged_product,With defective item what item.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,Care customer customer customer care customer contact customer care.,Tell me a bit more and I'll do my best to help.
+shop_shipping_delay,Is late shipment shipment.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Is order is is order my.,Let me check the status of that order for you.
+shop_damaged_product,To what item item.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,What what what your what.,Tell me a bit more and I'll do my best to help.
+shop_order_status,What'S delivery status status delivery the delivery delivery what's.,Let me check the status of that order for you.
+shop_shipping_delay,On arrived time arrived arrived package.,Sorry about the delay — I'd check the tracking details.
+shop_shipping_delay,Package on on package on package arrived time.,Sorry about the delay — I'd check the tracking details.
+shop_damaged_product,A a a faulty faulty got got faulty.,I'm sorry the item arrived damaged. We can replace it.
+shop_order_status,What'S delivery the status status status the status.,Let me check the status of that order for you.
+shop_shipping_delay,Late is is shipment shipment shipment shipment is.,Sorry about the delay — I'd check the tracking details.
+shop_others,I need need i need i.,Tell me a bit more and I'll do my best to help.
+shop_others,Need need need need i help help.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Order order not order yet order yet.,Let me check the status of that order for you.
+shop_damaged_product,Damaged damaged damaged damaged is item.,I'm sorry the item arrived damaged. We can replace it.
+shop_order_status,Track track track track track track.,Let me check the status of that order for you.
+shop_others,Help i need need i i.,Tell me a bit more and I'll do my best to help.
+shop_others,Help help i help help help need help.,Tell me a bit more and I'll do my best to help.
+shop_others,What is what your what what what.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Delivered order delivered delivered yet not.,Let me check the status of that order for you.
+shop_damaged_product,Item damaged item item damaged damaged item.,I'm sorry the item arrived damaged. We can replace it.
+shop_shipping_delay,Is late is late is.,Sorry about the delay — I'd check the tracking details.
+shop_order_status,Is where my where.,Let me check the status of that order for you.
+shop_others,I i need need need.,Tell me a bit more and I'll do my best to help.
+shop_damaged_product,To do defective to with defective.,I'm sorry the item arrived damaged. We can replace it.
+shop_damaged_product,Item item is item is damaged damaged item.,I'm sorry the item arrived damaged. We can replace it.
+shop_others,Need need i need.,Tell me a bit more and I'll do my best to help.
+shop_others,Customer customer contact care care care.,Tell me a bit more and I'll do my best to help.
+shop_others,Customer customer care care care contact.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Is is my my package my.,Let me check the status of that order for you.
+shop_others,Contact customer care contact care customer care.,Tell me a bit more and I'll do my best to help.
+shop_others,Contact customer contact care contact contact care customer.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Shipment shipment my shipment track.,Let me check the status of that order for you.
+shop_order_status,The what's what's status delivery what's the.,Let me check the status of that order for you.
+shop_order_status,My my shipment my track.,Let me check the status of that order for you.
+shop_others,I help need need help i.,Tell me a bit more and I'll do my best to help.
+shop_others,Contact contact care contact care care care care.,Tell me a bit more and I'll do my best to help.
+shop_order_status,Status delivery delivery the status what's.,Let me check the status of that order for you.
+shop_order_status,Is order order my order my order.,Let me check the status of that order for you.

@@ -1,0 +1,10 @@
+tag,pattern,response
+payment,how do i pay,"You can pay by card or bank transfer in the demo store."
+payment,what payment methods do you accept,"We accept cards, bank transfer and cash."
+payment,can i pay online,"Yes, online card payment is supported."
+refund,how do i get a refund,"Refunds are processed within 5-7 business days."
+refund,can i return this item,"Yes, unused items can be returned within 30 days."
+refund,where is my refund,"Refunds usually appear on your statement within a week."
+delivery,when will my order arrive,"Standard delivery takes 3-5 business days."
+delivery,how long does shipping take,"Shipping usually takes 3-5 business days."
+delivery,do you deliver internationally,"International delivery is available to selected countries."

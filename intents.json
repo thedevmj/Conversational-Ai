@@ -1,0 +1,284 @@
+{
+  "intents": [
+    {
+      "tag": "greeting",
+      "patterns": [
+        "hi",
+        "hello",
+        "hey",
+        "good morning",
+        "good afternoon",
+        "good evening",
+        "howdy",
+        "hi there",
+        "hello there",
+        "hey there",
+        "what's up",
+        "how are you",
+        "how are you doing",
+        "how's it going"
+      ],
+      "responses": [
+        "Hello! 👋 How can I help you today?",
+        "Hi there! What can I do for you?",
+        "Hey! Good to see you. Ask me anything.",
+        "Hi! I'm here to answer your questions."
+      ]
+    },
+    {
+      "tag": "goodbye",
+      "patterns": [
+        "bye",
+        "goodbye",
+        "see you",
+        "see you later",
+        "talk to you later",
+        "that's all",
+        "I have to go",
+        "I need to leave",
+        "catch you later",
+        "take care",
+        "bye bye"
+      ],
+      "responses": [
+        "Goodbye! 👋 Have a great day!",
+        "See you later! Come back anytime.",
+        "Bye! It was nice chatting with you.",
+        "Take care! Talk soon."
+      ]
+    },
+    {
+      "tag": "thanks",
+      "patterns": [
+        "thanks",
+        "thank you",
+        "thanks a lot",
+        "thank you so much",
+        "many thanks",
+        "I appreciate it",
+        "appreciate your help",
+        "cheers",
+        "thanks for your help",
+        "thank you for helping me"
+      ],
+      "responses": [
+        "You're welcome! 😊",
+        "Happy to help!",
+        "Anytime! Let me know if you need anything else.",
+        "No problem at all!"
+      ]
+    },
+    {
+      "tag": "name",
+      "patterns": [
+        "what is your name",
+        "what's your name",
+        "who are you",
+        "what are you called",
+        "tell me your name",
+        "are you a bot",
+        "are you a robot",
+        "are you human"
+      ],
+      "responses": [
+        "I'm ChatBot, a simple rule-based assistant built with NLTK and TF-IDF.",
+        "My name is ChatBot! I'm a small conversational AI demo.",
+        "I'm a chatbot — not human, but always happy to chat."
+      ]
+    },
+    {
+      "tag": "help",
+      "patterns": [
+        "help",
+        "help me",
+        "can you help me",
+        "what can you do",
+        "what do you do",
+        "how does this work",
+        "what should I ask you",
+        "show me what you can do",
+        "I need help"
+      ],
+      "responses": [
+        "I can answer simple questions about myself, how I work, opening hours, location, pricing and contact details. Try asking one of those!",
+        "Ask me about my features, opening hours, location, pricing, or how to contact the team.",
+        "I'm a demo chatbot. Try 'what can you do?' or 'how does this work?'"
+      ]
+    },
+    {
+      "tag": "features",
+      "patterns": [
+        "what are your features",
+        "what features do you have",
+        "tell me your features",
+        "your features",
+        "features",
+        "what are your capabilities",
+        "what can you do for me",
+        "what do you offer",
+        "i asked for your features",
+        "show me your features"
+      ],
+      "responses": [
+        "My features are local intent matching, natural AI replies when a provider is configured, and short-term conversation memory. Try 'how does this work?' or 'what are your hours?'",
+        "I can explain how I work, answer questions about hours, location, pricing and contact details, and keep track of our last few messages so follow-ups make sense.",
+        "I match what you say to a topic, then reply from my knowledge base. I also remember the last few turns of our chat."
+      ]
+    },
+    {
+      "tag": "bot_feedback",
+      "patterns": [
+        "your replies are too weak",
+        "replies are too weak",
+        "your answers are weak",
+        "your responses are poor",
+        "that reply was bad",
+        "this chatbot is weak",
+        "you are bad at chatting",
+        "you need to improve",
+        "you are not acting like a chatbot",
+        "not acting like a chatbot at all",
+        "replies are weak and you are not acting like a chatbot",
+        "current condition and replies are too weak",
+        "current consition and replies are too weak and it is not acting like a chatbot at all"
+      ],
+      "responses": [
+        "Fair point. I'm running in knowledge-base mode, so replies can feel stiff. Add a Claude or OpenAI key for natural phrasing, or ask me directly what I can do.",
+        "You're right. Without an AI provider I only use fixed dataset answers. I can still help with features, hours, location, pricing and contact details.",
+        "Thanks for the feedback. I'll do better. Try 'what are your features?' or configure an AI provider for a more natural chat."
+      ]
+    },
+    {
+      "tag": "how_it_works",
+      "patterns": [
+        "how does this chatbot work",
+        "how do you work",
+        "how were you built",
+        "what technology do you use",
+        "what libraries do you use",
+        "do you use machine learning",
+        "how do you understand me",
+        "explain how you work"
+      ],
+      "responses": [
+        "I turn your message into tokens, lemmatize them with NLTK, then compare TF-IDF vectors with example questions using cosine similarity. The closest example's intent decides my reply.",
+        "I use NLTK for text cleanup and scikit-learn's TF-IDF + cosine similarity to match your question to a known intent.",
+        "Under the hood: tokenize → lemmatize → TF-IDF vector → cosine similarity → response."
+      ]
+    },
+    {
+      "tag": "hours",
+      "patterns": [
+        "what are your hours",
+        "what time do you open",
+        "when are you open",
+        "opening hours",
+        "business hours",
+        "when do you close",
+        "what time do you close",
+        "are you open now",
+        "when can I contact you"
+      ],
+      "responses": [
+        "We're open Monday to Friday, 9:00 AM – 6:00 PM (UTC).",
+        "Our opening hours are 9 AM to 6 PM, Monday through Friday.",
+        "You can reach us during business hours: Mon–Fri, 9:00–18:00 UTC."
+      ]
+    },
+    {
+      "tag": "location",
+      "patterns": [
+        "where are you located",
+        "where is your office",
+        "what is your location",
+        "where do you work",
+        "which city are you in",
+        "do you have an office",
+        "where are you based"
+      ],
+      "responses": [
+        "This is a demo project, so I don't have a physical office — I live in your Python environment! 🐍",
+        "I'm fully virtual: no office, just code. You can find my source in this project folder.",
+        "Nowhere and everywhere — I run locally on your machine."
+      ]
+    },
+    {
+      "tag": "pricing",
+      "patterns": [
+        "how much does it cost",
+        "what is the price",
+        "how much is it",
+        "is it free",
+        "do I have to pay",
+        "what does it cost to use",
+        "pricing",
+        "price",
+        "cost"
+      ],
+      "responses": [
+        "This chatbot is free and open-source — the only cost is your curiosity!",
+        "It's free! You just need Python and a few open-source libraries.",
+        "No charges here. Everything runs locally on your computer."
+      ]
+    },
+    {
+      "tag": "contact",
+      "patterns": [
+        "how can I contact you",
+        "contact details",
+        "what is your email",
+        "give me your email",
+        "can I email you",
+        "how do I reach you",
+        "contact information",
+        "who do I talk to"
+      ],
+      "responses": [
+        "Since I'm a demo, there's no support inbox. You can edit `intents.json` to teach me new answers!",
+        "No email needed — just tweak the intents file and restart the app.",
+        "You can 'contact' me by adding a new intent in intents.json."
+      ]
+    },
+    {
+      "tag": "joke",
+      "patterns": [
+        "tell me a joke",
+        "say something funny",
+        "make me laugh",
+        "do you know any jokes",
+        "tell a joke",
+        "give me a joke"
+      ],
+      "responses": [
+        "Why do programmers prefer dark mode? Because light attracts bugs! 🐛",
+        "I told my computer I needed a break… it said it would freeze right away.",
+        "Why was the Python developer always calm? They had great exception handling."
+      ]
+    },
+    {
+      "tag": "weather",
+      "patterns": [
+        "what is the weather",
+        "how is the weather today",
+        "is it raining",
+        "will it rain tomorrow",
+        "weather forecast",
+        "what's the temperature"
+      ],
+      "responses": [
+        "I don't have access to live weather data — try a weather app or ask your voice assistant.",
+        "I can't check the weather, but I can tell you it's a great day to learn NLP!",
+        "No weather API here. Maybe ask me about how I work instead?"
+      ]
+    },
+    {
+      "tag": "fallback",
+      "patterns": [],
+      "responses": [
+        "I'm not sure I follow. Could you say that another way? Try asking 'what can you do?' and I'll show you what I know.",
+        "Hmm, I don't have a confident answer for that yet. Ask me about my features, hours, pricing, or how I work.",
+        "I might have misread that. Could you rephrase it? I'm here for questions about myself and this demo."
+      ]
+    }
+  ]
+}

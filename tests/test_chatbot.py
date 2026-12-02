@@ -1,0 +1,131 @@
+import unittest
+
+from src.chatbot import ChatBot, DEFAULT_INTENTS
+from src.datasets import DEFAULT_DATASETS
+
+
+class ChatBotTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bot = ChatBot(
+            intents_path=DEFAULT_INTENTS,
+            threshold=0.2,
+            randomize_responses=False,
+        )
+
+    def test_loads_intents(self):
+        self.assertGreater(self.bot.pattern_count, 50)
+        self.assertIn("greeting", self.bot.tags)
+        self.assertNotIn("fallback", self.bot.tags)
+
+    def test_exact_pattern_matches_intent(self):
+        match = self.bot.predict_intent("good morning")
+        self.assertEqual(match.tag, "greeting")
+        self.assertGreater(match.confidence, 0.9)
+
+    def test_paraphrase_matches_intent(self):
+        match = self.bot.predict_intent("when are you open?")
+        self.assertEqual(match.tag, "hours")
+
+    def test_unrelated_message_falls_back(self):
+        match = self.bot.predict_intent("purple elephant quantum banana")
+        self.assertEqual(match.tag, "fallback")
+        self.assertFalse(match.matched)
+
+    def test_empty_message_falls_back(self):
+        self.assertEqual(self.bot.predict_intent("   ").tag, "fallback")
+
+    def test_response_belongs_to_predicted_intent(self):
+        match = self.bot.predict_intent("thank you so much")
+        response = self.bot.respond("thank you so much")
+        self.assertEqual(match.tag, "thanks")
+        self.assertIn(response, match.responses)
+
+    def test_response_is_randomized_by_default(self):
+        bot = ChatBot(intents_path=DEFAULT_INTENTS, randomize_responses=True)
+        responses = {bot.respond("hi") for _ in range(30)}
+        self.assertTrue(responses.issubset(set(bot.responses_by_tag["greeting"])))
+
+    def test_custom_threshold_forces_fallback(self):
+        strict = ChatBot(
+            intents_path=DEFAULT_INTENTS,
+            threshold=1.01,
+            imported_threshold=1.01,
+            randomize_responses=False,
+        )
+        self.assertEqual(strict.predict_intent("hello there").tag, "fallback")
+
+    def test_top_matches_are_sorted(self):
+        matches = self.bot.top_matches("how much does it cost")
+        self.assertTrue(matches)
+        self.assertGreaterEqual(matches[0][1], matches[-1][1])
+
+
+class PrioritizedDatasetTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bot = ChatBot(
+            intents_path=DEFAULT_DATASETS, randomize_responses=False
+        )
+
+    def test_features_question_is_not_stolen_by_imported_data(self):
+        match = self.bot.predict_intent("what are your features")
+        self.assertEqual(match.tag, "features")
+        self.assertIn("intent matching", self.bot.response_for(match).lower())
+
+    def test_negative_feedback_is_acknowledged(self):
+        message = (
+            "current consition and replies ,are too weak and it is not acting "
+            "like a chatbot at all"
+        )
+        match = self.bot.predict_intent(message)
+        self.assertEqual(match.tag, "bot_feedback")
+        self.assertIn("knowledge-base mode", self.bot.response_for(match).lower())
+
+    def test_weak_imported_match_falls_back(self):
+        self.assertEqual(self.bot.predict_intent("look into it").tag, "fallback")
+
+    def test_clear_imported_intent_still_matches(self):
+        self.assertEqual(
+            self.bot.predict_intent("please refund my order").tag, "shop_refund"
+        )
+
+
+class MatchQualityGuardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.bot = ChatBot(
+            intents_path=DEFAULT_DATASETS,
+            randomize_responses=False,
+        )
+
+    def test_unknown_content_word_falls_back_instead_of_wrong_match(self):
+        match = self.bot.predict_intent("why do some sea creatures shine")
+        self.assertEqual(match.tag, "fallback")
+        self.assertIn(match.reason, {"low_overlap", "unknown_content"})
+
+    def test_low_overlap_generic_collapse_falls_back(self):
+        match = self.bot.predict_intent("can creatures be bright at night")
+        self.assertEqual(match.tag, "fallback")
+
+    def test_normal_topic_question_still_matches(self):
+        match = self.bot.predict_intent("what is bioluminescence")
+        self.assertEqual(match.tag, "topic_bioluminescence")
+
+    def test_normal_demo_question_still_matches(self):
+        match = self.bot.predict_intent("when are you open?")
+        self.assertEqual(match.tag, "hours")
+
+    def test_guard_can_be_disabled(self):
+        bot = ChatBot(
+            intents_path=DEFAULT_DATASETS,
+            randomize_responses=False,
+            min_token_overlap=0.0,
+            reject_unknown_content=False,
+        )
+        match = bot.predict_intent("what is bioluminescence")
+        self.assertEqual(match.tag, "topic_bioluminescence")
+
+
+if __name__ == "__main__":
+    unittest.main()

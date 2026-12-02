@@ -1,0 +1,92 @@
+tag,pattern,response
+route_image,Create an image of a sunset over the sea.,I'd route that to an image generator. Describe the picture you want.
+route_image,Generate a drawing of a flying dragon.,I'd route that to an image generator. Describe the picture you want.
+route_image,I would like to see a portrait of a lion.,I'd route that to an image generator. Describe the picture you want.
+route_image,Draw a snowy landscape with a small house.,I'd route that to an image generator. Describe the picture you want.
+route_image,Can you create an image of a sleeping cat?,I'd route that to an image generator. Describe the picture you want.
+route_image,I want an illustration of a robot in the future.,I'd route that to an image generator. Describe the picture you want.
+route_image,Graphically represent a blooming garden.,I'd route that to an image generator. Describe the picture you want.
+route_image,Can you show me a painting of a tropical forest?,I'd route that to an image generator. Describe the picture you want.
+route_image,Generate an image of a space station.,I'd route that to an image generator. Describe the picture you want.
+route_image,I would like a drawing of a medieval castle.,I'd route that to an image generator. Describe the picture you want.
+route_image,Can you show me a picture of a tropical forest?,I'd route that to an image generator. Describe the picture you want.
+route_wikipedia,Wikipedia Leonardo da Vinci,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Ancient Rome,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Eiffel Tower?,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Albert Einstein,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia French Revolution,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Galileo Galilei,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Byzantine Empire,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Theory of Relativity?,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,Wikipedia Dinosaurs.,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Michelangelo,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia World War II.,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia History of the United States of America,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Isaac Newton,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Industrial Revolution,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Great Wall of China,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Solar System,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Shakespeare,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Renaissance,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Penicillin,That's an encyclopedia question. Wikipedia is a good place to look.
+route_wikipedia,wikipedia Ancient Egypt,That's an encyclopedia question. Wikipedia is a good place to look.
+route_scraper,https://www.bbc.com/news,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://edition.cnn.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.reuters.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.theguardian.com/international,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.aljazeera.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.forbes.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.bloomberg.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.nytimes.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.washingtonpost.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.ft.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.wsj.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.nbcnews.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.cnbc.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.foxnews.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.abcnews.go.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.usatoday.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.latimes.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.npr.org,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.vox.com,That looks like a URL. A web scraper would be the right tool.
+route_scraper,https://www.politico.com,That looks like a URL. A web scraper would be the right tool.
+route_search,Search for the latest news on climate change.,That needs a web search — try a search engine with those keywords.
+route_search,Find the latest updates on the global energy crisis.,That needs a web search — try a search engine with those keywords.
+route_search,Search for information about the Artemis space mission.,That needs a web search — try a search engine with those keywords.
+route_search,Search for news about the US presidential elections.,That needs a web search — try a search engine with those keywords.
+route_search,Find updates on the economic situation in Europe.,That needs a web search — try a search engine with those keywords.
+route_search,Look for news on the volcanic eruption in Hawaii.,That needs a web search — try a search engine with those keywords.
+route_search,What are the latest updates in the tech industry?,That needs a web search — try a search engine with those keywords.
+route_search,Find out the most important news of the day.,That needs a web search — try a search engine with those keywords.
+route_search,Search for news on new cancer treatments.,That needs a web search — try a search engine with those keywords.
+route_search,Look for news on the discovery of new animal species.,That needs a web search — try a search engine with those keywords.
+route_search,Search for information on the United Nations conference.,That needs a web search — try a search engine with those keywords.
+route_search,Find news about the latest G7 summit.,That needs a web search — try a search engine with those keywords.
+route_search,What are the latest updates on fiscal policies?,That needs a web search — try a search engine with those keywords.
+route_search,Look for updates on Hollywood's film industry.,That needs a web search — try a search engine with those keywords.
+route_search,Search for news on recent archaeological discoveries.,That needs a web search — try a search engine with those keywords.
+route_search,Find information on social protests in France.,That needs a web search — try a search engine with those keywords.
+route_search,Find updates on the refugee crisis in the Middle East.,That needs a web search — try a search engine with those keywords.
+route_search,Search for news on advancements in nuclear fusion.,That needs a web search — try a search engine with those keywords.
+route_search,Search for information on human rights in China.,That needs a web search — try a search engine with those keywords.
+route_search,Find the latest news on the stock market.,That needs a web search — try a search engine with those keywords.
+route_chat,Can you tell me a funny story?,Let's chat! What would you like to talk about?
+route_chat,Write a Python script?,Let's chat! What would you like to talk about?
+route_chat,Tell me a joke.,Let's chat! What would you like to talk about?
+route_chat,What do you think about the future of artificial intelligence?,Let's chat! What would you like to talk about?
+route_chat,"I'd like to discuss philosophy, what do you think about free will?",Let's chat! What would you like to talk about?
+route_chat,What's your favorite book?,Let's chat! What would you like to talk about?
+route_chat,What are the best vacation destinations?,Let's chat! What would you like to talk about?
+route_chat,Do you like board games?,Let's chat! What would you like to talk about?
+route_chat,What makes a perfect day for you?,Let's chat! What would you like to talk about?
+route_chat,What is happiness to you?,Let's chat! What would you like to talk about?
+route_chat,What are the latest trends in fashion?,Let's chat! What would you like to talk about?
+route_chat,I'd like to talk about how to manage stress.,Let's chat! What would you like to talk about?
+route_chat,What do you think about classical music?,Let's chat! What would you like to talk about?
+route_chat,can you tell me an interesting fact?,Let's chat! What would you like to talk about?
+route_chat,Write Python code to calculate the area of a square rectangle?,Let's chat! What would you like to talk about?
+route_chat,What are the benefits of chamomile?,Let's chat! What would you like to talk about?
+route_chat,what do you think about climate change?,Let's chat! What would you like to talk about?
+route_chat,"Hello, what's your favorite sport?",Let's chat! What would you like to talk about?
+route_chat,"Good morning, do you have any tips for staying motivated?",Let's chat! What would you like to talk about?
+route_chat,Can you recommend an interesting book?,Let's chat! What would you like to talk about?

@@ -1,0 +1,686 @@
+{
+  "accuracy": 0.7305502846299811,
+  "total": 527,
+  "correct": 385,
+  "train_patterns": 2096,
+  "test_patterns": 527,
+  "ambiguous_patterns": 0,
+  "per_intent": [
+    {
+      "tag": "bot_feedback",
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    {
+      "tag": "contact",
+      "support": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "delivery",
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "email_complaint",
+      "support": 24,
+      "precision": 1.0,
+      "recall": 0.7083333333333334,
+      "f1": 0.8292682926829268
+    },
+    {
+      "tag": "email_feedback",
+      "support": 24,
+      "precision": 1.0,
+      "recall": 0.7083333333333334,
+      "f1": 0.8292682926829268
+    },
+    {
+      "tag": "email_inquiry",
+      "support": 24,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "tag": "email_request",
+      "support": 24,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333333333333333
+    },
+    {
+      "tag": "features",
+      "support": 2,
+      "precision": 0.25,
+      "recall": 0.5,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "goodbye",
+      "support": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "greeting",
+      "support": 3,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.7499999999999999
+    },
+    {
+      "tag": "help",
+      "support": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "hours",
+      "support": 2,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    {
+      "tag": "how_it_works",
+      "support": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "joke",
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "learning_overview",
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "location",
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "name",
+      "support": 2,
+      "precision": 0.5,
+      "recall": 0.5,
+      "f1": 0.5
+    },
+    {
+      "tag": "payment",
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "pricing",
+      "support": 2,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666
+    },
+    {
+      "tag": "refund",
+      "support": 1,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "route_chat",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "route_image",
+      "support": 2,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "route_scraper",
+      "support": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "tag": "route_search",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "route_wikipedia",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "shop_account_issue",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "tag": "shop_cancel_order",
+      "support": 16,
+      "precision": 0.8333333333333334,
+      "recall": 0.9375,
+      "f1": 0.8823529411764706
+    },
+    {
+      "tag": "shop_change_address",
+      "support": 16,
+      "precision": 0.9411764705882353,
+      "recall": 1.0,
+      "f1": 0.9696969696969697
+    },
+    {
+      "tag": "shop_complaint",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "tag": "shop_damaged_product",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333333333333333
+    },
+    {
+      "tag": "shop_exchange",
+      "support": 16,
+      "precision": 0.9411764705882353,
+      "recall": 1.0,
+      "f1": 0.9696969696969697
+    },
+    {
+      "tag": "shop_feedback",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333333333333333
+    },
+    {
+      "tag": "shop_gift_card_query",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.967741935483871
+    },
+    {
+      "tag": "shop_invoice_request",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.875,
+      "f1": 0.9333333333333333
+    },
+    {
+      "tag": "shop_order_status",
+      "support": 16,
+      "precision": 0.9375,
+      "recall": 0.9375,
+      "f1": 0.9375
+    },
+    {
+      "tag": "shop_others",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.896551724137931
+    },
+    {
+      "tag": "shop_payment_issue",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.6875,
+      "f1": 0.8148148148148148
+    },
+    {
+      "tag": "shop_product_not_received",
+      "support": 16,
+      "precision": 0.9333333333333333,
+      "recall": 0.875,
+      "f1": 0.9032258064516129
+    },
+    {
+      "tag": "shop_product_query",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "tag": "shop_refund",
+      "support": 16,
+      "precision": 0.9411764705882353,
+      "recall": 1.0,
+      "f1": 0.9696969696969697
+    },
+    {
+      "tag": "shop_return",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.9375,
+      "f1": 0.967741935483871
+    },
+    {
+      "tag": "shop_shipping_delay",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "f1": 0.896551724137931
+    },
+    {
+      "tag": "shop_technical_issue",
+      "support": 16,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    {
+      "tag": "shop_wrong_item_received",
+      "support": 16,
+      "precision": 0.8888888888888888,
+      "recall": 1.0,
+      "f1": 0.9411764705882353
+    },
+    {
+      "tag": "thanks",
+      "support": 2,
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    {
+      "tag": "topic_bioluminescence",
+      "support": 4,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "topic_blue_whale",
+      "support": 4,
+      "precision": 1.0,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+    },
+    {
+      "tag": "topic_conservation",
+      "support": 4,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "topic_coral_bleaching",
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "topic_coral_reef",
+      "support": 4,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    {
+      "tag": "topic_deep_sea",
+      "support": 4,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "topic_echolocation",
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+    },
+    {
+      "tag": "topic_ecosystems",
+      "support": 4,
+      "precision": 0.75,
+      "recall": 0.75,
+      "f1": 0.75
+    },
+    {
+      "tag": "topic_fish",
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+    },
+    {
+      "tag": "topic_food_web",
+      "support": 4,
+      "precision": 1.0,
+      "recall": 0.25,
+      "f1": 0.4
+    },
+    {
+      "tag": "topic_ocean_coverage",
+      "support": 5,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285715
+    },
+    {
+      "tag": "topic_octopus",
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "f1": 0.8
+    },
+    {
+      "tag": "topic_overview",
+      "support": 5,
+      "precision": 0.5,
+      "recall": 0.2,
+      "f1": 0.28571428571428575
+    },
+    {
+      "tag": "topic_plankton",
+      "support": 4,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "topic_plastic",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "topic_salinity",
+      "support": 3,
+      "precision": 0.5,
+      "recall": 0.6666666666666666,
+      "f1": 0.5714285714285715
+    },
+    {
+      "tag": "topic_sea_turtles",
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.3333333333333333,
+      "f1": 0.5
+    },
+    {
+      "tag": "topic_threats",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "topic_tides_currents",
+      "support": 4,
+      "precision": 0.5,
+      "recall": 0.25,
+      "f1": 0.3333333333333333
+    },
+    {
+      "tag": "topic_zones",
+      "support": 4,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "tag": "weather",
+      "support": 1,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  ],
+  "confusions": [
+    [
+      "email_complaint",
+      "fallback",
+      7
+    ],
+    [
+      "email_feedback",
+      "fallback",
+      6
+    ],
+    [
+      "email_inquiry",
+      "fallback",
+      5
+    ],
+    [
+      "shop_payment_issue",
+      "fallback",
+      5
+    ],
+    [
+      "route_wikipedia",
+      "fallback",
+      4
+    ],
+    [
+      "route_search",
+      "fallback",
+      4
+    ],
+    [
+      "route_chat",
+      "fallback",
+      4
+    ],
+    [
+      "topic_zones",
+      "fallback",
+      4
+    ],
+    [
+      "topic_plastic",
+      "fallback",
+      4
+    ],
+    [
+      "shop_complaint",
+      "fallback",
+      3
+    ],
+    [
+      "learning_overview",
+      "fallback",
+      3
+    ],
+    [
+      "topic_overview",
+      "fallback",
+      3
+    ],
+    [
+      "topic_coral_reef",
+      "fallback",
+      3
+    ],
+    [
+      "topic_coral_bleaching",
+      "fallback",
+      3
+    ],
+    [
+      "topic_bioluminescence",
+      "fallback",
+      3
+    ]
+  ],
+  "errors": [
+    [
+      "goodbye",
+      "fallback",
+      "I have to go"
+    ],
+    [
+      "goodbye",
+      "fallback",
+      "I need to leave"
+    ],
+    [
+      "name",
+      "fallback",
+      "what are you called"
+    ],
+    [
+      "help",
+      "features",
+      "what can you do"
+    ],
+    [
+      "help",
+      "fallback",
+      "show me what you can do"
+    ],
+    [
+      "features",
+      "fallback",
+      "what do you offer"
+    ],
+    [
+      "bot_feedback",
+      "fallback",
+      "your answers are weak"
+    ],
+    [
+      "how_it_works",
+      "fallback",
+      "how does this chatbot work"
+    ],
+    [
+      "how_it_works",
+      "fallback",
+      "what technology do you use"
+    ],
+    [
+      "hours",
+      "fallback",
+      "are you open now"
+    ],
+    [
+      "location",
+      "fallback",
+      "where are you located"
+    ],
+    [
+      "pricing",
+      "fallback",
+      "do I have to pay"
+    ],
+    [
+      "contact",
+      "hours",
+      "how can I contact you"
+    ],
+    [
+      "contact",
+      "goodbye",
+      "who do I talk to"
+    ],
+    [
+      "joke",
+      "fallback",
+      "make me laugh"
+    ],
+    [
+      "payment",
+      "fallback",
+      "how do i pay"
+    ],
+    [
+      "refund",
+      "shop_refund",
+      "where is my refund"
+    ],
+    [
+      "delivery",
+      "fallback",
+      "do you deliver internationally"
+    ],
+    [
+      "email_request",
+      "fallback",
+      "I want to change my email address."
+    ],
+    [
+      "email_request",
+      "shop_change_address",
+      "Can you update this for me?"
+    ]
+  ],
+  "slices": [
+    {
+      "name": "demo_kaggle",
+      "total": 451,
+      "correct": 362,
+      "accuracy": 0.802660753880266,
+      "fallback_rate": 0.15521064301552107,
+      "wrong_but_confident": 19
+    },
+    {
+      "name": "marine_topic",
+      "total": 76,
+      "correct": 23,
+      "accuracy": 0.3026315789473684,
+      "fallback_rate": 0.5526315789473685,
+      "wrong_but_confident": 11
+    }
+  ],
+  "fallback_reasons": [
+    [
+      "unknown_content",
+      58
+    ],
+    [
+      "low_overlap",
+      37
+    ],
+    [
+      "below_threshold",
+      17
+    ]
+  ],
+  "accepted": 415,
+  "accepted_correct": 385,
+  "accepted_precision": 0.927710843373494
+}
