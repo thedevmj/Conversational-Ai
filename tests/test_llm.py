@@ -122,6 +122,27 @@ class LLMClientTests(unittest.TestCase):
         self.assertEqual(config.model, "openai/gpt-oss-20b")
         self.assertEqual(config.max_tokens, 512)
 
+    def test_google_config_from_env(self):
+        with patch.dict(
+            os.environ,
+            {"LLM_PROVIDER": "google", "GOOGLE_API_KEY": "test-google-key"},
+            clear=True,
+        ):
+            config = LLMConfig.from_env()
+        self.assertTrue(config.enabled)
+        self.assertEqual(config.provider, "google")
+        self.assertEqual(config.model, "gemini-2.5-flash")
+        self.assertEqual(config.max_tokens, 512)
+
+    def test_auto_prefers_google_when_it_is_the_only_key(self):
+        with patch.dict(
+            os.environ,
+            {"LLM_PROVIDER": "auto", "GOOGLE_API_KEY": "test-google-key"},
+            clear=True,
+        ):
+            config = LLMConfig.from_env()
+        self.assertEqual(config.provider, "google")
+
     def test_topic_config_from_env(self):
         with patch.dict(
             os.environ,
@@ -130,6 +151,45 @@ class LLMClientTests(unittest.TestCase):
             config = LLMConfig.from_env()
         self.assertEqual(config.topic_name, "History")
         self.assertEqual(config.topic_focus, "Use timelines.")
+
+    def test_google_request_shape_and_hidden_thought_parts(self):
+        calls = []
+
+        def transport(url, payload, headers, timeout):
+            calls.append((url, payload, headers, timeout))
+            return {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {"text": "internal reasoning", "thought": True},
+                                {"text": "Gemini reply"},
+                            ]
+                        }
+                    }
+                ]
+            }
+
+        client = LLMClient(
+            LLMConfig("google", "models/gemini-2.5-flash", "secret", max_tokens=256),
+            transport=transport,
+        )
+        result = client.generate(
+            user_message="why do coral reefs matter?",
+            intent="topic_coral_reef",
+            verified_knowledge="Reefs support many species.",
+        )
+
+        self.assertEqual(result, "Gemini reply")
+        url, payload, headers, _ = calls[0]
+        self.assertIn("generativelanguage.googleapis.com", url)
+        self.assertIn("gemini-2.5-flash", url)
+        self.assertNotIn("models/models", url)
+        self.assertEqual(headers["x-goog-api-key"], "secret")
+        self.assertIn("Learning focus:", payload["systemInstruction"]["parts"][0]["text"])
+        self.assertEqual(payload["contents"][0]["role"], "user")
+        self.assertIn("User message: why do coral reefs matter?", payload["contents"][0]["parts"][0]["text"])
+        self.assertEqual(payload["generationConfig"]["maxOutputTokens"], 256)
 
     def test_groq_request_shape(self):
         calls = []

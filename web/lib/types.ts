@@ -10,6 +10,9 @@ export interface ChatMessage {
   matched?: boolean;
   source?: ReplySource;
   error?: boolean;
+  matchReason?: string;
+  suggestions?: string[];
+  verifiedNote?: string | null;
 }
 
 export interface ChatResponse {
@@ -22,6 +25,9 @@ export interface ChatResponse {
   source: ReplySource;
   llm_provider: string | null;
   conversation_id: string;
+  match_reason: string;
+  suggestions: string[];
+  verified_note: string | null;
 }
 
 export interface LlmInfo {

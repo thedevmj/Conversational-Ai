@@ -1,4 +1,4 @@
-"""FastAPI backend for the Next.js chat UI.
+﻿"""FastAPI backend for the Next.js chat UI.
 
 Run with: python -m uvicorn api:app --reload --port 8000
 """
@@ -24,7 +24,7 @@ load_dotenv()
 app = FastAPI(
     title="Hybrid AI Chatbot API",
     description=(
-        "Local NLTK + TF-IDF intent routing with optional Claude/OpenAI/Groq "
+        "Local NLTK + TF-IDF intent routing with optional Claude/OpenAI/Google Gemini/Groq "
         "natural-language replies for a topic-focused learning assistant."
     ),
     version="2.0.0",
@@ -77,6 +77,9 @@ class ChatResponse(BaseModel):
     source: str
     llm_provider: str | None
     conversation_id: str
+    match_reason: str
+    suggestions: list[str] = Field(default_factory=list)
+    verified_note: str | None = None
 
 
 class LLMInfo(BaseModel):
@@ -115,6 +118,29 @@ def health() -> HealthResponse:
     )
 
 
+def _suggestions(message: str, match_tag: str, limit: int = 3) -> list[str]:
+    suggestions: list[str] = []
+    seen: set[str] = set()
+    for tag, _score in bot.top_matches(message, limit=6):
+        if tag == match_tag or tag == "fallback":
+            continue
+        intent = next((item for item in bot.intents if item["tag"] == tag), None)
+        if not intent:
+            continue
+        pattern = next((p for p in intent.get("patterns", []) if p.strip()), None)
+        if not pattern:
+            continue
+        cleaned = pattern.strip()
+        key = cleaned.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        suggestions.append(cleaned)
+        if len(suggestions) >= limit:
+            break
+    return suggestions
+
+
 @app.post("/chat", response_model=ChatResponse)
 def chat(request: ChatRequest) -> ChatResponse:
     message = request.message.strip()
@@ -137,6 +163,7 @@ def chat(request: ChatRequest) -> ChatResponse:
             reply = generated
             source = "llm"
 
+    suggestions = [] if match.matched else _suggestions(message, match.tag)
     conversations.add_exchange(conversation_id, message, reply)
 
     return ChatResponse(
@@ -149,6 +176,9 @@ def chat(request: ChatRequest) -> ChatResponse:
         source=source,
         llm_provider=llm.config.provider if source == "llm" else None,
         conversation_id=conversation_id,
+        match_reason=match.reason,
+        suggestions=suggestions,
+        verified_note=local_reply if match.matched else None,
     )
 
 

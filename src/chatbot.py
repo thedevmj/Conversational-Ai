@@ -168,6 +168,8 @@ class ChatBot:
         tags: list[str] = []
         priorities: list[int] = []
         pattern_tokens: list[set[str]] = []
+        exact_map: dict[str, set[str]] = {}
+        exact_priority: dict[str, int] = {}
 
         for intent in self.intents:
             if intent["tag"] == "fallback":
@@ -180,6 +182,8 @@ class ChatBot:
                     tags.append(intent["tag"])
                     priorities.append(priority)
                     pattern_tokens.append(set(cleaned.split()))
+                    exact_map.setdefault(cleaned, set()).add(intent["tag"])
+                    exact_priority[cleaned] = max(priority, exact_priority.get(cleaned, 0))
 
         if not documents:
             raise ValueError("No non-empty patterns found in intents.json")
@@ -189,6 +193,12 @@ class ChatBot:
         self._pattern_tokens = pattern_tokens
         self._pattern_matrix = self._vectorizer.fit_transform(documents)
         self._known_tokens = set(self._vectorizer.vocabulary_.keys())
+        # Only unambiguous exact patterns get guaranteed reliable routing.
+        self._exact_patterns = {
+            cleaned: (next(iter(tag_set)), exact_priority[cleaned])
+            for cleaned, tag_set in exact_map.items()
+            if len(tag_set) == 1
+        }
 
     @property
     def pattern_count(self) -> int:
@@ -215,6 +225,20 @@ class ChatBot:
         )
         if not cleaned:
             return fallback
+
+        # Predefined dataset patterns should answer reliably. Only unambiguous
+        # normalized exact matches bypass the similarity/guard heuristics.
+        exact = self._exact_patterns.get(cleaned)
+        if exact:
+            exact_tag, exact_priority = exact
+            exact_threshold = self.threshold if exact_priority else self.imported_threshold
+            if exact_threshold <= 1.0:
+                return IntentMatch(
+                    exact_tag,
+                    1.0,
+                    self.responses_by_tag[exact_tag],
+                    reason="exact_match",
+                )
 
         try:
             vector = self._vectorizer.transform([cleaned])

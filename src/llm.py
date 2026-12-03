@@ -1,9 +1,10 @@
 """Optional natural-language response layer for a topic-focused learning bot.
 
 The intent classifier stays local and deterministic. When an API key is set,
-the matched intent and its verified note are handed to Claude, OpenAI, or Groq
-so the final reply sounds natural and teaches the configured topic. If the
-provider fails or no key is configured, callers use the local template response.
+the matched intent and its verified note are handed to Claude, OpenAI, Groq,
+or Google Gemini so the final reply sounds natural and teaches the configured
+topic. If the provider fails or no key is configured, callers use the local
+template response.
 
 Set ``TOPIC_NAME`` and ``TOPIC_FOCUS`` in `.env` to shape the learning persona.
 No third-party SDK is required: requests use Python's standard ``urllib``.
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
@@ -25,6 +27,7 @@ Transport = Callable[[str, JsonDict, dict[str, str], float], JsonDict]
 ANTHROPIC_URL = "https://api.anthropic.com/v1/messages"
 OPENAI_URL = "https://api.openai.com/v1/chat/completions"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GOOGLE_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 DEFAULT_TOPIC_NAME = "the chosen topic"
 DEFAULT_TOPIC_FOCUS = (
@@ -32,21 +35,23 @@ DEFAULT_TOPIC_FOCUS = (
 )
 
 GROUNDED_SYSTEM = """You are the conversational voice of a friendly, focused learning assistant.
-You are given a verified note from the bot's topic notes. Use it as the source
-of subject-specific facts and teach it in a warm, natural way.
+You are given a verified note from the bot's local knowledge base. Use it as the
+source of facts and answer in a warm, natural way.
 
 Rules:
-- A verified note was matched for this message; teach from it instead of saying
+- A verified note was matched for this message; answer from it instead of saying
   you have no note.
-- Teach patiently: define unfamiliar terms and build from simple to specific.
+- The note may be about the learning topic or about the assistant itself; be
+  faithful to the note either way.
+- When teaching topic content, define unfamiliar terms and build from simple to specific.
 - Be concise: 1-3 short sentences unless the user asks for more detail.
 - Do not invent facts that are not supported by the note or widely established
   background knowledge.
 - Do not mention intent tags, TF-IDF, NLTK, datasets, confidence scores, or API
   internals unless the user explicitly asks how the bot works.
 - Use the recent conversation to resolve follow-ups like "and what about that?".
-- If the user asks something outside the verified notes, say you do not have a
-  reliable note for it yet instead of guessing.
+- If the user asks something the verified note does not cover, say you do not
+  have a reliable note for it yet instead of guessing.
 """
 
 GENERAL_SYSTEM = """You are a friendly, concise learning assistant in a chat window.
@@ -128,7 +133,7 @@ class LLMConfig:
 
     @property
     def enabled(self) -> bool:
-        return self.provider in {"anthropic", "openai", "groq"} and bool(
+        return self.provider in {"anthropic", "openai", "groq", "google"} and bool(
             self.api_key
         )
 
@@ -137,6 +142,10 @@ class LLMConfig:
         requested = os.getenv("LLM_PROVIDER", "auto").strip().lower()
         anthropic_key = os.getenv("ANTHROPIC_API_KEY", "").strip()
         openai_key = os.getenv("OPENAI_API_KEY", "").strip()
+        google_key = (
+            os.getenv("GOOGLE_API_KEY", "").strip()
+            or os.getenv("GEMINI_API_KEY", "").strip()
+        )
         groq_key = os.getenv("GROQ_API_KEY", "").strip()
 
         provider = "none"
@@ -151,6 +160,10 @@ class LLMConfig:
             provider = "openai" if openai_key else "none"
             if not openai_key:
                 reason = "OPENAI_API_KEY is not set"
+        elif requested in {"google", "gemini", "google-ai", "googleai"}:
+            provider = "google" if google_key else "none"
+            if not google_key:
+                reason = "GOOGLE_API_KEY or GEMINI_API_KEY is not set"
         elif requested == "groq":
             provider = "groq" if groq_key else "none"
             if not groq_key:
@@ -159,11 +172,14 @@ class LLMConfig:
             provider = "anthropic"
         elif openai_key:
             provider = "openai"
+        elif google_key:
+            provider = "google"
         elif groq_key:
             provider = "groq"
         else:
             reason = (
-                "no ANTHROPIC_API_KEY, OPENAI_API_KEY or GROQ_API_KEY found"
+                "no ANTHROPIC_API_KEY, OPENAI_API_KEY, GOOGLE_API_KEY, "
+                "GEMINI_API_KEY or GROQ_API_KEY found"
             )
 
         if provider == "anthropic":
@@ -172,6 +188,9 @@ class LLMConfig:
         elif provider == "groq":
             default_model = "openai/gpt-oss-20b"
             model_env = "GROQ_MODEL"
+        elif provider == "google":
+            default_model = "gemini-2.5-flash"
+            model_env = "GOOGLE_MODEL"
         else:
             default_model = "gpt-4.1-mini"
             model_env = "OPENAI_MODEL"
@@ -180,10 +199,11 @@ class LLMConfig:
         api_key = {
             "anthropic": anthropic_key,
             "openai": openai_key,
+            "google": google_key,
             "groq": groq_key,
         }.get(provider, "")
-        # GPT-OSS spends tokens on reasoning; give it more headroom by default.
-        default_max_tokens = 512 if provider == "groq" else 240
+        # Reasoning-capable models spend tokens internally; give them headroom.
+        default_max_tokens = 512 if provider in {"groq", "google"} else 240
         return cls(
             provider=provider,
             model=model,
@@ -272,7 +292,7 @@ def _http_json(
 
 
 class LLMClient:
-    """Call Claude, OpenAI, or Groq; return ``None`` when unavailable."""
+    """Call Claude, OpenAI, Groq, or Google Gemini; return ``None`` if unavailable."""
 
     def __init__(
         self,
@@ -316,6 +336,8 @@ class LLMClient:
                 text = self._openai(system, messages)
             elif self.config.provider == "groq":
                 text = self._groq(system, messages)
+            elif self.config.provider == "google":
+                text = self._google(system, messages)
             else:
                 return None
         except Exception as error:
@@ -369,6 +391,42 @@ class LLMClient:
             groq_messages,
             include_system=False,
             extra={"reasoning_effort": "low", "include_reasoning": False},
+        )
+
+    def _google(self, system: str, messages: list[Message]) -> str:
+        model = self.config.model.strip()
+        if model.startswith("models/"):
+            model = model[len("models/") :]
+        url = GOOGLE_URL.format(model=urllib.parse.quote(model, safe=""))
+        user_prompt = messages[-1]["content"] if messages else ""
+        payload: JsonDict = {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "maxOutputTokens": self.config.max_tokens,
+                "temperature": 0.4,
+            },
+        }
+        data = self._transport(
+            url,
+            payload,
+            {
+                "content-type": "application/json",
+                "x-goog-api-key": self.config.api_key,
+                "Accept": "application/json",
+            },
+            self.config.timeout,
+        )
+        candidates = data.get("candidates") or []
+        if not candidates:
+            return ""
+        parts = (candidates[0].get("content") or {}).get("parts") or []
+        # Gemini may return hidden "thought" parts; never expose those to users.
+        return "".join(
+            str(part.get("text", ""))
+            for part in parts
+            if isinstance(part, dict)
+            and not part.get("thought")
         )
 
     def _openai_compatible(

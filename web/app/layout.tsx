@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Simple AI Chatbot",
-  description: "A rule-based chatbot built with NLTK, TF-IDF, FastAPI and Next.js.",
+  title: "Marine Life Chatbot",
+  description: "A modern hybrid AI chatbot with local intent matching, verified knowledge, and optional LLM replies.",
 };
 
 export default function RootLayout({

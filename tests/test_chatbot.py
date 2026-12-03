@@ -112,6 +112,26 @@ class MatchQualityGuardTests(unittest.TestCase):
         match = self.bot.predict_intent("what is bioluminescence")
         self.assertEqual(match.tag, "topic_bioluminescence")
 
+    def test_predefined_questions_have_reliable_exact_match(self):
+        cases = {
+            "What are your features?": "features",
+            "What can you do?": "help",
+            "How does this chatbot work?": "how_it_works",
+            "What are your hours?": "hours",
+            "Tell me a joke": "joke",
+            "What is marine life?": "topic_overview",
+            "How do coral reefs work?": "topic_coral_reef",
+            "Why do some sea creatures glow?": "topic_bioluminescence",
+            "How do whales use echolocation?": "topic_echolocation",
+            "What threatens marine life?": "topic_threats",
+            "How can we protect the ocean?": "topic_conservation",
+        }
+        for question, expected_tag in cases.items():
+            with self.subTest(question=question):
+                match = self.bot.predict_intent(question)
+                self.assertEqual(match.tag, expected_tag)
+                self.assertIn(match.reason, {"exact_match", "matched"})
+
     def test_normal_demo_question_still_matches(self):
         match = self.bot.predict_intent("when are you open?")
         self.assertEqual(match.tag, "hours")
