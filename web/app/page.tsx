@@ -1,33 +1,189 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import {
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Database,
+  Globe,
+  Menu,
+  MessageSquare,
+  Mic,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Trash2,
+  Volume2,
+  VolumeX,
+  Waves,
+  X,
+  Zap,
+} from "lucide-react";
+import type { Session } from "@supabase/supabase-js";
+import CrystalizedBall from "@/components/CrystalizedBall";
+import HoloMosaic from "@/components/HoloMosaic";
+import { getSupabase, hasSupabaseConfig } from "@/lib/supabase";
 import type { ChatMessage, ChatResponse, HealthResponse } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
-const DEFAULT_SUGGESTIONS = [
-  "What are your features?",
-  "What can you do?",
-  "How does this chatbot work?",
-  "What are your hours?",
-  "Tell me a joke",
-];
-
-const MARINE_SUGGESTIONS = [
-  "What is marine life?",
-  "How do coral reefs work?",
-  "Why do some sea creatures glow?",
-  "How do whales use echolocation?",
-  "What threatens marine life?",
-  "How can we protect the ocean?",
-];
-
 type ApiStatus = "checking" | "online" | "offline";
+
+type Prompt = { title: string; desc: string; prompt: string };
+
+const MARINE_PROMPTS: Prompt[] = [
+  {
+    title: "Bioluminescence",
+    desc: "Why some sea creatures glow",
+    prompt: "Why do some sea creatures glow?",
+  },
+  {
+    title: "Coral reefs",
+    desc: "How reefs support so much life",
+    prompt: "How do coral reefs support so much life?",
+  },
+  {
+    title: "Whale echolocation",
+    desc: "How whales navigate with sound",
+    prompt: "How do whales use echolocation?",
+  },
+  {
+    title: "Ocean threats",
+    desc: "What endangers marine life",
+    prompt: "What threatens marine life?",
+  },
+];
+
+const DEFAULT_PROMPTS: Prompt[] = [
+  {
+    title: "What I can do",
+    desc: "Capabilities and features",
+    prompt: "What can you do?",
+  },
+  {
+    title: "How it works",
+    desc: "Local matching plus AI phrasing",
+    prompt: "How does this chatbot work?",
+  },
+  {
+    title: "Support hours",
+    desc: "When help is available",
+    prompt: "What are your hours?",
+  },
+  {
+    title: "Take a break",
+    desc: "Ask for a quick joke",
+    prompt: "Tell me a joke",
+  },
+];
+
+const PROMPT_ICONS = [Waves, Sparkles, Globe, ShieldCheck];
 
 function newId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random()}`;
+}
+
+type SpeechAlternative = { transcript: string; confidence: number };
+type SpeechResult = {
+  readonly length: number;
+  readonly isFinal: boolean;
+  [index: number]: SpeechAlternative;
+};
+type SpeechResultList = {
+  readonly length: number;
+  [index: number]: SpeechResult;
+};
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: SpeechResultList;
+};
+interface SpeechRecognitionLike extends EventTarget {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  onstart: (() => void) | null;
+}
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+type SpeechWindow = Window & {
+  SpeechRecognition?: SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: SpeechRecognitionConstructor;
+};
+
+function getSpeechRecognition(): SpeechRecognitionConstructor | null {
+  if (typeof window === "undefined") return null;
+  const speechWindow = window as SpeechWindow;
+  return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition ?? null;
+}
+
+function stripForSpeech(text: string): string {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\[(.*?)\]\((.*?)\)/g, "$1")
+    .replace(/[`#>*_]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function splitForSpeech(text: string): string[] {
+  const clean = stripForSpeech(text);
+  if (!clean) return [];
+  const parts = clean
+    .split(/(?<=[.!?])\s+|\n+/)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const chunks: string[] = [];
+  let current = "";
+  for (const part of parts) {
+    const next = current ? `${current} ${part}` : part;
+    if (next.length > 220 && current) {
+      chunks.push(current);
+      current = part;
+    } else {
+      current = next;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks.length > 0 ? chunks : [clean];
+}
+
+function renderInline(text: string): ReactNode[] {
+  return text
+    .split(/(\*\*[^*]+\*\*)/g)
+    .filter((part) => part.length > 0)
+    .map((part, index) =>
+      part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
+        <strong key={index}>{part.slice(2, -2)}</strong>
+      ) : (
+        <span key={index}>{part}</span>
+      ),
+    );
+}
+
+function RichText({ text }: { text: string }) {
+  const lines = text.split("\n");
+  return (
+    <>
+      {lines.map((line, index) => (
+        <span key={index}>
+          {renderInline(line)}
+          {index < lines.length - 1 ? <br /> : null}
+        </span>
+      ))}
+    </>
+  );
 }
 
 const STORAGE_KEY = "hybrid-chatbot-state-v1";
@@ -40,16 +196,43 @@ export default function Home() {
   const [apiInfo, setApiInfo] = useState<HealthResponse | null>(null);
   const [conversationId, setConversationId] = useState<string>(() => newId());
   const [useAi, setUseAi] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [voiceSupported, setVoiceSupported] = useState(false);
+  const [ttsSupported, setTtsSupported] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(true);
+  const [speaking, setSpeaking] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const finalTranscriptRef = useRef("");
+  const hadVoiceErrorRef = useRef(false);
+  const speakRepliesRef = useRef(false);
+  const voiceOriginRef = useRef(false);
+  const utteranceQueueRef = useRef<SpeechSynthesisUtterance[]>([]);
+  const sendMessageRef = useRef<(text: string, options?: { fromVoice?: boolean }) => void>(() => {});
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
-      const parsed = JSON.parse(raw) as { conversationId?: string; messages?: ChatMessage[]; useAi?: boolean };
+      const parsed = JSON.parse(raw) as {
+        conversationId?: string;
+        messages?: ChatMessage[];
+        useAi?: boolean;
+        speakReplies?: boolean;
+      };
       if (parsed.conversationId) setConversationId(parsed.conversationId);
       if (Array.isArray(parsed.messages)) setMessages(parsed.messages.slice(-50));
       if (typeof parsed.useAi === "boolean") setUseAi(parsed.useAi);
+      if (typeof parsed.speakReplies === "boolean") setSpeakReplies(parsed.speakReplies);
     } catch {
       // Ignore invalid local state.
     }
@@ -57,11 +240,43 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ conversationId, messages: messages.slice(-50), useAi }));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({
+          conversationId,
+          messages: messages.slice(-50),
+          useAi,
+          speakReplies,
+        }),
+      );
     } catch {
       // Ignore storage quota/privacy errors.
     }
-  }, [conversationId, messages, useAi]);
+  }, [conversationId, messages, useAi, speakReplies]);
+
+  useEffect(() => {
+    setVoiceSupported(getSpeechRecognition() !== null);
+    const supported = typeof window !== "undefined" && "speechSynthesis" in window;
+    setTtsSupported(supported);
+    if (!supported) return;
+    const synth = window.speechSynthesis;
+    const loadVoices = () => {
+      synth.getVoices();
+    };
+    loadVoices();
+    synth.addEventListener("voiceschanged", loadVoices);
+    return () => synth.removeEventListener("voiceschanged", loadVoices);
+  }, []);
+
+  useEffect(() => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    void supabase.auth.getSession().then(({ data }) => setSession(data.session ?? null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     fetch(`${API_URL}/health`)
@@ -77,28 +292,159 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, loading]);
 
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 180)}px`;
+  }, [input]);
+
+  const stopSpeaking = useCallback(() => {
+    utteranceQueueRef.current = [];
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeaking(false);
+  }, []);
+
+  const authHeaders = useCallback((json = true): HeadersInit => {
+    const headers: Record<string, string> = {};
+    if (json) headers["Content-Type"] = "application/json";
+    const token = session?.access_token;
+    if (token) headers.Authorization = `Bearer ${token}`;
+    return headers;
+  }, [session]);
+
+  const signIn = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return setAuthError("Supabase is not configured in web env.");
+    setAuthBusy(true);
+    setAuthError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
+    if (error) setAuthError(error.message);
+    setAuthBusy(false);
+  }, [authEmail, authPassword]);
+
+  const signUp = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return setAuthError("Supabase is not configured in web env.");
+    setAuthBusy(true);
+    setAuthError(null);
+    const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword });
+    if (error) setAuthError(error.message);
+    else if (!data.session) setAuthError("Check your email to confirm your account, then sign in.");
+    setAuthBusy(false);
+  }, [authEmail, authPassword]);
+
+  const signOut = useCallback(async () => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setMessages([]);
+    setConversationId(newId());
+  }, []);
+
+  useEffect(() => {
+    speakRepliesRef.current = speakReplies;
+    if (!speakReplies) stopSpeaking();
+  }, [speakReplies, stopSpeaking]);
+
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort();
+      utteranceQueueRef.current = [];
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
+
+  const pickVoice = useCallback((): SpeechSynthesisVoice | null => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length === 0) return null;
+    return (
+      voices.find((voice) => /en-US/i.test(voice.lang) && voice.localService) ??
+      voices.find((voice) => /en/i.test(voice.lang) && voice.localService) ??
+      voices.find((voice) => /en-US/i.test(voice.lang)) ??
+      voices.find((voice) => /en/i.test(voice.lang)) ??
+      voices[0] ??
+      null
+    );
+  }, []);
+
+  const speakText = useCallback((text: string) => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (typeof SpeechSynthesisUtterance === "undefined") return;
+    const chunks = splitForSpeech(text);
+    if (chunks.length === 0) return;
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      utteranceQueueRef.current = [];
+      const preferred = pickVoice();
+
+      chunks.forEach((chunk, index) => {
+        const utterance = new SpeechSynthesisUtterance(chunk);
+        utterance.rate = 1;
+        utterance.pitch = 1;
+        utterance.lang = preferred?.lang || "en-US";
+        if (preferred) utterance.voice = preferred;
+        utterance.onstart = () => setSpeaking(true);
+        utterance.onend = () => {
+          if (index === chunks.length - 1) {
+            setSpeaking(false);
+            utteranceQueueRef.current = [];
+          }
+        };
+        utterance.onerror = () => {
+          setSpeaking(false);
+          utteranceQueueRef.current = [];
+        };
+        utteranceQueueRef.current.push(utterance);
+        synth.speak(utterance);
+      });
+    } catch {
+      utteranceQueueRef.current = [];
+      setSpeaking(false);
+    }
+  }, [pickVoice]);
+
   const sendMessage = useCallback(
-    async (text: string) => {
+    async (text: string, options?: { fromVoice?: boolean }) => {
       const message = text.trim();
       if (!message || loading) return;
+      const fromVoice = options?.fromVoice ?? voiceOriginRef.current;
+      voiceOriginRef.current = false;
 
-      setMessages((prev) => [
-        ...prev,
-        { id: newId(), role: "user", content: message },
-      ]);
+      if (recognitionRef.current) {
+        hadVoiceErrorRef.current = true;
+        recognitionRef.current.abort();
+        recognitionRef.current = null;
+        finalTranscriptRef.current = "";
+        setListening(false);
+      }
+
+      stopSpeaking();
+
+      setMessages((prev) => [...prev, { id: newId(), role: "user", content: message }]);
       setInput("");
       setLoading(true);
+      setSidebarOpen(false);
 
       try {
         const response = await fetch(`${API_URL}/chat`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders(),
           body: JSON.stringify({ message, conversation_id: conversationId, use_ai: useAi }),
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) {
+          if (response.status === 401) throw new Error("AUTH");
+          throw new Error(`HTTP ${response.status}`);
+        }
 
         const data: ChatResponse = await response.json();
         setMessages((prev) => [
@@ -114,199 +460,699 @@ export default function Home() {
             matchReason: data.match_reason,
             suggestions: data.suggestions,
             verifiedNote: data.verified_note,
+            ragHits: data.rag_hits,
           },
         ]);
         setStatus("online");
-      } catch {
+        if (fromVoice && speakRepliesRef.current) speakText(data.response);
+      } catch (err) {
+        const authErr = err instanceof Error && err.message === "AUTH";
         setMessages((prev) => [
           ...prev,
           {
             id: newId(),
             role: "assistant",
             error: true,
-            content:
-              "I couldn't reach the Python API. Start it with: python -m uvicorn api:app --reload --port 8000",
+            content: authErr
+              ? "Please sign in to continue. Supabase auth is required for this API."
+              : "I couldn't reach the Python API. Start it with: python -m uvicorn api:app --reload --port 8000",
           },
         ]);
-        setStatus("offline");
+        setStatus(authErr ? "online" : "offline");
       } finally {
         setLoading(false);
       }
     },
-    [loading, conversationId, useAi],
+    [loading, conversationId, useAi, speakText, stopSpeaking, authHeaders],
   );
 
-  const clearChat = useCallback(async () => {
+  useEffect(() => {
+    sendMessageRef.current = (text: string, options?: { fromVoice?: boolean }) => {
+      void sendMessage(text, options);
+    };
+  }, [sendMessage]);
+
+  const startListening = useCallback(() => {
+    if (loading) return;
+    const Constructor = getSpeechRecognition();
+    if (!Constructor) {
+      setVoiceError("Voice input is not supported in this browser. Try Chrome or Edge.");
+      return;
+    }
+
+    stopSpeaking();
+
+    if (recognitionRef.current) {
+      hadVoiceErrorRef.current = true;
+      recognitionRef.current.abort();
+      recognitionRef.current = null;
+    }
+
+    finalTranscriptRef.current = "";
+    hadVoiceErrorRef.current = false;
+    setVoiceError(null);
+
+    const recognition = new Constructor();
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => setListening(true);
+
+    recognition.onresult = (event) => {
+      let finalText = "";
+      let interimText = "";
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        const transcript = result[0]?.transcript ?? "";
+        if (result.isFinal) finalText += transcript;
+        else interimText += transcript;
+      }
+      if (finalText) {
+        finalTranscriptRef.current = `${finalTranscriptRef.current} ${finalText}`.trim();
+      }
+      const combined = interimText
+        ? `${finalTranscriptRef.current} ${interimText}`.trim()
+        : finalTranscriptRef.current;
+      setInput(combined);
+    };
+
+    recognition.onerror = (event) => {
+      hadVoiceErrorRef.current = true;
+      const messages: Record<string, string> = {
+        "not-allowed": "Microphone permission was denied. Allow access and try again.",
+        "service-not-allowed": "Microphone access is blocked by the browser.",
+        "no-speech": "I didn't catch that. Try speaking again.",
+        "audio-capture": "No microphone was found.",
+        network: "The speech service could not be reached.",
+      };
+      setVoiceError(messages[event.error] ?? "Voice input stopped unexpectedly.");
+    };
+
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+      const text = finalTranscriptRef.current.trim();
+      finalTranscriptRef.current = "";
+      if (text && !hadVoiceErrorRef.current) {
+        sendMessageRef.current(text, { fromVoice: true });
+      } else {
+        setInput("");
+      }
+    };
+
+    recognitionRef.current = recognition;
     try {
-      await fetch(`${API_URL}/conversations/${conversationId}`, {
-        method: "DELETE",
-      });
+      recognition.start();
+      setListening(true);
+    } catch {
+      setVoiceError("Could not start the microphone. Check browser permissions.");
+      setListening(false);
+    }
+  }, [loading]);
+
+  const stopListening = useCallback(() => {
+    recognitionRef.current?.stop();
+  }, []);
+
+  const toggleListening = useCallback(() => {
+    if (listening) stopListening();
+    else startListening();
+  }, [listening, startListening, stopListening]);
+
+  const toggleSpeakReplies = useCallback(() => {
+    setSpeakReplies((value) => !value);
+  }, []);
+
+  const clearChat = useCallback(async () => {
+    hadVoiceErrorRef.current = true;
+    recognitionRef.current?.abort();
+    recognitionRef.current = null;
+    finalTranscriptRef.current = "";
+    setListening(false);
+    setVoiceError(null);
+    stopSpeaking();
+    try {
+      await fetch(`${API_URL}/conversations/${conversationId}`, { method: "DELETE", headers: authHeaders(false) });
     } catch {
       // Clearing local messages still works if the API is offline.
     }
     setMessages([]);
     setConversationId(newId());
-  }, [conversationId]);
+    setSidebarOpen(false);
+  }, [conversationId, authHeaders, stopSpeaking]);
+
+  const copyMessage = useCallback(async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => {
+        setCopiedId((current) => (current === id ? null : current));
+      }, 1600);
+    } catch {
+      // Clipboard can be blocked; leave the UI unchanged.
+    }
+  }, []);
 
   const topicName = apiInfo?.topic_name ?? apiInfo?.llm.topic_name ?? null;
-  const suggestions =
-    topicName?.toLowerCase().includes("marine") ? MARINE_SUGGESTIONS : DEFAULT_SUGGESTIONS;
-
+  const prompts =
+    topicName?.toLowerCase().includes("marine") || !topicName ? MARINE_PROMPTS : DEFAULT_PROMPTS;
+  const patternCount = apiInfo?.pattern_count ?? 0;
+  const intentCount = apiInfo?.intents.length ?? 0;
+  const provider = apiInfo?.llm.enabled ? apiInfo.llm.provider : null;
+  const providerLine = provider
+    ? `${provider}${apiInfo?.llm.model ? ` · ${apiInfo.llm.model}` : ""}`
+    : "Local knowledge base";
   const statusLabel =
-    status === "checking" ? "Checking API?" : status === "online" ? "API online" : "API offline";
+    status === "checking" ? "Connecting" : status === "online" ? "Online" : "Offline";
+  const threadTitle = messages.find((m) => m.role === "user")?.content ?? "New conversation";
 
   return (
-    <main className="page">
-      <div className="ambient ambient-a" aria-hidden="true" />
-      <div className="ambient ambient-b" aria-hidden="true" />
-      <div className="shell">
-        <header className="hero">
-          <div className="hero-main">
-            <div className="logo" aria-hidden="true">??</div>
-            <div>
-              <p className="eyebrow">Hybrid AI Assistant</p>
-              <h1>{topicName ? `${topicName} Chatbot` : "Simple AI Chatbot"}</h1>
-              <p className="hero-copy">
-                {topicName
-                  ? `Grounded ${topicName.toLowerCase()} answers with local intent matching, verified notes, and optional AI phrasing.`
-                  : "Grounded answers with local intent matching, verified notes, and optional AI phrasing."}
-              </p>
+    <main className="app">
+      {sidebarOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close sidebar"
+        />
+      )}
+
+      <aside className={`sidebar${sidebarOpen ? " open" : ""}`} aria-label="Sidebar">
+        <div className="brand">
+          <div className="brand-mark" aria-hidden="true">
+            <Waves size={18} />
+          </div>
+          <div className="brand-copy">
+            <span className="brand-name">{topicName ?? "Marine Life"}</span>
+            <span className="brand-sub">AI assistant</span>
+          </div>
+          <button
+            type="button"
+            className="icon-btn sidebar-close"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close sidebar"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <button type="button" className="new-chat" onClick={() => void clearChat()}>
+          <Plus size={16} />
+          <span>New chat</span>
+        </button>
+
+        <div className="side-scroll">
+          <div className="side-group">
+            <p className="side-label">Account</p>
+            {hasSupabaseConfig() ? (
+              session ? (
+                <div className="auth-box">
+                  <div className="stat-row"><span>Signed in</span><b title={session.user.email ?? ""}>{session.user.email ?? "User"}</b></div>
+                  <button type="button" className="auth-btn" onClick={() => void signOut()}>Sign out</button>
+                </div>
+              ) : (
+                <div className="auth-box">
+                  <input className="auth-input" type="email" placeholder="Email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} />
+                  <input className="auth-input" type="password" placeholder="Password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} />
+                  <div className="auth-actions">
+                    <button type="button" className="auth-btn" disabled={authBusy || !authEmail || !authPassword} onClick={() => void signIn()}>{authBusy ? "..." : "Sign in"}</button>
+                    <button type="button" className="auth-btn ghost" disabled={authBusy || !authEmail || !authPassword} onClick={() => void signUp()}>Sign up</button>
+                  </div>
+                  {authError && <p className="auth-error">{authError}</p>}
+                </div>
+              )
+            ) : (
+              <p className="side-empty">Supabase env not configured</p>
+            )}
+          </div>
+
+          <div className="side-group">
+            <p className="side-label">Today</p>
+            {messages.length > 0 ? (
+              <div className="thread-item active" title={threadTitle}>
+                <MessageSquare size={14} />
+                <span>{threadTitle}</span>
+              </div>
+            ) : (
+              <p className="side-empty">No conversations yet</p>
+            )}
+          </div>
+
+          <div className="side-group">
+            <p className="side-label">Knowledge</p>
+            <div className="stat-row">
+              <Database size={14} />
+              <span>Patterns</span>
+              <b>{patternCount || "—"}</b>
+            </div>
+            <div className="stat-row">
+              <Zap size={14} />
+              <span>Intents</span>
+              <b>{intentCount || "—"}</b>
+            </div>
+            <div className="stat-row">
+              <Globe size={14} />
+              <span>Mode</span>
+              <b>{provider ?? "Local"}</b>
             </div>
           </div>
-          <div className="hero-side">
-            <div className={`status-pill ${status}`} role="status">
-              <span className="dot" aria-hidden="true" />
+
+          <div className="side-group">
+            <p className="side-label">About</p>
+            <p className="side-about">
+              Grounded answers from a local intent matcher, with verified notes and optional AI
+              phrasing.
+            </p>
+          </div>
+        </div>
+
+        <div className="side-footer">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={useAi}
+            className="switch-row"
+            onClick={() => setUseAi((value) => !value)}
+          >
+            <span className="switch-label">
+              <Sparkles size={14} />
+              <span>
+                AI phrasing
+                <small>{useAi ? "Friendly AI rewrite" : "Verified notes only"}</small>
+              </span>
+            </span>
+            <span className={`switch${useAi ? " on" : ""}`} aria-hidden="true">
+              <span className="knob" />
+            </span>
+          </button>
+          {ttsSupported && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={speakReplies}
+              className="switch-row"
+              onClick={toggleSpeakReplies}
+            >
+              <span className="switch-label">
+                <Volume2 size={14} />
+                <span>
+                  Spoken replies
+                  <small>{speakReplies ? "Voice answers read aloud" : "Voice replies muted"}</small>
+                </span>
+              </span>
+              <span className={`switch${speakReplies ? " on" : ""}`} aria-hidden="true">
+                <span className="knob" />
+              </span>
+            </button>
+          )}
+          <p className="side-note" title={providerLine}>
+            {providerLine}
+          </p>
+        </div>
+      </aside>
+
+      <section className="workspace">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              type="button"
+              className="icon-btn menu-btn"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Open sidebar"
+            >
+              <Menu size={18} />
+            </button>
+            <div className="model-pill">
+              <span className="model-orb" aria-hidden="true">
+                <CrystalizedBall
+                  preset="aurora"
+                  theme="dark"
+                  size={0.84}
+                  speed={0.85}
+                  interactive={false}
+                  intro={false}
+                  particleCount={4500}
+                  glow={0.95}
+                  haze={0.55}
+                  className="model-orb-ball"
+                />
+              </span>
+              <span>{topicName ?? "Assistant"}</span>
+              <ChevronDown size={14} className="model-chev" />
+            </div>
+            <span className="model-tag">{apiInfo?.llm.enabled ? "AI + local" : "Local"}</span>
+          </div>
+          <div className="topbar-right">
+            <span className={`status ${status}`} role="status">
+              <span className="status-dot" aria-hidden="true" />
               {statusLabel}
-            </div>
-            <div className="stat-grid" aria-label="System status">
-              <div className="stat-card"><span className="stat-label">Topic</span><span className="stat-value">{topicName ?? "General"}</span></div>
-              <div className="stat-card"><span className="stat-label">Knowledge</span><span className="stat-value">{apiInfo ? `${apiInfo.pattern_count}` : "?"}</span></div>
-              <div className="stat-card"><span className="stat-label">Mode</span><span className="stat-value">{apiInfo?.llm.enabled ? apiInfo.llm.provider : "Local"}</span></div>
-            </div>
+            </span>
+            {ttsSupported && (
+              <button
+                type="button"
+                className={`icon-btn${speakReplies ? " active" : ""}${speaking ? " speaking" : ""}`}
+                onClick={toggleSpeakReplies}
+                aria-pressed={speakReplies}
+                aria-label={speakReplies ? "Turn off spoken replies" : "Read replies aloud"}
+                title={
+                  speakReplies
+                    ? speaking
+                      ? "Reading the answer aloud — click to mute"
+                      : "Spoken replies on"
+                    : "Read replies aloud (voice chats auto-reply)"
+                }
+              >
+                {speakReplies ? <Volume2 size={16} /> : <VolumeX size={16} />}
+              </button>
+            )}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => void clearChat()}
+              disabled={messages.length === 0}
+              aria-label="Clear conversation"
+              title="Clear conversation"
+            >
+              <Trash2 size={16} />
+            </button>
           </div>
         </header>
 
-        <section className="chat-card" aria-label="Chat conversation">
-          <div className="chat-toolbar">
-            <div>
-              <p className="toolbar-title">Conversation</p>
-              <p className="toolbar-subtitle">{useAi ? "AI phrasing enabled" : "Local knowledge-base mode"} ? {messages.length} messages</p>
-            </div>
-            <div className="toolbar-actions">
-              <label className="ai-toggle">
-                <input type="checkbox" checked={useAi} onChange={(e) => setUseAi(e.target.checked)} />
-                <span>AI phrasing</span>
-              </label>
-              <button className="ghost-btn" type="button" onClick={() => void clearChat()} disabled={messages.length === 0}>Clear</button>
-            </div>
-          </div>
-          <div className="messages" aria-live="polite" aria-atomic="false">
+        <div className="thread" aria-live="polite" aria-atomic="false">
+          <div className="thread-inner">
             {messages.length === 0 && !loading ? (
               <div className="empty">
-                <div className="empty-icon" aria-hidden="true">?</div>
-                <p className="eyebrow">Start a conversation</p>
-                <h2>{topicName ? `Ask about ${topicName}` : "Ask me something"}</h2>
-                <p className="empty-copy">
-                  {topicName
-                    ? `Ask naturally. I match your question locally, use verified ${topicName.toLowerCase()} notes, and can phrase a friendly reply when AI is configured.`
-                    : "Ask naturally. I find the topic locally, use AI to phrase a friendly reply when configured, and remember our conversation."}
-                </p>
-                <div className="suggestions">
-                  {suggestions.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      className="suggestion-chip"
-                      onClick={() => void sendMessage(suggestion)}
-                      disabled={loading}
-                    >
-                      <span>{suggestion}</span>
-                      <span aria-hidden="true">?</span>
-                    </button>
-                  ))}
+                <div className="holo-wrap" aria-hidden="true">
+                  <HoloMosaic
+                    className="holo-canvas"
+                    color="#050507"
+                    metalColor="#eef0ff"
+                    spectrum="cool"
+                    tileSize={1.05}
+                    gap={0.1}
+                    roundness={0.24}
+                    bevel={0.4}
+                    scatter={0.34}
+                    tilt={0.4}
+                    swirl={1.1}
+                    ripple={0.7}
+                    bands={1.5}
+                    softness={0.55}
+                    intensity={1.15}
+                    saturation={0.2}
+                    glitter={0.7}
+                    sheen={0.9}
+                    grain={0.06}
+                    speed={0.35}
+                    intro
+                    mouseInteraction
+                    flipOnClick
+                    mouseStrength={0.9}
+                    mouseRadius={0.28}
+                    fade={0.14}
+                    opacity={0.92}
+                  />
+                  <div className="holo-overlay" />
+                  <div className="holo-caption">
+                    <span className="holo-tag">
+                      <span className="holo-pulse" />
+                      Marine intelligence
+                    </span>
+                    <span className="holo-stat">
+                      {patternCount || "—"} patterns · {intentCount || "—"} intents
+                    </span>
+                  </div>
+                </div>
+
+                <div className="hello">
+                  <h1>What can I help with?</h1>
+                  <p>
+                    Ask about {topicName ? topicName.toLowerCase() : "anything"} in your own words.
+                    Answers are matched locally and grounded in verified notes.
+                  </p>
+                </div>
+
+                <div className="prompt-grid">
+                  {prompts.map((item, index) => {
+                    const Icon = PROMPT_ICONS[index % PROMPT_ICONS.length];
+                    return (
+                      <button
+                        key={item.prompt}
+                        type="button"
+                        className="prompt-card"
+                        onClick={() => void sendMessage(item.prompt)}
+                        disabled={loading}
+                      >
+                        <span className="prompt-icon" aria-hidden="true">
+                          <Icon size={16} />
+                        </span>
+                        <span className="prompt-copy">
+                          <span className="prompt-title">{item.title}</span>
+                          <span className="prompt-desc">{item.desc}</span>
+                        </span>
+                        <ArrowUp size={14} className="prompt-arrow" aria-hidden="true" />
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             ) : (
-              messages.map((message) => (
-                <div key={message.id} className={`row ${message.role}`}>
-                  {message.role === "assistant" && <div className="avatar" aria-hidden="true">AI</div>}
-                  <div className={`bubble${message.error ? " error" : ""}`}>
-                    <div className="bubble-content">{message.content}</div>
-                    {message.intent && (
-                      <div className="meta">
-                        {message.source && (
-                          <span className={`badge ${message.source === "llm" ? "ai" : "local"}`}>
-                            {message.source === "llm" ? "AI reply" : "Knowledge base"}
-                          </span>
-                        )}
-                        <span className={`badge${message.matched ? "" : " fallback"}`}>intent: {message.intent}</span>
-                        <span className="badge">score: {message.confidence?.toFixed(3)}</span>
-                        {message.matchReason && message.matchReason !== "matched" && (
-                          <span className="badge fallback">reason: {message.matchReason}</span>
-                        )}
-                      </div>
-                    )}
-                    {message.role === "assistant" && message.suggestions && message.suggestions.length > 0 && (
-                      <div className="suggestions inline-suggestions">
-                        {message.suggestions.map((suggestion) => (
-                          <button
-                            key={`${message.id}-${suggestion}`}
-                            type="button"
-                            className="suggestion-chip"
-                            onClick={() => void sendMessage(suggestion)}
-                            disabled={loading}
-                          >
-                            <span>{suggestion}</span><span aria-hidden="true">?</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
+              messages.map((message) =>
+                message.role === "user" ? (
+                  <div key={message.id} className="msg user">
+                    <div className="user-bubble">{message.content}</div>
                   </div>
-                </div>
-              ))
+                ) : (
+                  <div key={message.id} className="msg assistant">
+                    <div className="assistant-avatar" aria-hidden="true">
+                      <Waves size={14} />
+                    </div>
+                    <div className="assistant-body">
+                      <div className={`assistant-text${message.error ? " error" : ""}`}>
+                        <RichText text={message.content} />
+                      </div>
+
+                      {message.verifiedNote && (
+                        <div className="verified-note">
+                          <ShieldCheck size={13} />
+                          <span>{message.verifiedNote}</span>
+                        </div>
+                      )}
+
+                      {!message.verifiedNote && message.ragHits && message.ragHits.length > 0 && (
+                        <div className="verified-note rag-note">
+                          <ShieldCheck size={13} />
+                          <span>
+                            RAG: {message.ragHits[0].kind}:{message.ragHits[0].tag ?? message.ragHits[0].source}
+                          </span>
+                        </div>
+                      )}
+
+                      {message.intent && (
+                        <div className="meta">
+                          {message.source && (
+                            <span className={`badge ${message.source}`}>
+                              {message.source === "llm"
+                                ? "AI phrased"
+                                : message.source === "rag"
+                                  ? "RAG retrieved"
+                                  : "Knowledge base"}
+                            </span>
+                          )}
+                          <span className="badge">intent · {message.intent}</span>
+                          {typeof message.confidence === "number" && (
+                            <span className="badge">
+                              {Math.round(message.confidence * 100)}% match
+                            </span>
+                          )}
+                          {message.matchReason && message.matchReason !== "matched" && (
+                            <span className="badge warn">{message.matchReason}</span>
+                          )}
+                        </div>
+                      )}
+
+                      <div className="msg-actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => void copyMessage(message.id, message.content)}
+                          aria-label="Copy answer"
+                          title="Copy answer"
+                        >
+                          {copiedId === message.id ? <Check size={14} /> : <Copy size={14} />}
+                        </button>
+                      </div>
+
+                      {message.suggestions && message.suggestions.length > 0 && (
+                        <div className="inline-prompts">
+                          {message.suggestions.map((suggestion) => (
+                            <button
+                              key={`${message.id}-${suggestion}`}
+                              type="button"
+                              className="inline-prompt"
+                              onClick={() => void sendMessage(suggestion)}
+                              disabled={loading}
+                            >
+                              <span>{suggestion}</span>
+                              <ArrowUp size={12} aria-hidden="true" />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ),
+              )
             )}
 
             {loading && (
-              <div className="row assistant">
-                <div className="avatar" aria-hidden="true">AI</div>
-                <div className="bubble typing-bubble">
-                  <span className="typing" aria-label="Bot is typing"><i /><i /><i /></span>
-                  <span className="typing-text">Thinking?</span>
+              <div className="msg assistant">
+                <div className="assistant-avatar" aria-hidden="true">
+                  <Waves size={14} />
+                </div>
+                <div className="assistant-body typing-row">
+                  <span className="typing" aria-label="Assistant is typing">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <span className="typing-text">Searching the knowledge base…</span>
                 </div>
               </div>
             )}
+
             <div ref={bottomRef} />
           </div>
+        </div>
 
-          <form
-            className="composer"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void sendMessage(input);
-            }}
-          >
-            <label htmlFor="chat-input" className="sr-only">Your message</label>
-            <div className="composer-shell">
-              <input
+        <div className="composer-dock">
+          <div className="composer-inner">
+            {(listening || voiceError) && (
+              <div
+                className={`voice-status${voiceError ? " error" : ""}`}
+                role="status"
+                aria-live="polite"
+              >
+                {voiceError ? (
+                  <>
+                    <span>{voiceError}</span>
+                    <button
+                      type="button"
+                      className="voice-dismiss"
+                      onClick={() => setVoiceError(null)}
+                      aria-label="Dismiss voice message"
+                    >
+                      <X size={13} />
+                    </button>
+                  </>
+                ) : (
+                  <div className="voice-listening">
+                    <span className="voice-ball" aria-hidden="true">
+                      <CrystalizedBall
+                        preset="aurora"
+                        theme="dark"
+                        size={0.92}
+                        speed={1.15}
+                        interactive={false}
+                        intro
+                        particleCount={7000}
+                        glow={1.2}
+                        haze={0.65}
+                        className="voice-ball-canvas"
+                      />
+                    </span>
+                    <div className="voice-listening-copy">
+                      <span className="voice-listening-title">Listening</span>
+                      <span className="voice-listening-sub">Speak naturally — I&apos;m here.</span>
+                    </div>
+                    <button type="button" className="voice-stop" onClick={stopListening}>
+                      Stop
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            <form
+              className={`composer-box${listening ? " listening" : ""}`}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendMessage(input);
+              }}
+            >
+              <button
+                type="button"
+                className={`composer-tool${useAi ? " on" : ""}`}
+                onClick={() => setUseAi((value) => !value)}
+                aria-pressed={useAi}
+                aria-label={useAi ? "Turn off AI phrasing" : "Turn on AI phrasing"}
+                title={useAi ? "AI phrasing on" : "AI phrasing off"}
+              >
+                <Sparkles size={17} />
+              </button>
+
+              <label htmlFor="chat-input" className="sr-only">
+                Your message
+              </label>
+              <textarea
                 id="chat-input"
+                ref={inputRef}
+                rows={1}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                placeholder={topicName ? `Ask about ${topicName.toLowerCase()}?` : "Ask me anything?"}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey) {
+                    event.preventDefault();
+                    void sendMessage(input);
+                  }
+                }}
+                placeholder={
+                  listening
+                    ? "Listening…"
+                    : topicName
+                      ? `Ask about ${topicName.toLowerCase()}…`
+                      : "Ask me anything…"
+                }
                 autoComplete="off"
                 disabled={loading}
               />
-              <button className="send" type="submit" disabled={loading || !input.trim()} aria-label="Send message">
-                <span>Send</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
+
+              {voiceSupported && (
+                <button
+                  type="button"
+                  className={`composer-tool mic-btn${listening ? " listening" : ""}`}
+                  onClick={toggleListening}
+                  disabled={loading}
+                  aria-pressed={listening}
+                  aria-label={listening ? "Stop voice input" : "Ask by voice"}
+                  title={listening ? "Stop listening" : "Ask by voice"}
+                >
+                  <Mic size={17} />
+                  {listening && <span className="mic-ring" aria-hidden="true" />}
+                </button>
+              )}
+
+              <button
+                className="send-btn"
+                type="submit"
+                disabled={loading || !input.trim()}
+                aria-label="Send message"
+              >
+                {loading ? <span className="spinner" aria-hidden="true" /> : <ArrowUp size={18} />}
               </button>
-            </div>
-            <div className="composer-meta">
-              <span>{apiInfo ? `${apiInfo.pattern_count} patterns ? ${apiInfo.intents.length} intents` : "Loading knowledge base?"}</span>
-              <span>{apiInfo?.llm.enabled ? `AI: ${apiInfo.llm.provider}/${apiInfo.llm.model}` : apiInfo ? `AI off: ${apiInfo.llm.reason ?? "not configured"}` : "Checking provider?"}</span>
-            </div>
-          </form>
-        </section>
-      </div>
+            </form>
+
+            <p className="composer-note">
+              <span>{providerLine}</span>
+              <span className="dot-sep" aria-hidden="true">
+                ·
+              </span>
+              <span>Verified notes are shown with each answer</span>
+            </p>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

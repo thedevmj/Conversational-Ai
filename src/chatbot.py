@@ -9,6 +9,7 @@ determines which response group we choose from.
 from __future__ import annotations
 
 import random
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from .datasets import DEFAULT_DATASETS, Source, load_intents
 from .preprocessing import normalize
+from .semantics import synonyms
 
 DEFAULT_INTENTS = Path(__file__).resolve().parent.parent / "intents.json"
 
@@ -49,6 +51,17 @@ class ChatBot:
         use_stopwords: Whether to drop stopwords during preprocessing.
         randomize_responses: Pick a random response from the intent instead
             of always returning the first one (set False in tests).
+        min_token_overlap: Minimum share of query tokens that must also appear
+            in the matched pattern, unless at least two tokens overlap.
+        reject_unknown_content: Reject matches whose query contains content
+            words missing from the whole vocabulary.
+        unknown_coverage_floor: Only apply the unknown-word veto when query
+            token coverage against the matched pattern is below this share.
+            Lower values keep more valid paraphrases; higher values reject
+            more aggressively.
+        expand_synonyms: Expand unknown query words with WordNet synonyms that
+            already appear in the patterns, so paraphrases are not silently
+            dropped by the vectorizer.
         intents: Pre-loaded intents (used by the evaluation harness); skips
             reading ``intents_path`` when provided.
     """
@@ -62,6 +75,8 @@ class ChatBot:
         randomize_responses: bool = True,
         min_token_overlap: float = 0.34,
         reject_unknown_content: bool = True,
+        unknown_coverage_floor: float = 0.5,
+        expand_synonyms: bool = True,
         *,
         intents: list[dict[str, Any]] | None = None,
     ) -> None:
@@ -72,6 +87,8 @@ class ChatBot:
         self.randomize_responses = randomize_responses
         self.min_token_overlap = min_token_overlap
         self.reject_unknown_content = reject_unknown_content
+        self.unknown_coverage_floor = unknown_coverage_floor
+        self.expand_synonyms = expand_synonyms
 
         self.intents = intents if intents is not None else load_intents(intents_path)
         self.responses_by_tag = {
@@ -119,8 +136,93 @@ class ChatBot:
     def _meaningful_tokens(tokens: set[str]) -> set[str]:
         return {token for token in tokens if len(token) > 2}
 
+    def _unknown_tokens(self, cleaned_tokens: set[str]) -> set[str]:
+        """Content words the query uses that the patterns never saw.
+
+        ``cleaned_tokens`` already has stopwords removed, so words such as
+        "some" or "about" are not mistaken for unknown content. Words with a
+        WordNet synonym already present in the vocabulary are not unknown
+        either: the synonym expansion lets the matcher score them, so the
+        guard should not veto the result afterwards.
+        """
+        unknown = self._meaningful_tokens(cleaned_tokens) - self._known_tokens
+        unknown -= self._QUESTION_WORDS
+        if self.expand_synonyms:
+            unknown = {
+                token
+                for token in unknown
+                if not (synonyms(token) & self._known_tokens)
+            }
+        return unknown
+
+    def _query_variants(self, cleaned: str) -> list[str]:
+        """Return query variants with unknown words synonym-swapped.
+
+        The vectorizer silently drops out-of-vocabulary words, so keeping the
+        original query can let a shorter generic pattern score 1.0. Replacing
+        the dropped word instead turns "sea creature shine" into "sea creature
+        glow", which is what the bioluminescence patterns actually describe.
+        The scorer keeps the best score per pattern across all variants.
+        """
+        tokens = cleaned.split()
+        if not self.expand_synonyms:
+            return [cleaned]
+
+        replacements: list[tuple[int, list[str]]] = []
+        for index, token in enumerate(tokens):
+            if token in self._known_tokens:
+                continue
+            known = [word for word in synonyms(token) if word in self._known_tokens]
+            if known:
+                known.sort(key=lambda word: -self._token_frequency.get(word, 0))
+                replacements.append((index, known[:4]))
+
+        if not replacements:
+            return [cleaned]
+
+        # Do not keep the original query: its unknown word would silently
+        # disappear and let a shorter, generic pattern score 1.0 again.
+        variants: list[str] = []
+        for index, words in replacements:
+            for word in words:
+                variant = list(tokens)
+                variant[index] = word
+                variants.append(" ".join(variant))
+
+        if len(replacements) > 1:
+            variant = list(tokens)
+            for index, words in replacements:
+                variant[index] = words[0]
+            variants.append(" ".join(variant))
+
+        return variants[:8]
+
+    def _pattern_scores(self, cleaned: str) -> Any:
+        """Cosine scores with a guard against generic-pattern collapse.
+
+        Synonym variants replace unknown words, so they do not contain the
+        original query's exact bigrams. To keep valid original matches such as
+        "middle east" or "turtle risk", the original score is also considered
+        when the pattern is at least as long as the query. Short generic
+        patterns are excluded: keeping them would let "sea creature shine"
+        score 1.0 against the bare "sea creature" pattern again.
+        """
+        variants = self._query_variants(cleaned)
+        if variants == [cleaned]:
+            vector = self._vectorizer.transform([cleaned])
+            return cosine_similarity(vector, self._pattern_matrix)[0]
+
+        vectors = self._vectorizer.transform([cleaned, *variants])
+        scores = cosine_similarity(vectors, self._pattern_matrix)
+        merged = scores[1:].max(axis=0)
+        query_size = len(cleaned.split())
+        for index, pattern_tokens in enumerate(self._pattern_tokens):
+            if len(pattern_tokens) >= query_size:
+                merged[index] = max(merged[index], scores[0][index])
+        return merged
+
     def _quality_guard(
-        self, raw_tokens: set[str], cleaned_tokens: set[str], pattern_index: int
+        self, cleaned_tokens: set[str], pattern_index: int
     ) -> str | None:
         if not cleaned_tokens:
             return "empty"
@@ -148,18 +250,17 @@ class ChatBot:
         if not self.reject_unknown_content:
             return None
 
-        meaningful_raw = self._meaningful_tokens(raw_tokens)
+        # Imported datasets are template-like: nouns such as "hotel" or "laptop"
+        # are slots, not topic words, so the strict unknown-word veto stays off
+        # for them. Their higher similarity threshold is the guard instead.
+        if not self._priorities[pattern_index]:
+            return None
+
         meaningful_cleaned = self._meaningful_tokens(cleaned_tokens)
-        unknown = (meaningful_raw - self._known_tokens) - self._QUESTION_WORDS
+        unknown = self._unknown_tokens(cleaned_tokens)
         missing = meaningful_cleaned - overlap
 
-        if (
-            len(meaningful_raw) >= 2
-            and len(meaningful_cleaned) <= 1
-            and unknown
-        ):
-            return "unknown_content"
-        if unknown and missing and coverage < 0.75:
+        if unknown and missing and coverage < self.unknown_coverage_floor:
             return "unknown_content"
         return None
 
@@ -193,6 +294,9 @@ class ChatBot:
         self._pattern_tokens = pattern_tokens
         self._pattern_matrix = self._vectorizer.fit_transform(documents)
         self._known_tokens = set(self._vectorizer.vocabulary_.keys())
+        self._token_frequency: Counter[str] = Counter()
+        for tokens in pattern_tokens:
+            self._token_frequency.update(tokens)
         # Only unambiguous exact patterns get guaranteed reliable routing.
         self._exact_patterns = {
             cleaned: (next(iter(tag_set)), exact_priority[cleaned])
@@ -215,7 +319,6 @@ class ChatBot:
     # ------------------------------------------------------------------
     def predict_intent(self, message: str) -> IntentMatch:
         """Classify ``message`` and return its tag, score and responses."""
-        raw_tokens = set(normalize(message, remove_stopwords=False).split())
         cleaned = self._clean(message)
         fallback = IntentMatch(
             "fallback",
@@ -241,11 +344,9 @@ class ChatBot:
                 )
 
         try:
-            vector = self._vectorizer.transform([cleaned])
+            scores = self._pattern_scores(cleaned)
         except ValueError:
             return IntentMatch("fallback", 0.0, self.responses_by_tag["fallback"], reason="vectorize_error")
-
-        scores = cosine_similarity(vector, self._pattern_matrix)[0]
 
         # Imported datasets are noisy. Require a stronger match for them and
         # break exact ties in favour of hand-written JSON intents.
@@ -265,7 +366,7 @@ class ChatBot:
         confidence = float(scores[best_index])
         tag = self._tags[best_index]
         cleaned_tokens = set(cleaned.split())
-        guard_reason = self._quality_guard(raw_tokens, cleaned_tokens, best_index)
+        guard_reason = self._quality_guard(cleaned_tokens, best_index)
         if guard_reason:
             return IntentMatch(
                 "fallback",
@@ -291,10 +392,9 @@ class ChatBot:
         if not cleaned:
             return []
         try:
-            vector = self._vectorizer.transform([cleaned])
+            scores = self._pattern_scores(cleaned)
         except ValueError:
             return []
-        scores = cosine_similarity(vector, self._pattern_matrix)[0]
 
         best_by_tag: dict[str, float] = {}
         for index, score in enumerate(scores):

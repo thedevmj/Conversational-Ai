@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Marine assistant">
+  <defs>
+    <linearGradient id="wave" x1="8" y1="12" x2="58" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7ee7d0" />
+      <stop offset="0.52" stop-color="#6c78ff" />
+      <stop offset="1" stop-color="#8c5cff" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="#0b0b0e" />
+  <rect x="1.25" y="1.25" width="61.5" height="61.5" rx="14.75" fill="none" stroke="url(#wave)" stroke-opacity="0.45" stroke-width="2.5" />
+  <path d="M12 25c5-6 10-6 15 0s10 6 15 0 7-5 10-2" fill="none" stroke="url(#wave)" stroke-width="4" stroke-linecap="round" />
+  <path d="M12 38c5-6 10-6 15 0s10 6 15 0 7-5 10-2" fill="none" stroke="url(#wave)" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6" />
+</svg>

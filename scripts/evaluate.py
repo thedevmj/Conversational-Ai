@@ -81,6 +81,8 @@ def main() -> None:
     parser.add_argument("--imported-threshold", type=float, default=0.35)
     parser.add_argument("--min-token-overlap", type=float, default=0.34)
     parser.add_argument("--allow-unknown-content", action="store_true")
+    parser.add_argument("--unknown-coverage-floor", type=float, default=0.5)
+    parser.add_argument("--no-synonym-expansion", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--dataset", action="append", default=None,
@@ -96,6 +98,8 @@ def main() -> None:
         imported_threshold=args.imported_threshold,
         min_token_overlap=args.min_token_overlap,
         reject_unknown_content=not args.allow_unknown_content,
+        unknown_coverage_floor=args.unknown_coverage_floor,
+        expand_synonyms=not args.no_synonym_expansion,
         test_size=args.test_size,
         seed=args.seed,
     )

@@ -129,6 +129,8 @@ def evaluate(
     imported_threshold: float = 0.35,
     min_token_overlap: float = 0.34,
     reject_unknown_content: bool = True,
+    unknown_coverage_floor: float = 0.5,
+    expand_synonyms: bool = True,
     test_size: float = 0.2,
     seed: int = 42,
 ) -> EvaluationReport:
@@ -140,6 +142,8 @@ def evaluate(
         imported_threshold=imported_threshold,
         min_token_overlap=min_token_overlap,
         reject_unknown_content=reject_unknown_content,
+        unknown_coverage_floor=unknown_coverage_floor,
+        expand_synonyms=expand_synonyms,
         randomize_responses=False,
     )
 

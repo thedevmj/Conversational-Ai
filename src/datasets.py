@@ -3,8 +3,9 @@
 The default dataset is ``intents.json``. You can add more files (or a whole
 folder) and they are merged by intent tag: patterns and responses from every
 source are combined and de-duplicated. Each intent also gets a ``priority``:
-1 for hand-written JSON, 0 for imported CSV, so the matcher can prefer curated
-answers when scores are equal.
+1 for hand-written JSON or the curated ``topic_intents.csv`` knowledge base,
+0 for imported CSV, so the matcher can prefer curated answers when scores are
+equal.
 
 Supported formats:
 
@@ -155,7 +156,9 @@ def load_intents(source: Source) -> list[dict[str, Any]]:
         else:
             raise ValueError(f"Unsupported dataset format: {path}")
 
-        priority = 1 if path.suffix.lower() == ".json" else 0
+        # The topic knowledge base is curated even though it is stored as CSV.
+        curated_csv = path.name == "topic_intents.csv"
+        priority = 1 if path.suffix.lower() == ".json" or curated_csv else 0
         for item in raw:
             intent = _validate(item, path, priority)
             entry = merged.setdefault(
@@ -174,5 +177,12 @@ def load_intents(source: Source) -> list[dict[str, Any]]:
             for response in intent["responses"]:
                 if response not in entry["responses"]:
                     entry["responses"].append(response)
+
+    # Topic-mode knowledge bases are curated content even when stored as CSV.
+    # They get the same threshold, tie-break and match guard as hand-written
+    # intents instead of being treated like noisy imported datasets.
+    for entry in merged.values():
+        if entry["tag"].startswith("topic_"):
+            entry["priority"] = 1
 
     return list(merged.values())

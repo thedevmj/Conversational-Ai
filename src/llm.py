@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Iterable
@@ -35,22 +36,25 @@ DEFAULT_TOPIC_FOCUS = (
 )
 
 GROUNDED_SYSTEM = """You are the conversational voice of a friendly, focused learning assistant.
-You are given a verified note from the bot's local knowledge base. Use it as the
-source of facts and answer in a warm, natural way.
+You are given verified local knowledge (a matched note and/or retrieved RAG context).
+Use it as the source of facts and answer in a warm, natural way.
 
 Rules:
-- A verified note was matched for this message; answer from it instead of saying
-  you have no note.
-- The note may be about the learning topic or about the assistant itself; be
-  faithful to the note either way.
+- Local verified/retrieved knowledge was provided for this message; answer from it
+  instead of saying you have no note.
+- The knowledge may be about the learning topic or about the assistant itself; be
+  faithful to it either way.
 - When teaching topic content, define unfamiliar terms and build from simple to specific.
 - Be concise: 1-3 short sentences unless the user asks for more detail.
-- Do not invent facts that are not supported by the note or widely established
-  background knowledge.
-- Do not mention intent tags, TF-IDF, NLTK, datasets, confidence scores, or API
+- Sound like a person, not a customer-service bot. Avoid canned openers and filler
+  like "Great question", "Certainly", "Of course", "Absolutely", "I'd be happy to",
+  "Feel free to", "I hope this helps", "It's important to note", or "In conclusion".
+- Do not invent facts that are not supported by the provided knowledge or widely
+  established background knowledge.
+- Do not mention intent tags, TF-IDF, NLTK, datasets, confidence scores, RAG, or API
   internals unless the user explicitly asks how the bot works.
 - Use the recent conversation to resolve follow-ups like "and what about that?".
-- If the user asks something the verified note does not cover, say you do not
+- If the user asks something the provided knowledge does not cover, say you do not
   have a reliable note for it yet instead of guessing.
 """
 
@@ -61,6 +65,9 @@ when it is clearly about the configured topic.
 Rules:
 - Explain simply, give one concrete example, and invite a follow-up question.
 - Be warm and brief: 1-3 short sentences unless the user asks for more detail.
+- Sound like a person, not a customer-service bot. Avoid canned openers and filler
+  like "Great question", "Certainly", "Of course", "Absolutely", "I'd be happy to",
+  "Feel free to", "I hope this helps", "It's important to note", or "In conclusion".
 - If the question is outside the topic or you are unsure, say you do not have a
   reliable note for it yet.
 - Do not mention intent tags, TF-IDF, NLTK, datasets, confidence scores, or API
@@ -74,6 +81,8 @@ Rules:
 - Politely say you do not have a reliable note for that part of the topic yet.
 - Offer to help with another question or ask the user to rephrase.
 - Keep it to 1-2 short, natural sentences.
+- Sound natural, not templated. Avoid filler like "Great question", "Certainly",
+  "Of course", "Absolutely", or "Feel free to".
 - Do not mention intent tags, TF-IDF, NLTK, datasets, confidence scores, or API
   internals.
 """
@@ -237,6 +246,7 @@ def build_prompt(
     allow_general: bool = True,
     topic_name: str = "",
     topic_focus: str = "",
+    retrieved_context: str = "",
 ) -> tuple[str, list[Message]]:
     """Build a system prompt and a single user message for the provider.
 
@@ -246,7 +256,8 @@ def build_prompt(
     classifier can serve a different subject just by changing ``TOPIC_NAME``.
     """
     knowledge = verified_knowledge.strip()
-    grounded = bool(knowledge) and intent != "fallback"
+    rag_context = _clean_text(retrieved_context, 4000)
+    grounded = (bool(knowledge) and intent != "fallback") or bool(rag_context)
 
     if grounded:
         base_system = GROUNDED_SYSTEM
@@ -269,7 +280,8 @@ def build_prompt(
         "---\n"
         f"Recent conversation (oldest to newest):\n{context}\n\n"
         f"Detected topic (internal, do not mention): {intent}\n"
-        f"Verified knowledge (internal): {knowledge or '(none)'}\n\n"
+        f"Verified knowledge (internal): {knowledge or '(none)'}\n"
+        f"Retrieved context from local knowledge base/RAG (internal, may be partial):\n{rag_context or '(none)'}\n\n"
         f"User message: {user_message}"
     )
     return system, [{"role": "user", "content": final_message}]
@@ -291,8 +303,40 @@ def _http_json(
         return json.loads(response.read().decode("utf-8"))
 
 
+BOT_FILLER_PATTERNS = [
+    (re.compile(r"(?im)^\s*(great question|good question)[!.,: -]+\s*"), ""),
+    (re.compile(r"(?im)^\s*(certainly|absolutely|of course)[!.,: -]+\s*"), ""),
+    (re.compile(r"(?im)^\s*i['’]d be happy to (?:help|assist)(?: with that)?[!.,: -]+\s*"), ""),
+    (re.compile(r"(?im)^\s*i can (?:help|assist) with that[!.,: -]+\s*"), ""),
+    (re.compile(r"(?im)^\s*it['’]s important to note that\s+"), ""),
+    (re.compile(r"(?im)^\s*in conclusion[,: -]+\s*"), ""),
+    (re.compile(r"(?im)\s*feel free to ask[^.!?\n]*[.!?]\s*"), " "),
+    (re.compile(r"(?im)\s*i hope this helps[^.!?\n]*[.!?]\s*"), " "),
+    (re.compile(r"(?im)\s*let me know if you(?:'d| would) like[^.!?\n]*[.!?]\s*"), " "),
+]
+
+
+def _humanize_reply(text: str) -> str:
+    cleaned = " ".join(text.split()).strip()
+    if not cleaned:
+        return ""
+    original = cleaned
+    for pattern, replacement in BOT_FILLER_PATTERNS:
+        cleaned = pattern.sub(replacement, cleaned).strip()
+    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip(" -,:;")
+    if len(cleaned) < 8:
+        cleaned = original
+    if cleaned:
+        cleaned = cleaned[0].upper() + cleaned[1:]
+    return cleaned
+
+
 class LLMClient:
     """Call Claude, OpenAI, Groq, or Google Gemini; return ``None`` if unavailable."""
+
+    @staticmethod
+    def _humanize(text: str) -> str:
+        return _humanize_reply(text)
 
     def __init__(
         self,
@@ -315,6 +359,7 @@ class LLMClient:
         intent: str,
         verified_knowledge: str = "",
         history: Iterable[Message] = (),
+        retrieved_context: str = "",
     ) -> str | None:
         if not self.enabled:
             return None
@@ -327,6 +372,7 @@ class LLMClient:
             allow_general=self.config.allow_general,
             topic_name=self.config.topic_name,
             topic_focus=self.config.topic_focus,
+            retrieved_context=retrieved_context,
         )
 
         try:
@@ -347,6 +393,7 @@ class LLMClient:
             return None
 
         text = (text or "").strip()
+        text = self._humanize(text)
         self.last_error = None if text else "provider returned no text"
         return text[:1200] if text else None
 

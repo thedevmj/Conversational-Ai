@@ -1,5 +1,5 @@
 export type Role = "user" | "assistant";
-export type ReplySource = "llm" | "local";
+export type ReplySource = "llm" | "local" | "rag";
 
 export interface ChatMessage {
   id: string;
@@ -13,6 +13,15 @@ export interface ChatMessage {
   matchReason?: string;
   suggestions?: string[];
   verifiedNote?: string | null;
+  ragHits?: RagHit[];
+}
+
+export interface RagHit {
+  source: string;
+  kind: string;
+  score: number;
+  text: string;
+  tag: string | null;
 }
 
 export interface ChatResponse {
@@ -28,6 +37,7 @@ export interface ChatResponse {
   match_reason: string;
   suggestions: string[];
   verified_note: string | null;
+  rag_hits?: RagHit[];
 }
 
 export interface LlmInfo {
@@ -41,10 +51,22 @@ export interface LlmInfo {
   topic_focus?: string | null;
 }
 
+export interface RagInfo {
+  enabled: boolean;
+  ready: boolean;
+  model: string;
+  knowledge_dir: string;
+  chunks: number;
+  top_k: number;
+  min_score: number;
+  last_error?: string | null;
+}
+
 export interface HealthResponse {
   status: string;
   pattern_count: number;
   intents: string[];
   topic_name?: string;
   llm: LlmInfo;
+  rag?: RagInfo;
 }

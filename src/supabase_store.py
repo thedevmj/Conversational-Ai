@@ -1,0 +1,245 @@
+"""Optional Supabase/Postgres persistence for conversations and pgvector RAG.
+
+This module is intentionally defensive: if Supabase env vars are missing or
+dependencies unavailable, callers can fall back to in-memory/local behavior.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+from dataclasses import dataclass
+from typing import Any, Iterable
+
+from .rag import RagChunk, RagHit
+
+
+def _env(name: str, default: str = "") -> str:
+    return os.getenv(name, "").strip() or default
+
+
+@dataclass
+class SupabaseConfig:
+    db_url: str
+    url: str
+    service_role_key: str
+    bucket: str = "knowledge"
+
+    @classmethod
+    def from_env(cls) -> "SupabaseConfig":
+        db_url = _env("SUPABASE_DB_URL") or _env("DATABASE_URL")
+        return cls(
+            db_url=db_url,
+            url=_env("SUPABASE_URL"),
+            service_role_key=_env("SUPABASE_SERVICE_ROLE_KEY"),
+            bucket=_env("SUPABASE_STORAGE_BUCKET", "knowledge"),
+        )
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.db_url)
+
+
+class SupabaseStore:
+    def __init__(self, config: SupabaseConfig | None = None) -> None:
+        self.config = config or SupabaseConfig.from_env()
+        self.last_error: str | None = None
+        self._conn: Any = None
+        self._supabase: Any = None
+
+    @property
+    def enabled(self) -> bool:
+        return self.config.enabled
+
+    def describe(self) -> dict[str, Any]:
+        return {
+            "enabled": self.enabled,
+            "db": bool(self.config.db_url),
+            "storage": bool(self.config.url and self.config.service_role_key),
+            "bucket": self.config.bucket,
+            "last_error": self.last_error,
+        }
+
+    def _connect(self):
+        if self._conn is not None:
+            return self._conn
+        if not self.enabled:
+            return None
+        try:
+            import psycopg
+            from pgvector.psycopg import register_vector
+
+            self._conn = psycopg.connect(self.config.db_url, autocommit=True)
+            register_vector(self._conn)
+            self.last_error = None
+            return self._conn
+        except Exception as e:
+            self.last_error = f"db_connect: {type(e).__name__}: {str(e)[:160]}"
+            self._conn = None
+            return None
+
+    def _client(self):
+        if self._supabase is not None:
+            return self._supabase
+        if not (self.config.url and self.config.service_role_key):
+            return None
+        try:
+            from supabase import create_client
+
+            self._supabase = create_client(self.config.url, self.config.service_role_key)
+            return self._supabase
+        except Exception as e:
+            self.last_error = f"supabase_client: {type(e).__name__}: {str(e)[:160]}"
+            return None
+
+    # ----------------------------- Auth -----------------------------
+    def get_user(self, access_token: str | None) -> dict[str, Any] | None:
+        token = (access_token or "").strip()
+        if not token:
+            return None
+        client = self._client()
+        if client is None:
+            return None
+        try:
+            res = client.auth.get_user(token)
+            user = getattr(res, "user", None)
+            if not user:
+                return None
+            return {
+                "id": str(getattr(user, "id", "")),
+                "email": getattr(user, "email", None),
+            }
+        except Exception as e:
+            self.last_error = f"auth: {type(e).__name__}: {str(e)[:160]}"
+            return None
+
+    # ------------------------- Conversations ------------------------
+    def ensure_conversation(self, *, conversation_id: str, user_id: str, title: str | None = None) -> None:
+        conn = self._connect()
+        if conn is None:
+            return
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    insert into public.conversations (id, user_id, title)
+                    values (%s::uuid, %s::uuid, %s)
+                    on conflict (id) do update set updated_at = now()
+                    """,
+                    (conversation_id, user_id, title),
+                )
+        except Exception as e:
+            self.last_error = f"ensure_conversation: {type(e).__name__}: {str(e)[:160]}"
+
+    def add_message(self, *, conversation_id: str, user_id: str, role: str, content: str, meta: dict[str, Any] | None = None) -> None:
+        conn = self._connect()
+        if conn is None:
+            return
+        meta = meta or {}
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    insert into public.messages (
+                      conversation_id, user_id, role, content, intent, confidence, matched, source, match_reason, verified_note, rag_hits
+                    ) values (%s::uuid,%s::uuid,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
+                    """,
+                    (
+                        conversation_id,
+                        user_id,
+                        role,
+                        content,
+                        meta.get("intent"),
+                        meta.get("confidence"),
+                        meta.get("matched"),
+                        meta.get("source"),
+                        meta.get("match_reason"),
+                        meta.get("verified_note"),
+                        json.dumps(meta.get("rag_hits", [])),
+                    ),
+                )
+                cur.execute("update public.conversations set updated_at=now() where id=%s::uuid", (conversation_id,))
+        except Exception as e:
+            self.last_error = f"add_message: {type(e).__name__}: {str(e)[:160]}"
+
+    def history(self, *, conversation_id: str, user_id: str, limit: int = 10) -> list[dict[str, str]]:
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select role, content from public.messages
+                    where conversation_id=%s::uuid and user_id=%s::uuid
+                    order by created_at desc
+                    limit %s
+                    """,
+                    (conversation_id, user_id, limit),
+                )
+                rows = cur.fetchall() or []
+            rows.reverse()
+            return [{"role": r, "content": c} for r, c in rows]
+        except Exception as e:
+            self.last_error = f"history: {type(e).__name__}: {str(e)[:160]}"
+            return []
+
+    def clear_conversation(self, *, conversation_id: str, user_id: str) -> bool:
+        conn = self._connect()
+        if conn is None:
+            return False
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "delete from public.conversations where id=%s::uuid and user_id=%s::uuid",
+                    (conversation_id, user_id),
+                )
+                return cur.rowcount > 0
+        except Exception as e:
+            self.last_error = f"clear_conversation: {type(e).__name__}: {str(e)[:160]}"
+            return False
+
+    # ----------------------------- RAG ------------------------------
+    def upsert_rag_chunks(self, chunks: Iterable[RagChunk], embeddings: list[list[float]], *, user_id: str | None = None) -> int:
+        conn = self._connect()
+        if conn is None:
+            return 0
+        rows = []
+        for chunk, emb in zip(chunks, embeddings):
+            rows.append((user_id, None, chunk.chunk_id, chunk.source, chunk.kind, chunk.tag, chunk.text, emb, json.dumps({})))
+        if not rows:
+            return 0
+        try:
+            with conn.cursor() as cur:
+                cur.executemany(
+                    """
+                    insert into public.rag_chunks (user_id, doc_id, chunk_id, source, kind, tag, content, embedding, metadata)
+                    values (%s::uuid,%s::uuid,%s,%s,%s,%s,%s,%s,%s::jsonb)
+                    on conflict (chunk_id, coalesce(user_id, '00000000-0000-0000-0000-000000000000'::uuid))
+                    do update set source=excluded.source, kind=excluded.kind, tag=excluded.tag, content=excluded.content, embedding=excluded.embedding, metadata=excluded.metadata
+                    """,
+                    rows,
+                )
+            return len(rows)
+        except Exception as e:
+            self.last_error = f"upsert_rag_chunks: {type(e).__name__}: {str(e)[:160]}"
+            return 0
+
+    def search_rag(self, query_embedding: list[float], *, user_id: str | None = None, top_k: int = 3, min_score: float = 0.25) -> list[RagHit]:
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "select chunk_id, source, kind, tag, content, score from public.match_rag_chunks(%s::vector, %s, %s, %s::uuid)",
+                    (query_embedding, top_k, min_score, user_id),
+                )
+                rows = cur.fetchall() or []
+            hits: list[RagHit] = []
+            for chunk_id, source, kind, tag, content, score in rows:
+                hits.append(RagHit(chunk=RagChunk(chunk_id=chunk_id, source=source, text=content, kind=kind, tag=tag), score=float(score)))
+            return hits
+        except Exception as e:
+            self.last_error = f"search_rag: {type(e).__name__}: {str(e)[:160]}"
+            return []

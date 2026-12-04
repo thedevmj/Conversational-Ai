@@ -1,7 +1,8 @@
 import unittest
 
 from src.chatbot import ChatBot, DEFAULT_INTENTS
-from src.datasets import DEFAULT_DATASETS
+from src.datasets import DEFAULT_DATASETS, load_intents
+from src.evaluation import stratified_split
 
 
 class ChatBotTests(unittest.TestCase):
@@ -99,14 +100,33 @@ class MatchQualityGuardTests(unittest.TestCase):
             randomize_responses=False,
         )
 
-    def test_unknown_content_word_falls_back_instead_of_wrong_match(self):
+    def test_synonym_paraphrase_routes_to_correct_topic(self):
         match = self.bot.predict_intent("why do some sea creatures shine")
-        self.assertEqual(match.tag, "fallback")
-        self.assertIn(match.reason, {"low_overlap", "unknown_content"})
+        self.assertEqual(match.tag, "topic_bioluminescence")
+        self.assertEqual(match.reason, "matched")
+
+    def test_synonym_paraphrase_survives_extra_wording(self):
+        match = self.bot.predict_intent("how are coral reefs constructed")
+        self.assertEqual(match.tag, "topic_coral_reef")
 
     def test_low_overlap_generic_collapse_falls_back(self):
         match = self.bot.predict_intent("can creatures be bright at night")
         self.assertEqual(match.tag, "fallback")
+
+    def test_unknown_coverage_floor_controls_veto(self):
+        message = "why do some sea creatures shine brightly"
+        loose = ChatBot(
+            intents_path=DEFAULT_DATASETS,
+            randomize_responses=False,
+            unknown_coverage_floor=0.5,
+        )
+        strict = ChatBot(
+            intents_path=DEFAULT_DATASETS,
+            randomize_responses=False,
+            unknown_coverage_floor=0.75,
+        )
+        self.assertEqual(loose.predict_intent(message).tag, "topic_bioluminescence")
+        self.assertEqual(strict.predict_intent(message).tag, "fallback")
 
     def test_normal_topic_question_still_matches(self):
         match = self.bot.predict_intent("what is bioluminescence")
@@ -144,6 +164,27 @@ class MatchQualityGuardTests(unittest.TestCase):
             reject_unknown_content=False,
         )
         match = bot.predict_intent("what is bioluminescence")
+        self.assertEqual(match.tag, "topic_bioluminescence")
+
+
+class SynonymSpecificityTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        intents = load_intents(DEFAULT_DATASETS)
+        train, _, _, _ = stratified_split(intents, 0.2, 42)
+        cls.bot = ChatBot(intents=train, randomize_responses=False)
+
+    def test_specific_original_match_survives_synonym_variants(self):
+        cases = {
+            "are turtles at risk": "topic_sea_turtles",
+            "Find updates on the refugee crisis in the Middle East.": "route_search",
+        }
+        for message, expected_tag in cases.items():
+            with self.subTest(message=message):
+                self.assertEqual(self.bot.predict_intent(message).tag, expected_tag)
+
+    def test_generic_short_pattern_does_not_steal_synonym_query(self):
+        match = self.bot.predict_intent("why do some sea creatures shine")
         self.assertEqual(match.tag, "topic_bioluminescence")
 
 

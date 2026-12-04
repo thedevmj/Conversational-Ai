@@ -74,6 +74,16 @@ class DatasetTests(unittest.TestCase):
             all(intent["patterns"] and intent["responses"] for intent in intents)
         )
 
+    def test_topic_csv_rows_are_treated_as_curated(self):
+        template = (
+            Path(__file__).resolve().parent.parent / "data" / "topic_intents.csv"
+        )
+        intents = load_intents(template)
+        tags = {intent["tag"] for intent in intents}
+        self.assertIn("topic_coral_reef", tags)
+        self.assertIn("learning_overview", tags)
+        self.assertTrue(all(intent["priority"] == 1 for intent in intents))
+
 
 if __name__ == "__main__":
     unittest.main()
