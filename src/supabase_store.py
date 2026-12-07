@@ -31,7 +31,8 @@ class SupabaseConfig:
         return cls(
             db_url=db_url,
             url=_env("SUPABASE_URL"),
-            service_role_key=_env("SUPABASE_SERVICE_ROLE_KEY"),
+            # Supabase dashboard now labels this "Secret key"; older name was service_role.
+            service_role_key=_env("SUPABASE_SERVICE_ROLE_KEY") or _env("SUPABASE_SECRET_KEY"),
             bucket=_env("SUPABASE_STORAGE_BUCKET", "knowledge"),
         )
 
@@ -200,13 +201,110 @@ class SupabaseStore:
             return False
 
     # ----------------------------- RAG ------------------------------
-    def upsert_rag_chunks(self, chunks: Iterable[RagChunk], embeddings: list[list[float]], *, user_id: str | None = None) -> int:
+    def upload_knowledge_file(self, *, user_id: str, filename: str, content: bytes, content_type: str = "text/plain") -> str | None:
+        client = self._client()
+        if client is None:
+            return None
+        safe = "".join(ch if ch.isalnum() or ch in {".", "-", "_"} else "-" for ch in filename).strip("-") or "document.txt"
+        path = f"{user_id}/{safe}"
+        try:
+            client.storage.from_(self.config.bucket).upload(
+                path,
+                content,
+                {"content-type": content_type, "upsert": "true"},
+            )
+            return path
+        except Exception as e:
+            self.last_error = f"upload_knowledge_file: {type(e).__name__}: {str(e)[:160]}"
+            return None
+
+    def record_knowledge_document(self, *, user_id: str, storage_path: str, title: str, mime_type: str, size_bytes: int) -> str | None:
+        conn = self._connect()
+        if conn is None:
+            return None
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    insert into public.knowledge_documents (user_id, storage_path, title, mime_type, size_bytes)
+                    values (%s::uuid,%s,%s,%s,%s)
+                    on conflict (user_id, storage_path) do update
+                    set title=excluded.title, mime_type=excluded.mime_type, size_bytes=excluded.size_bytes
+                    returning id::text
+                    """,
+                    (user_id, storage_path, title, mime_type, size_bytes),
+                )
+                row = cur.fetchone()
+                return row[0] if row else None
+        except Exception as e:
+            self.last_error = f"record_knowledge_document: {type(e).__name__}: {str(e)[:160]}"
+            return None
+
+    def delete_user_doc_chunks(self, *, user_id: str, source: str) -> None:
+        conn = self._connect()
+        if conn is None:
+            return
+        try:
+            with conn.cursor() as cur:
+                cur.execute("delete from public.rag_chunks where user_id=%s::uuid and source=%s and kind='doc'", (user_id, source))
+        except Exception as e:
+            self.last_error = f"delete_user_doc_chunks: {type(e).__name__}: {str(e)[:160]}"
+
+    def list_conversations(self, *, user_id: str, limit: int = 30) -> list[dict[str, Any]]:
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select c.id::text, coalesce(c.title, ''), c.updated_at,
+                           (select m.content from public.messages m where m.conversation_id=c.id and m.role='user' order by m.created_at asc limit 1) as first_user
+                    from public.conversations c
+                    where c.user_id=%s::uuid
+                    order by c.updated_at desc
+                    limit %s
+                    """,
+                    (user_id, limit),
+                )
+                rows = cur.fetchall() or []
+            return [{"id": r[0], "title": r[1] or (r[3] or "New conversation"), "updated_at": r[2].isoformat() if r[2] else None} for r in rows]
+        except Exception as e:
+            self.last_error = f"list_conversations: {type(e).__name__}: {str(e)[:160]}"
+            return []
+
+    def get_messages(self, *, conversation_id: str, user_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select id::text, role, content, intent, confidence, matched, source, match_reason, verified_note, rag_hits
+                    from public.messages
+                    where conversation_id=%s::uuid and user_id=%s::uuid
+                    order by created_at asc
+                    limit %s
+                    """,
+                    (conversation_id, user_id, limit),
+                )
+                rows = cur.fetchall() or []
+            out = []
+            for r in rows:
+                out.append({"id": r[0], "role": r[1], "content": r[2], "intent": r[3], "confidence": r[4], "matched": r[5], "source": r[6], "match_reason": r[7], "verified_note": r[8], "rag_hits": r[9] or []})
+            return out
+        except Exception as e:
+            self.last_error = f"get_messages: {type(e).__name__}: {str(e)[:160]}"
+            return []
+
+    def upsert_rag_chunks(self, chunks: Iterable[RagChunk], embeddings: list[list[float]], *, user_id: str | None = None, doc_id: str | None = None) -> int:
         conn = self._connect()
         if conn is None:
             return 0
         rows = []
         for chunk, emb in zip(chunks, embeddings):
-            rows.append((user_id, None, chunk.chunk_id, chunk.source, chunk.kind, chunk.tag, chunk.text, emb, json.dumps({})))
+            rows.append((user_id, doc_id, chunk.chunk_id, chunk.source, chunk.kind, chunk.tag, chunk.text, emb, json.dumps({})))
         if not rows:
             return 0
         try:

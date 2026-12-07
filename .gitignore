@@ -21,3 +21,7 @@ __pycache__/
 *secrets*
 *credential*
 *credentials*
+
+# Local ML artifacts
+models/
+reports/

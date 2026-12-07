@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import {
   ArrowUp,
   Check,
@@ -26,7 +27,7 @@ import type { Session } from "@supabase/supabase-js";
 import CrystalizedBall from "@/components/CrystalizedBall";
 import HoloMosaic from "@/components/HoloMosaic";
 import { getSupabase, hasSupabaseConfig } from "@/lib/supabase";
-import type { ChatMessage, ChatResponse, HealthResponse } from "@/lib/types";
+import type { ChatMessage, ChatResponse, ConversationSummary, HealthResponse } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -205,10 +206,9 @@ export default function Home() {
   const [speaking, setSpeaking] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [authEmail, setAuthEmail] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authBusy, setAuthBusy] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [conversations, setConversations] = useState<ConversationSummary[]>([]);
+  const [uploadBusy, setUploadBusy] = useState(false);
+  const [uploadMsg, setUploadMsg] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -318,26 +318,62 @@ export default function Home() {
     return headers;
   }, [session]);
 
-  const signIn = useCallback(async () => {
-    const supabase = getSupabase();
-    if (!supabase) return setAuthError("Supabase is not configured in web env.");
-    setAuthBusy(true);
-    setAuthError(null);
-    const { error } = await supabase.auth.signInWithPassword({ email: authEmail.trim(), password: authPassword });
-    if (error) setAuthError(error.message);
-    setAuthBusy(false);
-  }, [authEmail, authPassword]);
+  const loadConversations = useCallback(async () => {
+    if (!session?.access_token) { setConversations([]); return; }
+    try {
+      const res = await fetch(`${API_URL}/conversations`, { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const data = (await res.json()) as { conversations?: ConversationSummary[] };
+      setConversations(Array.isArray(data.conversations) ? data.conversations : []);
+    } catch {
+      // ignore
+    }
+  }, [session?.access_token, authHeaders]);
 
-  const signUp = useCallback(async () => {
-    const supabase = getSupabase();
-    if (!supabase) return setAuthError("Supabase is not configured in web env.");
-    setAuthBusy(true);
-    setAuthError(null);
-    const { data, error } = await supabase.auth.signUp({ email: authEmail.trim(), password: authPassword });
-    if (error) setAuthError(error.message);
-    else if (!data.session) setAuthError("Check your email to confirm your account, then sign in.");
-    setAuthBusy(false);
-  }, [authEmail, authPassword]);
+  const loadConversation = useCallback(async (id: string) => {
+    if (!session?.access_token) return;
+    try {
+      const res = await fetch(`${API_URL}/conversations/${id}/messages`, { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const data = (await res.json()) as { messages?: any[] };
+      const mapped: ChatMessage[] = (data.messages || []).map((m) => ({
+        id: m.id || newId(),
+        role: m.role,
+        content: m.content,
+        intent: m.intent ?? undefined,
+        confidence: typeof m.confidence === 'number' ? m.confidence : undefined,
+        matched: typeof m.matched === 'boolean' ? m.matched : undefined,
+        source: m.source ?? undefined,
+        matchReason: m.match_reason ?? undefined,
+        verifiedNote: m.verified_note ?? undefined,
+        ragHits: Array.isArray(m.rag_hits) ? m.rag_hits : undefined,
+      }));
+      setConversationId(id);
+      setMessages(mapped);
+      setSidebarOpen(false);
+    } catch {
+      // ignore
+    }
+  }, [session?.access_token, authHeaders]);
+
+  const uploadKnowledge = useCallback(async (file: File) => {
+    if (!session?.access_token) { setUploadMsg("Sign in to upload knowledge."); return; }
+    setUploadBusy(true);
+    setUploadMsg(null);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${API_URL}/knowledge/upload`, { method: "POST", headers: authHeaders(false), body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data as {detail?: string}).detail || "Upload failed");
+      setUploadMsg(`Uploaded ${file.name} (${(data as {chunks?: number}).chunks ?? 0} chunks)`);
+      void loadConversations();
+    } catch (e) {
+      setUploadMsg(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploadBusy(false);
+    }
+  }, [session?.access_token, authHeaders]);
 
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
@@ -345,12 +381,17 @@ export default function Home() {
     await supabase.auth.signOut();
     setMessages([]);
     setConversationId(newId());
+    setConversations([]);
   }, []);
 
   useEffect(() => {
     speakRepliesRef.current = speakReplies;
     if (!speakReplies) stopSpeaking();
   }, [speakReplies, stopSpeaking]);
+
+  useEffect(() => {
+    void loadConversations();
+  }, [loadConversations]);
 
   useEffect(() => {
     return () => {
@@ -464,6 +505,7 @@ export default function Home() {
           },
         ]);
         setStatus("online");
+        void loadConversations();
         if (fromVoice && speakRepliesRef.current) speakText(data.response);
       } catch (err) {
         const authErr = err instanceof Error && err.message === "AUTH";
@@ -674,13 +716,8 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="auth-box">
-                  <input className="auth-input" type="email" placeholder="Email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} />
-                  <input className="auth-input" type="password" placeholder="Password" value={authPassword} onChange={(e) => setAuthPassword(e.target.value)} />
-                  <div className="auth-actions">
-                    <button type="button" className="auth-btn" disabled={authBusy || !authEmail || !authPassword} onClick={() => void signIn()}>{authBusy ? "..." : "Sign in"}</button>
-                    <button type="button" className="auth-btn ghost" disabled={authBusy || !authEmail || !authPassword} onClick={() => void signUp()}>Sign up</button>
-                  </div>
-                  {authError && <p className="auth-error">{authError}</p>}
+                  <Link href="/login" className="auth-btn auth-link">Sign in</Link>
+                  <Link href="/signup" className="auth-btn ghost auth-link">Create account</Link>
                 </div>
               )
             ) : (
@@ -689,8 +726,17 @@ export default function Home() {
           </div>
 
           <div className="side-group">
-            <p className="side-label">Today</p>
-            {messages.length > 0 ? (
+            <p className="side-label">Conversations</p>
+            {conversations.length > 0 ? (
+              <div className="thread-list">
+                {conversations.map((c) => (
+                  <button key={c.id} type="button" className={`thread-item${c.id === conversationId ? " active" : ""}`} title={c.title} onClick={() => void loadConversation(c.id)}>
+                    <MessageSquare size={14} />
+                    <span>{c.title}</span>
+                  </button>
+                ))}
+              </div>
+            ) : messages.length > 0 ? (
               <div className="thread-item active" title={threadTitle}>
                 <MessageSquare size={14} />
                 <span>{threadTitle}</span>
@@ -702,15 +748,24 @@ export default function Home() {
 
           <div className="side-group">
             <p className="side-label">Knowledge</p>
+            {session ? (
+              <label className="upload-row">
+                <input type="file" accept=".md,.txt,text/plain,text/markdown" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadKnowledge(f); e.currentTarget.value = ""; }} />
+                <span className="auth-btn auth-link">{uploadBusy ? "Uploading..." : "Upload .md/.txt"}</span>
+              </label>
+            ) : (
+              <p className="side-empty">Sign in to upload docs</p>
+            )}
+            {uploadMsg && <p className="side-empty">{uploadMsg}</p>}
             <div className="stat-row">
               <Database size={14} />
               <span>Patterns</span>
-              <b>{patternCount || "—"}</b>
+              <b>{patternCount || "?"}</b>
             </div>
             <div className="stat-row">
               <Zap size={14} />
               <span>Intents</span>
-              <b>{intentCount || "—"}</b>
+              <b>{intentCount || "?"}</b>
             </div>
             <div className="stat-row">
               <Globe size={14} />

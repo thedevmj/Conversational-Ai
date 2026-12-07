@@ -84,6 +84,8 @@ def main() -> None:
     parser.add_argument("--unknown-coverage-floor", type=float, default=0.5)
     parser.add_argument("--no-synonym-expansion", action="store_true")
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--model-path", default=None, help="Fine-tuned intent model dir (optional)")
+    parser.add_argument("--model-threshold", type=float, default=0.45)
     parser.add_argument(
         "--dataset", action="append", default=None,
         help="JSON/CSV file or folder; repeatable. Defaults to all bundled datasets.",
@@ -102,6 +104,8 @@ def main() -> None:
         expand_synonyms=not args.no_synonym_expansion,
         test_size=args.test_size,
         seed=args.seed,
+        model_path=args.model_path,
+        model_threshold=args.model_threshold,
     )
     print_report(report)
 

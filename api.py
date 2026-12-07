@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 from uuid import uuid4
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
@@ -70,6 +70,8 @@ bot = ChatBot(
     reject_unknown_content=_env_bool("CHATBOT_REJECT_UNKNOWN_CONTENT", True),
     unknown_coverage_floor=_env_float("CHATBOT_UNKNOWN_COVERAGE_FLOOR", 0.5),
     expand_synonyms=_env_bool("CHATBOT_EXPAND_SYNONYMS", True),
+    model_path=os.getenv("INTENT_MODEL_PATH", "").strip() or None,
+    model_threshold=_env_float("INTENT_MODEL_THRESHOLD", 0.45),
 )
 
 llm = LLMClient()
@@ -163,11 +165,20 @@ class SupabaseInfo(BaseModel):
     last_error: str | None = None
 
 
+class IntentModelInfo(BaseModel):
+    enabled: bool
+    backend: str
+    path: str | None = None
+    threshold: float | None = None
+    labels: int = 0
+
+
 class HealthResponse(BaseModel):
     status: str
     pattern_count: int
     intents: list[str]
     topic_name: str
+    intent_model: IntentModelInfo
     llm: LLMInfo
     rag: RagInfo
     supabase: SupabaseInfo
@@ -186,6 +197,13 @@ def health() -> HealthResponse:
         pattern_count=bot.pattern_count,
         intents=bot.tags,
         topic_name=llm.config.topic_name,
+        intent_model=IntentModelInfo(
+            enabled=bot.intent_model is not None,
+            backend=bot.model_backend,
+            path=str(bot.model_path) if bot.model_path else None,
+            threshold=bot.model_threshold if bot.intent_model is not None else None,
+            labels=len(bot.intent_model.labels) if bot.intent_model is not None else 0,
+        ),
         llm=LLMInfo(**info),
         rag=RagInfo(**rag.describe()),
         supabase=SupabaseInfo(**store.describe(), auth_required=_auth_required()),
@@ -317,6 +335,54 @@ def chat(request: ChatRequest, user: dict | None = Depends(get_current_user)) ->
             for hit in rag_hits
         ],
     )
+
+
+@app.get("/conversations")
+def list_conversations(user: dict | None = Depends(get_current_user)):
+    user_id = (user or {}).get("id")
+    if not (store.enabled and user_id):
+        return {"conversations": []}
+    return {"conversations": store.list_conversations(user_id=user_id)}
+
+
+@app.get("/conversations/{conversation_id}/messages")
+def get_conversation_messages(conversation_id: str, user: dict | None = Depends(get_current_user)):
+    user_id = (user or {}).get("id")
+    if not (store.enabled and user_id):
+        return {"messages": []}
+    rows = store.get_messages(conversation_id=conversation_id, user_id=user_id)
+    return {"messages": rows}
+
+
+@app.post("/knowledge/upload")
+async def upload_knowledge(file: UploadFile = File(...), user: dict | None = Depends(get_current_user)):
+    user_id = (user or {}).get("id")
+    if not (store.enabled and user_id):
+        raise HTTPException(status_code=400, detail="Supabase auth/storage not configured")
+    name = (file.filename or "document.txt").strip()
+    ext = os.path.splitext(name)[1].lower()
+    if ext not in {".md", ".txt"}:
+        raise HTTPException(status_code=400, detail="Only .md and .txt files are supported for now")
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Empty file")
+    text = content.decode("utf-8", errors="ignore")
+    storage_path = store.upload_knowledge_file(user_id=user_id, filename=name, content=content, content_type=file.content_type or "text/plain")
+    doc_id = store.record_knowledge_document(user_id=user_id, storage_path=storage_path or name, title=name, mime_type=file.content_type or "text/plain", size_bytes=len(content))
+
+    # Chunk + embed + upsert to pgvector for this user
+    from src.rag import _chunk_text, RagChunk
+    chunks = []
+    for i, chunk in enumerate(_chunk_text(text)):
+        chunks.append(RagChunk(chunk_id=f"doc:{user_id}:{name}:{i}", source=name, text=chunk, kind="doc", tag=None))
+    inserted = 0
+    if chunks:
+        store.delete_user_doc_chunks(user_id=user_id, source=name)
+        embeddings = rag.embed_texts([c.text for c in chunks])
+        if not embeddings:
+            raise HTTPException(status_code=500, detail=f"Embedding failed: {rag.last_error or 'RAG model unavailable'}")
+        inserted = store.upsert_rag_chunks(chunks, embeddings, user_id=user_id, doc_id=doc_id)
+    return {"ok": True, "filename": name, "chunks": len(chunks), "indexed": inserted, "storage_path": storage_path}
 
 
 @app.delete("/conversations/{conversation_id}", response_model=ClearResponse)

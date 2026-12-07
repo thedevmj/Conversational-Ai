@@ -62,11 +62,26 @@ export interface RagInfo {
   last_error?: string | null;
 }
 
+export interface IntentModelInfo {
+  enabled: boolean;
+  backend: string;
+  path?: string | null;
+  threshold?: number | null;
+  labels?: number;
+}
+
 export interface HealthResponse {
   status: string;
   pattern_count: number;
   intents: string[];
   topic_name?: string;
+  intent_model?: IntentModelInfo;
   llm: LlmInfo;
   rag?: RagInfo;
+}
+
+export interface ConversationSummary {
+  id: string;
+  title: string;
+  updated_at?: string | null;
 }

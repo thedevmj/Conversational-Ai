@@ -1,13 +1,14 @@
-"""Intent matching with TF-IDF and cosine similarity.
+"""Intent matching with a selectable backend.
 
-The "training" step is deliberately simple: every example pattern in the
-dataset(s) becomes a document. At query time we vectorize the user's message
-with the same vectorizer and pick the most similar document. Its intent tag
-determines which response group we choose from.
+Default backend: TF-IDF + cosine similarity over example patterns (fast baseline).
+Optional backend: a fine-tuned transformer intent classifier loaded from a local
+model directory (ML showcase path). Both backends return the same IntentMatch
+shape so the API/CLI stay unchanged.
 """
 
 from __future__ import annotations
 
+import os
 import random
 from collections import Counter
 from dataclasses import dataclass
@@ -79,6 +80,8 @@ class ChatBot:
         expand_synonyms: bool = True,
         *,
         intents: list[dict[str, Any]] | None = None,
+        model_path: str | Path | None = None,
+        model_threshold: float | None = None,
     ) -> None:
         self.intents_path = intents_path
         self.threshold = threshold
@@ -89,6 +92,14 @@ class ChatBot:
         self.reject_unknown_content = reject_unknown_content
         self.unknown_coverage_floor = unknown_coverage_floor
         self.expand_synonyms = expand_synonyms
+        self.model_path = Path(model_path) if model_path else None
+        self.model_threshold = (
+            float(model_threshold)
+            if model_threshold is not None
+            else float(os.getenv("INTENT_MODEL_THRESHOLD", "0.45"))
+        )
+        self.intent_model = None
+        self.model_backend = "tfidf"
 
         self.intents = intents if intents is not None else load_intents(intents_path)
         self.responses_by_tag = {
@@ -103,6 +114,7 @@ class ChatBot:
             strip_accents="unicode",
         )
         self._fit()
+        self._load_intent_model()
 
     # ------------------------------------------------------------------
     # setup
@@ -304,6 +316,26 @@ class ChatBot:
             if len(tag_set) == 1
         }
 
+    def _load_intent_model(self) -> None:
+        if not self.model_path:
+            return
+        try:
+            from .intent_model import load_intent_classifier
+
+            model = load_intent_classifier(self.model_path)
+        except Exception as exc:  # pragma: no cover - depends on local ML runtime
+            print(f"[intent-model] Failed to load {self.model_path}: {exc}")
+            return
+        if model is None:
+            print(f"[intent-model] Model path not found: {self.model_path}")
+            return
+        missing = [tag for tag in model.labels if tag not in self.responses_by_tag]
+        if missing:
+            print(f"[intent-model] Ignoring model with unknown labels: {missing[:3]}")
+            return
+        self.intent_model = model
+        self.model_backend = "transformer"
+
     @property
     def pattern_count(self) -> int:
         """Number of example patterns used for matching."""
@@ -343,6 +375,9 @@ class ChatBot:
                     reason="exact_match",
                 )
 
+        if self.intent_model is not None:
+            return self._predict_with_model(cleaned, message)
+
         try:
             scores = self._pattern_scores(cleaned)
         except ValueError:
@@ -376,6 +411,16 @@ class ChatBot:
             )
         return IntentMatch(tag, confidence, self.responses_by_tag[tag], reason="matched")
 
+    def _predict_with_model(self, cleaned: str, original: str) -> IntentMatch:
+        prediction = self.intent_model.predict(original.strip() or cleaned, top_k=5)
+        tag = prediction.tag
+        confidence = float(prediction.confidence)
+        if tag not in self.responses_by_tag or tag == "fallback":
+            return IntentMatch("fallback", confidence, self.responses_by_tag["fallback"], reason="model_fallback")
+        if confidence < self.model_threshold:
+            return IntentMatch("fallback", confidence, self.responses_by_tag["fallback"], reason="below_model_threshold")
+        return IntentMatch(tag, confidence, self.responses_by_tag[tag], reason="model")
+
     def response_for(self, match: IntentMatch) -> str:
         """Pick a reply from an already-computed match."""
         if self.randomize_responses:
@@ -391,6 +436,9 @@ class ChatBot:
         cleaned = self._clean(message)
         if not cleaned:
             return []
+        if self.intent_model is not None:
+            prediction = self.intent_model.predict(message.strip() or cleaned, top_k=limit)
+            return [(tag, float(score)) for tag, score in prediction.scores[:limit]]
         try:
             scores = self._pattern_scores(cleaned)
         except ValueError:

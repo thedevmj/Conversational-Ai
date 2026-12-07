@@ -133,6 +133,8 @@ def evaluate(
     expand_synonyms: bool = True,
     test_size: float = 0.2,
     seed: int = 42,
+    model_path: str | None = None,
+    model_threshold: float | None = None,
 ) -> EvaluationReport:
     """Train on the train split and score the held-out patterns."""
     train, test, ambiguous, _ = stratified_split(intents, test_size, seed)
@@ -145,6 +147,8 @@ def evaluate(
         unknown_coverage_floor=unknown_coverage_floor,
         expand_synonyms=expand_synonyms,
         randomize_responses=False,
+        model_path=model_path,
+        model_threshold=model_threshold,
     )
 
     expected: list[str] = []

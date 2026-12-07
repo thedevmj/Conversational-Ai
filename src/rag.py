@@ -184,6 +184,10 @@ class RagIndex:
             "last_error": self.last_error,
         }
 
+    @property
+    def chunks(self) -> list[RagChunk]:
+        return list(self._chunks)
+
     def _load_model(self) -> Any:
         if self._model is not None:
             return self._model
@@ -203,6 +207,13 @@ class RagIndex:
             self.enabled = False
             self._model = None
         return self._model
+
+    def embed_texts(self, texts: list[str]) -> list[list[float]]:
+        model = self._load_model()
+        if model is None:
+            return []
+        vectors = model.encode(texts, normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)
+        return np.asarray(vectors, dtype=np.float32).tolist()
 
     def build(self, intents: Iterable[dict[str, Any]]) -> None:
         self._chunks = []
