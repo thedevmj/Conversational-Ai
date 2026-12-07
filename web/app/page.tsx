@@ -35,49 +35,26 @@ type ApiStatus = "checking" | "online" | "offline";
 
 type Prompt = { title: string; desc: string; prompt: string };
 
-const MARINE_PROMPTS: Prompt[] = [
-  {
-    title: "Bioluminescence",
-    desc: "Why some sea creatures glow",
-    prompt: "Why do some sea creatures glow?",
-  },
-  {
-    title: "Coral reefs",
-    desc: "How reefs support so much life",
-    prompt: "How do coral reefs support so much life?",
-  },
-  {
-    title: "Whale echolocation",
-    desc: "How whales navigate with sound",
-    prompt: "How do whales use echolocation?",
-  },
-  {
-    title: "Ocean threats",
-    desc: "What endangers marine life",
-    prompt: "What threatens marine life?",
-  },
-];
-
 const DEFAULT_PROMPTS: Prompt[] = [
   {
-    title: "What I can do",
-    desc: "Capabilities and features",
-    prompt: "What can you do?",
+    title: "Explain a concept",
+    desc: "Break down a topic simply",
+    prompt: "Explain this concept in simple steps with an example.",
   },
   {
-    title: "How it works",
-    desc: "Local matching plus AI phrasing",
-    prompt: "How does this chatbot work?",
+    title: "Summarize my notes",
+    desc: "Turn text into key points",
+    prompt: "Summarize the key points from the knowledge I uploaded.",
   },
   {
-    title: "Support hours",
-    desc: "When help is available",
-    prompt: "What are your hours?",
+    title: "Compare two things",
+    desc: "See differences clearly",
+    prompt: "Compare these two ideas and give a clear conclusion.",
   },
   {
-    title: "Take a break",
-    desc: "Ask for a quick joke",
-    prompt: "Tell me a joke",
+    title: "Help me learn",
+    desc: "Ask me practice questions",
+    prompt: "Ask me 3 practice questions to test my understanding.",
   },
 ];
 
@@ -657,9 +634,8 @@ export default function Home() {
     }
   }, []);
 
-  const topicName = apiInfo?.topic_name ?? apiInfo?.llm.topic_name ?? null;
-  const prompts =
-    topicName?.toLowerCase().includes("marine") || !topicName ? MARINE_PROMPTS : DEFAULT_PROMPTS;
+  const topicName = apiInfo?.topic_name ?? apiInfo?.llm.topic_name ?? "AI Assistant";
+  const prompts = DEFAULT_PROMPTS;
   const patternCount = apiInfo?.pattern_count ?? 0;
   const intentCount = apiInfo?.intents.length ?? 0;
   const provider = apiInfo?.llm.enabled ? apiInfo.llm.provider : null;
@@ -687,7 +663,7 @@ export default function Home() {
             <Waves size={18} />
           </div>
           <div className="brand-copy">
-            <span className="brand-name">{topicName ?? "Marine Life"}</span>
+            <span className="brand-name">{topicName || "AI Assistant"}</span>
             <span className="brand-sub">AI assistant</span>
           </div>
           <button
@@ -750,8 +726,8 @@ export default function Home() {
             <p className="side-label">Knowledge</p>
             {session ? (
               <label className="upload-row">
-                <input type="file" accept=".md,.txt,text/plain,text/markdown" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadKnowledge(f); e.currentTarget.value = ""; }} />
-                <span className="auth-btn auth-link">{uploadBusy ? "Uploading..." : "Upload .md/.txt"}</span>
+                <input type="file" accept=".md,.txt,.csv,text/plain,text/markdown,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadKnowledge(f); e.currentTarget.value = ""; }} />
+                <span className="auth-btn auth-link">{uploadBusy ? "Uploading..." : "Upload .md/.txt/.csv"}</span>
               </label>
             ) : (
               <p className="side-empty">Sign in to upload docs</p>
@@ -933,7 +909,7 @@ export default function Home() {
                   <div className="holo-caption">
                     <span className="holo-tag">
                       <span className="holo-pulse" />
-                      Marine intelligence
+                      Knowledge assistant
                     </span>
                     <span className="holo-stat">
                       {patternCount || "—"} patterns · {intentCount || "—"} intents
@@ -944,8 +920,8 @@ export default function Home() {
                 <div className="hello">
                   <h1>What can I help with?</h1>
                   <p>
-                    Ask about {topicName ? topicName.toLowerCase() : "anything"} in your own words.
-                    Answers are matched locally and grounded in verified notes.
+                    Ask anything in your own words.
+                    Answers use your local knowledge, uploaded documents, and configured AI when available.
                   </p>
                 </div>
 

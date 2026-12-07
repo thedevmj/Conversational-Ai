@@ -87,6 +87,44 @@ def _chunk_text(text: str, *, max_chars: int = 700, overlap: int = 120) -> list[
     return [_clean(c) for c in chunks if _clean(c)]
 
 
+def _csv_to_text(text: str, *, max_rows: int = 2000) -> str:
+    import csv, io
+    try:
+        reader = csv.DictReader(io.StringIO(text))
+        fieldnames = [f.strip() for f in (reader.fieldnames or []) if f and f.strip()]
+    except Exception:
+        return text
+    if not fieldnames:
+        return text
+    lower = {f.lower(): f for f in fieldnames}
+    # Intent-style CSVs become readable Q/A knowledge.
+    tag = lower.get("tag") or lower.get("intent") or lower.get("label")
+    pattern = lower.get("pattern") or lower.get("text") or lower.get("utterance") or lower.get("question")
+    response = lower.get("response") or lower.get("answer") or lower.get("reply")
+    lines: list[str] = []
+    for i, row in enumerate(reader):
+        if i >= max_rows:
+            lines.append(f"... truncated after {max_rows} rows ...")
+            break
+        if pattern and response:
+            q = str(row.get(pattern, "") or "").strip()
+            a = str(row.get(response, "") or "").strip()
+            t = str(row.get(tag, "") or "").strip() if tag else ""
+            if not (q or a):
+                continue
+            prefix = f"[{t}] " if t else ""
+            lines.append(f"{prefix}Q: {q}\nA: {a}" if q or a else "")
+        else:
+            parts = []
+            for f in fieldnames[:12]:
+                v = str(row.get(f, "") or "").strip()
+                if v:
+                    parts.append(f"{f}: {v}")
+            if parts:
+                lines.append("- " + "; ".join(parts))
+    return "\n".join(lines).strip() or text
+
+
 def load_knowledge_chunks(knowledge_dir: str | Path) -> list[RagChunk]:
     root = Path(knowledge_dir)
     if not root.exists() or not root.is_dir():
@@ -100,6 +138,8 @@ def load_knowledge_chunks(knowledge_dir: str | Path) -> list[RagChunk]:
         except OSError:
             logger.warning("RAG: failed to read %s", path)
             continue
+        if path.suffix.lower() == ".csv":
+            text = _csv_to_text(text)
         rel = str(path.relative_to(root))
         for i, chunk in enumerate(_chunk_text(text)):
             chunks.append(

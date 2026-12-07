@@ -25,10 +25,11 @@ from src.datasets import DEFAULT_DATASETS, load_intents  # noqa: E402
 from src.evaluation import stratified_split  # noqa: E402
 
 # Import helpers without requiring scripts to be a package.
-import importlib.util as _importlib_util
+import importlib.util as _importlib_util, sys as _sys
 _spec = _importlib_util.spec_from_file_location("train_rag_embeddings", ROOT / "scripts" / "train_rag_embeddings.py")
 _mod = _importlib_util.module_from_spec(_spec)
 assert _spec and _spec.loader
+_sys.modules[_spec.name] = _mod  # needed for dataclasses on Python 3.14
 _spec.loader.exec_module(_mod)
 build_corpus = _mod.build_corpus
 build_eval_queries = _mod.build_eval_queries

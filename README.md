@@ -1,8 +1,8 @@
 ﻿# Hybrid AI Chatbot — Local Intent Matching + Optional LLM Teaching
 
-A topic-focused conversational learning assistant that combines **deterministic local intent detection** (NLTK + TF-IDF + cosine similarity) with an **optional LLM layer** (Groq, OpenAI, Anthropic, or Google Gemini) for natural, teaching-style replies.
+A configurable conversational assistant that combines **deterministic local intent detection** (NLTK + TF-IDF + cosine similarity), **RAG knowledge retrieval**, and an **optional LLM layer** (Groq, OpenAI, Anthropic, or Google Gemini) for natural replies.
 
-The local matcher decides *what* the user is asking and retrieves a verified note. The LLM, when enabled, decides *how* to explain it clearly. When no API key is configured, the chatbot still works fully offline using local knowledge-base responses.
+The local matcher decides *what* the user is asking and retrieves a verified note. RAG retrieves relevant uploaded knowledge/docs. The LLM, when enabled, decides *how* to explain clearly. When no API key is configured, the chatbot still works using local knowledge-base responses.
 
 > **Current topic:** Marine Life (`TOPIC_NAME=Marine Life`) — 21 concept tags, 395 patterns in `data/topic_intents.csv`, alongside the original demo intents.
 
@@ -106,12 +106,12 @@ This project is a strong foundation for a practical, low-cost, and safer AI assi
 | Local matcher | NLTK + TF-IDF + cosine similarity |
 | Optional LLM providers | Groq, OpenAI, Anthropic, Google Gemini |
 | Provider selection | `LLM_PROVIDER` if set, otherwise the first configured key |
-| Topic mode | Marine Life via `TOPIC_NAME`, `TOPIC_FOCUS`, `data/topic_intents.csv` |
+| Topic mode | Configurable via `TOPIC_NAME`, `TOPIC_FOCUS`, datasets, and uploaded knowledge |
 | Matcher features | TF-IDF, WordNet synonym expansion, quality guard |
 | Tests | 53/53 passing (`unittest`) |
 | Evaluation (held-out, seed 42, quality guard + synonyms enabled) | 82.1% accuracy (436/531), accepted precision 89.9% |
-| Evaluation slices | Demo/Kaggle: 87.7% (398/454), Marine topic: 49.4% (38/77) |
-| Remaining gap | Paraphrase recall on marine questions (was 30.3%, now 49.4%) |
+| Evaluation slices | Reported by `scripts/evaluate.py` (domain slices depend on loaded data) |
+| Remaining gap | Depends on domain data quality/coverage; measure with eval scripts |
 
 > The quality guard intentionally trades some recall for safer routing. It reduces wrong-but-confident matches by falling back when query-pattern overlap is weak or key content words are unknown.
 >

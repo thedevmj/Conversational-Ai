@@ -361,12 +361,17 @@ async def upload_knowledge(file: UploadFile = File(...), user: dict | None = Dep
         raise HTTPException(status_code=400, detail="Supabase auth/storage not configured")
     name = (file.filename or "document.txt").strip()
     ext = os.path.splitext(name)[1].lower()
-    if ext not in {".md", ".txt"}:
-        raise HTTPException(status_code=400, detail="Only .md and .txt files are supported for now")
+    if ext not in {".md", ".txt", ".csv"}:
+        raise HTTPException(status_code=400, detail="Only .md, .txt, and .csv files are supported for now")
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Empty file")
-    text = content.decode("utf-8", errors="ignore")
+    raw = content.decode("utf-8", errors="ignore")
+    if ext == ".csv":
+        from src.rag import _csv_to_text
+        text = _csv_to_text(raw)
+    else:
+        text = raw
     storage_path = store.upload_knowledge_file(user_id=user_id, filename=name, content=content, content_type=file.content_type or "text/plain")
     doc_id = store.record_knowledge_document(user_id=user_id, storage_path=storage_path or name, title=name, mime_type=file.content_type or "text/plain", size_bytes=len(content))
 

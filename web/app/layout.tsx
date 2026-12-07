@@ -8,7 +8,7 @@ const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 export const metadata: Metadata = {
   title: "Marine Life · AI Assistant",
   description:
-    "A dark, ChatGPT-style hybrid assistant with local intent matching, verified marine knowledge, and optional AI phrasing.",
+    "A dark, ChatGPT-style hybrid assistant with local intent matching, uploaded knowledge, RAG, and optional AI phrasing.",
 };
 
 export default function RootLayout({
