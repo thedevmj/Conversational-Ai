@@ -43,7 +43,7 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <div className="auth-brand"><span className="brand-mark"><Waves size={18} /></span><span>Marine Life</span></div>
+        <div className="auth-brand"><span className="brand-mark"><Waves size={18} /></span><span>AI Assistant</span></div>
         <h1>Sign in</h1>
         <p className="auth-sub">Continue to your conversations.</p>
         {!hasSupabaseConfig() ? (

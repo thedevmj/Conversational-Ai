@@ -19,7 +19,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-SUPPORTED_DOC_EXTS = {".md", ".txt"}
+SUPPORTED_DOC_EXTS = {".md", ".txt", ".csv", ".pdf"}
 
 
 @dataclass(frozen=True)
@@ -55,36 +55,103 @@ def _clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def _chunk_text(text: str, *, max_chars: int = 700, overlap: int = 120) -> list[str]:
+def _split_sentences(text: str) -> list[str]:
+    text = re.sub(r"\s+", " ", text).strip()
+    if not text:
+        return []
+    parts = re.split(r"(?<=[.!?])\s+(?=[A-Z0-9\"'`(])", text)
+    out: list[str] = []
+    for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        if len(part) <= 420:
+            out.append(part)
+        else:
+            words = part.split()
+            buf: list[str] = []
+            n = 0
+            for w in words:
+                add = len(w) + (1 if buf else 0)
+                if buf and n + add > 280:
+                    out.append(" ".join(buf))
+                    buf = [w]
+                    n = len(w)
+                else:
+                    buf.append(w)
+                    n += add
+            if buf:
+                out.append(" ".join(buf))
+    return out
+
+
+def _chunk_text(text: str, *, max_chars: int = 900, overlap_chars: int = 180) -> list[str]:
+    """Paragraph/sentence-aware chunking with overlap for better retrieval."""
     cleaned = re.sub(r"\r\n?", "\n", text).strip()
     if not cleaned:
         return []
-    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", cleaned) if p.strip()]
+
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", cleaned) if b.strip()]
+    units: list[str] = []
+    for block in blocks:
+        lines = [ln.strip() for ln in block.split("\n") if ln.strip()]
+        merged: list[str] = []
+        for ln in lines:
+            # Keep short heading-like lines as standalone context units.
+            if len(ln) <= 80 and not re.search(r"[.!?]$", ln):
+                merged.append(ln)
+            else:
+                merged.extend(_split_sentences(ln) or [ln])
+        if merged:
+            units.extend(merged)
+
+    if not units:
+        units = _split_sentences(cleaned) or [cleaned]
+
     chunks: list[str] = []
     current = ""
-    for para in paragraphs:
-        if len(para) > max_chars:
-            if current:
-                chunks.append(current.strip())
-                current = ""
-            start = 0
-            while start < len(para):
-                end = min(len(para), start + max_chars)
-                chunks.append(para[start:end].strip())
-                if end >= len(para):
-                    break
-                start = max(0, end - overlap)
-            continue
-        candidate = f"{current}\n\n{para}".strip() if current else para
+    for unit in units:
+        candidate = f"{current}\n{unit}".strip() if current else unit
         if len(candidate) <= max_chars:
             current = candidate
+            continue
+
+        if current:
+            chunks.append(_clean(current))
+            tail = current[-overlap_chars:].strip()
+            current = f"{tail}\n{unit}".strip() if tail else unit
+            if len(current) <= max_chars:
+                continue
+            chunks.extend(_chunk_text_hard(current, max_chars=max_chars, overlap=overlap_chars))
+            current = ""
         else:
-            if current:
-                chunks.append(current.strip())
-            current = para
+            chunks.extend(_chunk_text_hard(unit, max_chars=max_chars, overlap=overlap_chars))
+            current = ""
+
     if current:
-        chunks.append(current.strip())
-    return [_clean(c) for c in chunks if _clean(c)]
+        chunks.append(_clean(current))
+
+    deduped: list[str] = []
+    for c in chunks:
+        c = _clean(c)
+        if c and (not deduped or c != deduped[-1]):
+            deduped.append(c)
+    return deduped
+
+
+def _chunk_text_hard(text: str, *, max_chars: int = 900, overlap: int = 180) -> list[str]:
+    text = _clean(text)
+    if not text:
+        return []
+    out: list[str] = []
+    start = 0
+    while start < len(text):
+        end = min(len(text), start + max_chars)
+        out.append(text[start:end].strip())
+        if end >= len(text):
+            break
+        start = max(0, end - overlap)
+    return [c for c in out if c]
 
 
 def _csv_to_text(text: str, *, max_rows: int = 2000) -> str:
@@ -125,6 +192,106 @@ def _csv_to_text(text: str, *, max_rows: int = 2000) -> str:
     return "\n".join(lines).strip() or text
 
 
+def _pdf_to_text(content: bytes, *, max_pages: int = 200) -> str:
+    """Extract text from a PDF. Falls back to OCR for scanned/image pages."""
+    try:
+        from pypdf import PdfReader
+    except Exception as e:  # pragma: no cover - depends on optional install
+        raise ValueError(f"PDF support unavailable: install pypdf ({e})") from e
+
+    import io
+
+    try:
+        reader = PdfReader(io.BytesIO(content))
+        if reader.is_encrypted:
+            try:
+                reader.decrypt("")
+            except Exception as e:
+                raise ValueError("PDF is encrypted/password-protected") from e
+    except ValueError:
+        raise
+    except Exception as e:
+        raise ValueError(f"Could not read PDF: {e}") from e
+
+    pages: list[str] = []
+    ocr_page_indexes: list[int] = []
+    page_count = min(len(reader.pages), max_pages)
+    for i in range(page_count):
+        try:
+            text = reader.pages[i].extract_text() or ""
+        except Exception:
+            text = ""
+        text = _clean(text)
+        if text:
+            pages.append(text)
+        else:
+            ocr_page_indexes.append(i)
+
+    # OCR fallback for scanned/image pages (or fully scanned PDFs).
+    if ocr_page_indexes:
+        ocr_texts = _ocr_pdf_pages(content, page_indexes=ocr_page_indexes, max_pages=max_pages)
+        for t in ocr_texts:
+            t = _clean(t)
+            if t:
+                pages.append(t)
+
+    if not pages:
+        raise ValueError(
+            "No extractable text found in PDF. OCR was attempted but no readable text was detected."
+        )
+    return "\n\n".join(pages)
+
+
+def _ocr_pdf_pages(content: bytes, *, page_indexes: list[int], max_pages: int = 200) -> list[str]:
+    """OCR selected PDF pages using RapidOCR + pypdfium2 (no system Tesseract required)."""
+    if not page_indexes:
+        return []
+    try:
+        import pypdfium2 as pdfium
+    except Exception as e:  # pragma: no cover
+        raise ValueError(f"Scanned PDF needs OCR, but pypdfium2 is unavailable: {e}") from e
+    try:
+        from rapidocr_onnxruntime import RapidOCR
+    except Exception as e:  # pragma: no cover
+        raise ValueError(f"Scanned PDF needs OCR, but rapidocr-onnxruntime is unavailable: {e}") from e
+
+    try:
+        doc = pdfium.PdfDocument(content)
+    except Exception as e:
+        raise ValueError(f"Could not render PDF for OCR: {e}") from e
+
+    ocr = RapidOCR()
+    texts: list[str] = []
+    for i in page_indexes:
+        if i >= len(doc) or i >= max_pages:
+            continue
+        try:
+            page = doc[i]
+            # 2x scale improves OCR on small text.
+            bitmap = page.render(scale=2.0)
+            img = bitmap.to_pil().convert("RGB")
+            result, _ = ocr(np.array(img))
+            if result:
+                page_text = "\n".join(str(item[1]).strip() for item in result if len(item) > 1 and str(item[1]).strip())
+            else:
+                page_text = ""
+            if page_text.strip():
+                texts.append(page_text.strip())
+        except Exception:
+            # Skip unreadable pages; continue OCR on remaining pages.
+            continue
+        finally:
+            try:
+                page.close()
+            except Exception:
+                pass
+    try:
+        doc.close()
+    except Exception:
+        pass
+    return texts
+
+
 def load_knowledge_chunks(knowledge_dir: str | Path) -> list[RagChunk]:
     root = Path(knowledge_dir)
     if not root.exists() or not root.is_dir():
@@ -133,13 +300,18 @@ def load_knowledge_chunks(knowledge_dir: str | Path) -> list[RagChunk]:
     for path in sorted(root.rglob("*")):
         if not path.is_file() or path.suffix.lower() not in SUPPORTED_DOC_EXTS:
             continue
+        ext = path.suffix.lower()
         try:
-            text = path.read_text(encoding="utf-8", errors="ignore")
-        except OSError:
-            logger.warning("RAG: failed to read %s", path)
+            if ext == ".pdf":
+                raw_bytes = path.read_bytes()
+                text = _pdf_to_text(raw_bytes)
+            else:
+                text = path.read_text(encoding="utf-8", errors="ignore")
+                if ext == ".csv":
+                    text = _csv_to_text(text)
+        except Exception as e:
+            logger.warning("RAG: failed to read %s: %s", path, e)
             continue
-        if path.suffix.lower() == ".csv":
-            text = _csv_to_text(text)
         rel = str(path.relative_to(root))
         for i, chunk in enumerate(_chunk_text(text)):
             chunks.append(
@@ -290,6 +462,23 @@ class RagIndex:
         self.last_error = None
         logger.info("RAG index built: %s chunks", len(self._chunks))
 
+    @staticmethod
+    def _lexical_score(query: str, text: str) -> float:
+        q_tokens = {t for t in re.findall(r"[a-z0-9_]+", query.lower()) if len(t) > 2}
+        if not q_tokens:
+            return 0.0
+        text_tokens = set(re.findall(r"[a-z0-9_]+", text.lower()))
+        hits = 0
+        for t in q_tokens:
+            forms = {t}
+            if t.endswith("s") and len(t) > 3:
+                forms.add(t[:-1])
+            else:
+                forms.add(f"{t}s")
+            if forms & text_tokens:
+                hits += 1
+        return hits / len(q_tokens)
+
     def search(self, query: str, *, top_k: int | None = None) -> list[RagHit]:
         if not self.enabled or self._embeddings is None or not self._chunks:
             return []
@@ -310,17 +499,70 @@ class RagIndex:
         except Exception as e:  # pragma: no cover
             self.last_error = f"RAG query failed: {e}"
             return []
-        scores = np.dot(self._embeddings, np.asarray(q_emb[0], dtype=np.float32))
-        if scores.size == 0:
+
+        semantic = np.dot(self._embeddings, np.asarray(q_emb[0], dtype=np.float32))
+        if semantic.size == 0:
             return []
-        idxs = np.argsort(-scores)[:k]
+
+        # Blend semantic similarity with lightweight lexical overlap.
+        # This helps exact SQL terms/identifiers where embeddings can be fuzzy.
+        candidate_n = min(len(self._chunks), max(k * 8, 20))
+        idxs = np.argsort(-semantic)[:candidate_n].tolist()
+        scored: list[tuple[float, float, int]] = []
+        q_lower = q.lower()
+        for idx in idxs:
+            sem = float(semantic[idx])
+            chunk = self._chunks[idx]
+            lex = self._lexical_score(q_lower, chunk.text + " " + (chunk.tag or "") + " " + chunk.source)
+            # Small boost when query mentions the source filename.
+            src_boost = 0.08 if chunk.source.lower() in q_lower else 0.0
+            # Slight preference for uploaded docs over generic intent snippets for doc-like questions.
+            doc_boost = 0.03 if chunk.kind == "doc" else 0.0
+            final = (0.82 * sem) + (0.18 * lex) + src_boost + doc_boost
+            scored.append((final, sem, idx))
+
+        scored.sort(key=lambda t: (-t[0], -t[1]))
         hits: list[RagHit] = []
-        for idx in idxs.tolist():
-            score = float(scores[idx])
-            if score < self.min_score:
+        seen_text: set[str] = set()
+        for final, sem, idx in scored:
+            if sem < self.min_score and final < self.min_score:
                 continue
-            hits.append(RagHit(chunk=self._chunks[idx], score=score))
+            chunk = self._chunks[idx]
+            norm = _clean(chunk.text.lower())[:220]
+            if norm in seen_text:
+                continue
+            seen_text.add(norm)
+            hits.append(RagHit(chunk=chunk, score=round(final, 4)))
+            if len(hits) >= k:
+                break
         return hits
+
+    @staticmethod
+    def rerank_hits(query: str, hits: Iterable[RagHit], *, top_k: int = 3) -> list[RagHit]:
+        """Re-rank vector hits with lexical overlap and light source/document boosts."""
+        q = _clean(query).lower()
+        scored: list[tuple[float, float, RagHit]] = []
+        for hit in hits:
+            chunk = hit.chunk
+            base = float(hit.score)
+            lex = RagIndex._lexical_score(q, f"{chunk.text} {chunk.tag or ''} {chunk.source}")
+            src_boost = 0.08 if chunk.source.lower() in q else 0.0
+            doc_boost = 0.03 if chunk.kind == "doc" else 0.0
+            final = (0.82 * base) + (0.18 * lex) + src_boost + doc_boost
+            scored.append((final, base, hit))
+        scored.sort(key=lambda t: (-t[0], -t[1]))
+
+        out: list[RagHit] = []
+        seen: set[str] = set()
+        for final, base, hit in scored:
+            key = _clean(hit.chunk.text.lower())[:220]
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(RagHit(chunk=hit.chunk, score=round(final, 4)))
+            if len(out) >= max(1, top_k):
+                break
+        return out
 
     @staticmethod
     def format_hits(hits: Iterable[RagHit], *, max_chars: int = 1800) -> str:

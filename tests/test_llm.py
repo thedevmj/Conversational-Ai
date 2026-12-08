@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from src.llm import (
+    CODE_SYSTEM,
     GENERAL_SYSTEM,
     GROUNDED_SYSTEM,
     STRICT_SYSTEM,
@@ -56,6 +57,20 @@ class PromptTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             system, _ = build_prompt("help me learn", "fallback", "")
         self.assertIn("Learning focus: the chosen topic.", system)
+
+    def test_code_request_uses_code_system_prompt(self):
+        system, messages = build_prompt(
+            "explain: SELECT * FROM users WHERE id = 1",
+            "code_explain",
+            "",
+            code_request=True,
+            code_language="sql",
+        )
+        self.assertTrue(system.startswith(CODE_SYSTEM))
+        self.assertIn(
+            "Detected language (internal, do not mention): sql",
+            messages[0]["content"],
+        )
 
 
 class LLMClientTests(unittest.TestCase):

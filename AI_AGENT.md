@@ -1,521 +1,220 @@
 # AI Agent Handoff — Conversational AI Project
 
-**Updated:** 2026-12-03  
+**Updated:** 2026-12-08  
 **Purpose:** Give any future AI agent a complete, safe snapshot of what has been
 built, what is currently working, and what should be done next.
 
-> **Secret rule:** The project `.env` contains API keys (for example
-> `GROQ_API_KEY`). Never print, echo, paste, commit, or summarize their values.
-> Refer to them only by variable name.
+> **Secret rule:** `.env` and `web/.env.local` contain secrets (e.g. `GROQ_API_KEY`,
+> Supabase DB URL/keys, Supabase anon/publishable key). Never print, echo, paste,
+> commit, or summarize their values. Refer to them only by variable name.
 
-**Next session starts here:** The matcher generalization work and the frontend
-rebuild (black ChatGPT-style UI with `HoloMosaic`, voice input, spoken replies)
-are complete. The remaining open item is still the **marine paraphrase gap**:
-49.4% held-out accuracy, and 19 of 21 marine fallbacks are blocked by the
-`low_overlap` guard even when the underlying match scores 1.0. Fix the guard
-policy, not the dataset. Do not add answers to improve matching.
+## Current status (latest)
 
-Baseline before the matcher work: held-out accuracy 73.1% (385/527), marine
-slice 30.3%, accepted precision 92.8%. Current verified state: held-out
-accuracy **82.1% (436/531)**, marine slice **49.4%**, demo/Kaggle **87.7%**,
-accepted precision **89.9%**, suite **53/53 passing**.
+- **Backend tests:** `58/58` passing (`.\.venv\Scripts\python -m unittest discover -s tests`, 2026-12-08).
+- **Frontend:** `cd web; bun x tsc --noEmit` and `bun run build` passed after latest changes.
+- **Supabase:** migration applied/fixed; `/health` on 2026-12-08 reports `db=true`, `storage=true`, `bucket=knowledge`, `auth_required=true`, `last_error=null`. User confirmed sign-in works and `conversations/messages` rows appear.
+- **Auth enforcement:** root `.env` has `SUPABASE_AUTH_REQUIRED=1`; unauthenticated chat fails by design.
+- **Knowledge upload:** uploads persist metadata/chunks and the file in the `knowledge` bucket (bucket auto-created on first upload). Signed-in doc management lists `SQL-Manual-Full.txt` with 144 chunks (new chunking) and storage path `<user-id>/SQL-Manual-Full.txt`. Retrieval checks for INNER JOIN / GROUP BY / WHERE all return `SQL-Manual-Full.txt` as every top hit.
+- **ML training:** DistilBERT intent model training completed (`models/intent-distilbert/`, `reports/intent-train.json`): 69 labels, train/eval/test 1891/212/531, eval acc 81.13% (macro F1 0.485), test acc 82.30% (macro F1 0.498). Comparable to TF-IDF baseline (82.1%); keep both for showcase/baseline-vs-ML comparison.
+- **RAG baseline eval (captured):** `sentence-transformers/all-MiniLM-L6-v2` on current corpus — Recall@1 `0.7043`, Recall@3 `0.8738`, MRR `0.7997` (`reports/eval-rag-baseline.json`).
+- **Intent TF-IDF eval (captured):** 82.1% accuracy (436/531), accepted precision 89.9% (`reports/eval-tfidf-baseline.json`).
+- **PDF/OCR + guardrails (2026-12-07):** PDF upload supported (text extraction via `pypdf`, OCR fallback via `pypdfium2` + `rapidocr-onnxruntime`). Guardrails added: chat/upload rate limits, message/upload size caps, extracted-text/chunk caps, secret/prompt-injection refusal, and LLM safety prompt rules. Backend tests passed **55/55** after these changes.
+- **RAG quality pass (2026-12-08):** chunking is now paragraph/sentence-aware with overlap (`max_chars=900`, `overlap_chars=180`) instead of hard mid-sentence cuts; local and Supabase retrieval rerank with lexical overlap (`0.82 * semantic + 0.18 * lexical + 0.08 source boost + 0.03 doc boost`); Supabase candidate pool widened before rerank; chat replies now include `chunk_id` and the UI shows a collapsible **Sources** panel with title/kind/score/chunk id. Added signed-in document management: list, reindex with current chunking, and delete (docs + storage + chunks). New RAG tests cover chunk boundaries, hybrid ranking, rerank dedupe.
+- **Storage bucket fix (2026-12-08):** the `knowledge` Storage bucket did not exist, so earlier uploads recorded `knowledge_documents`/`rag_chunks` rows but no file in Storage. `upload_knowledge_file` now creates the bucket on demand, `supabase/migrations/20260608120000_storage_bucket.sql` creates it for fresh setups, and `scripts/reindex_knowledge.py` restores missing files from `data/` before reindexing.
+- **Composer focus (2026-12-08):** after a reply (or error) completes, the chat textarea regains focus so the user can keep typing without clicking.
+- **Code/query explanations (2026-12-08):** deterministic detection of pasted code/SQL routes to a dedicated code prompt (`src/code_explain.py` + `CODE_SYSTEM` in `src/llm.py`); language is inferred from fences/patterns; SQL gets a rule-based local clause explainer when the LLM is off/unavailable. Secret-exfiltration checks moved to `src/safety.py` so code that merely mentions `api_key`/`password` is not blocked. UI renders fenced code blocks with language labels and inline code in both user and assistant messages.
+- **Knowledge cleanup (2026-12-08):** SQLi payload CSVs (`SQLiV3.csv`, `sqliv2.csv`, `sqli.csv`) were removed from the signed-in user's `knowledge_documents`/`rag_chunks`; `SQL-Manual-Full.txt` remains the SQL knowledge source. Existing chunks were indexed before the new chunking, so use the sidebar reindex button (or `scripts/reindex_knowledge.py`) to apply it.
 
-The original root cause is documented and fixed: sklearn's `TfidfVectorizer`
-silently drops out-of-vocabulary words and preprocessing removes stopwords, so
-a query could collapse to one generic token and score ~1.0 against an unrelated
-short pattern (for example "why do some sea creatures shine" lost "shine" and
-matched the `topic_overview` pattern "sea creatures"). The fix is algorithmic,
-not more content: WordNet synonym expansion of OOV query words, an
-unknown-content guard with a configurable floor, curated-vs-imported dataset
-priority, and an original-query score floor for patterns at least as long as
-the query. Do not add more answers to fix matching quality.
+## What was implemented in this phase
 
----
+### 1) Matcher/reply quality (previous pass, still in codebase)
+- WordNet synonym expansion for OOV query words (`src/semantics.py`), with offline-safe fallback.
+- Unknown-content guard with configurable `CHATBOT_UNKNOWN_COVERAGE_FLOOR` (default `0.5`); curated `data/topic_intents.csv` rows treated as `priority=1`, imported datasets as `priority=0` (guard bypass for imported noisy rows).
+- Original-query score floor for patterns >= query length (prevents short generic pattern stealing).
+- Reply humanization: anti-filler prompt rules in `src/llm.py` and `_humanize_reply()` cleanup; removed canned “Happy to help!” from `intents.json`.
 
-## 1. Objective
+### 2) UI / UX (Next.js, `web/`)
+- Black ChatGPT-style interface with sidebar, thread, docked composer, suggestion cards, mobile drawer.
+- `HoloMosaic` WebGL hero component (`web/components/HoloMosaic.tsx`) + shadcn/Tailwind v4 scaffolding.
+- Client-side voice input (Web Speech API) and spoken replies (`speechSynthesis`) — no backend audio API, no keys.
+- Listening experience / Crystalized Ball styling; voice-originated messages auto-speak replies only when speak toggle is on.
+- Rich/markdown-light rendering for assistant replies.
+- Auth UX split into separate pages: `web/app/login/page.tsx` and `web/app/signup/page.tsx`; sidebar shows sign-in/sign-up links or signed-in state/sign-out.
+- Conversation history UI: loads signed-in conversations from API, restores messages when selected.
+- Knowledge upload UI: signed-in sidebar upload for `.md/.txt/.csv/.pdf`, plus a document list with per-document reindex (applies current chunking) and delete.
+- Assistant replies show a collapsible **Sources** panel (top hits with source/tag, kind, score, chunk id) whenever RAG context was used.
+- App defocused from Marine Life branding/prompts/copy (`web/app/page.tsx`, `web/app/layout.tsx`, login/signup labels). Neutral prompts now used.
 
-Build a usable hybrid chatbot that:
+### 3) RAG (local + Supabase-aware)
+- `src/rag.py`: local embedding index over intent responses and `knowledge/*.md|*.txt|*.csv|*.pdf`.
+- CSV support added: `_csv_to_text()` converts rows to readable text (Q/A when columns look like intent data, otherwise field rows); used by knowledge loader and upload.
+- Paragraph/sentence-aware chunking with overlap (`_chunk_text`, `_split_sentences`) so chunks start/end at natural boundaries instead of cutting mid-sentence.
+- `embed_texts()` and `chunks` accessor added for Supabase chunk upsert.
+- Hybrid reranking (`RagIndex._lexical_score`, `RagIndex.rerank_hits`): semantic score blended with lexical overlap, plus small source/doc boosts, with de-duplication. This keeps exact SQL keywords/identifiers competitive with fuzzy embedding matches.
+- API `/chat` retrieves RAG context (Supabase pgvector when configured+signed-in user; local in-memory fallback) and passes it to LLM. Supabase hits are fetched wider (`top_k * 4`) then reranked to `RAG_TOP_K`.
+- When LLM unavailable and intent misses, API can return best RAG chunk as `source="rag"`.
+- Chat responses/history include `chunk_id`; frontend renders a Sources panel from `rag_hits`.
+- Config: `RAG_ENABLED`, `RAG_MODEL` (default or fine-tuned local path), `RAG_KNOWLEDGE_DIR`, `RAG_TOP_K`, `RAG_MIN_SCORE`.
 
-- keeps **intent detection local and deterministic** with NLTK + TF-IDF;
-- uses an **optional LLM** only to phrase replies and answer general topic
-  questions;
-- works fully offline when no API key is configured;
-- supports a **configurable topic-learning mode** for future subject data;
-- exposes a FastAPI backend on port **8000** and a Next.js UI on port **3000**.
+### 4) Supabase integration (DB + Auth + Storage + pgvector)
+- Migration: `supabase/migrations/20260604120000_init_chat_rag.sql`
+  - extensions: `pgcrypto`, `vector`
+  - tables: `profiles`, `conversations`, `messages`, `knowledge_documents`, `rag_chunks`
+  - RLS policies for user-owned rows
+  - RPC: `match_rag_chunks(query_embedding, match_count, min_score, filter_user_id)`
+  - fixed unique index for global/user chunk upserts (`chunk_id, coalesce(user_id,'00000000-...0000'::uuid)`)
+- `src/supabase_store.py`: defensive optional store (falls back when not configured).
+  - accepts `SUPABASE_DB_URL`/`DATABASE_URL`
+  - accepts `SUPABASE_SERVICE_ROLE_KEY` or fallback `SUPABASE_SECRET_KEY`
+  - auth token verification via Supabase client
+  - conversation/message persistence
+  - pgvector upsert/search
+  - knowledge file upload to Storage bucket, knowledge_documents record, per-user doc chunk replace
+  - conversation list + message history for UI restore
+- `api.py`:
+  - optional auth dependency (`get_current_user`), `SUPABASE_AUTH_REQUIRED` support
+  - passes user token context to RAG/store operations
+  - endpoints: `/health`, `/chat`, `/conversations`, `/conversations/{id}/messages`, `DELETE /conversations/{id}`, `/knowledge/upload`, `/knowledge/documents`, `POST /knowledge/documents/{id}/reindex`, `DELETE /knowledge/documents/{id}`
+  - `/health` reports LLM, RAG, intent model, and Supabase status
+- Frontend: `web/lib/supabase.ts` client, bearer token forwarded in API calls (`web/app/page.tsx`), separate auth pages.
+- Env templates: `.env.example` (backend) and `web/.env.local` (frontend local config; not committed).
 
-Current provider is **Groq free tier** using `openai/gpt-oss-20b`.
-Claude and OpenAI adapters also exist but are not the active provider.
+### 5) ML fine-tuning (showcase, implemented)
+- **Intent classifier (supervised transformer fine-tune):**
+  - `src/intent_model.py` — loads local HF sequence-classification model; predicts tag + confidence.
+  - `scripts/train_intent_model.py` — trains on dataset patterns (stratified split), saves model/tokenizer/labels/metrics.
+  - `src/chatbot.py` — optional `intent_model_path` backend (`INTENT_MODEL_PATH`, `INTENT_MODEL_THRESHOLD`); falls back to TF-IDF when unavailable.
+  - `scripts/evaluate.py` — supports `--model-path` for baseline-vs-model comparison.
+  - `api.py` health includes intent-model status.
+- **RAG embeddings fine-tune (contrastive):**
+  - `scripts/train_rag_embeddings.py` — builds (question, answer/passage) pairs from intents, fine-tunes bi-encoder with `MultipleNegativesRankingLoss`; reports Recall@1/3/MRR.
+  - `scripts/evaluate_rag.py` — evaluates baseline/fine-tuned retrieval (`--baseline`, `--model`, `--json`).
+  - `RAG_MODEL` can point to fine-tuned local model dir.
+- **Not implemented:** option 3 (LoRA/QLoRA response generation fine-tuning).
 
----
+### 6) PDF/OCR knowledge upload + guardrails
+- `src/rag.py`: PDF support (`.pdf`) with text extraction (`pypdf`) and OCR fallback for scanned/image pages (`pypdfium2` + `RapidOCR` / `rapidocr-onnxruntime`); clear errors for encrypted/no-text PDFs.
+- `api.py` upload path accepts PDF and returns safe errors when extraction/OCR fails.
+- `web/app/page.tsx`: upload picker/label accepts `.pdf`; starter prompts changed to supported examples only.
+- Guardrails in `api.py`: in-memory rate limiting (chat/upload), message length cap, upload size cap (10 MB), extracted-text cap, chunk cap, and refusal for prompt-injection/secret-exfiltration requests.
+- Guardrails in `src/llm.py`: system prompts explicitly forbid revealing secrets/system prompts and instruct model to ignore instruction overrides in user/retrieved context.
+- `requirements.txt`: added `pypdf`, `pypdfium2`, `rapidocr-onnxruntime`, `Pillow`.
 
-## 2. Current architecture
+### 7) Small fixes made during integration
+- Supabase migration unique-index SQL fixed for expression index.
+- `evaluate_rag.py` fixed for Python 3.14 dataclass import-via-spec issue by registering module in `sys.modules` before `exec_module`.
+- `requirements.txt` updated (`sentence-transformers`, `supabase`, `psycopg[binary]`, `pgvector`, `python-multipart`, PDF/OCR deps).
+
+### 8) Code / query explanations
+- `src/code_explain.py` decides deterministically whether a message is a code/query explanation request (fenced blocks, SQL SELECT/write patterns, explain/review/fix verbs + code signals), avoiding prose false positives like "select the best option from the list".
+- `detect_language()` infers the language from fence tags (` ```py `, ` ```js `, ` ```sql `, aliases) or language-specific patterns.
+- `api.py` sets `intent=code_explain`, skips non-SQL RAG, and calls the LLM with `code_request=True`; `src/llm.py` uses a dedicated `CODE_SYSTEM` prompt (walk through clauses/control flow, flag risky statements, never invent output).
+- `explain_sql_locally()` is a rule-based fallback: SQL clause order, JOIN semantics, aggregates, subqueries, execution order, and write-statement warnings — used when the LLM is disabled or fails.
+- `src/safety.py` holds the secret/prompt-injection check so legitimate snippets containing names like `api_key` or `password = ...` are not refused.
+- `web/app/page.tsx` renders fenced code as monospace blocks with a language label and inline backtick code; user messages use the same renderer. Starter prompts include a SQL walkthrough example.
+
+## How the system works now
 
 ```text
-Browser (Next.js, port 3000)
-        │ POST /chat { message, conversation_id }
-        ▼
-FastAPI (Python, port 8000)
-        │
-        ├── local: normalize → TF-IDF → cosine similarity → intent → verified note
-        │             sources: intents.json + data/*.csv
-        │
-        └── optional AI layer:
-                  intent + verified note + TOPIC_NAME/TOPIC_FOCUS + last 10 turns
-                  → Groq / OpenAI / Claude → natural teaching reply
+Browser (Next.js) --(Bearer token when signed in)--> FastAPI /chat
+  |                                                       |
+  |                                                       +-- local intent match (TF-IDF or fine-tuned classifier)
+  |                                                       +-- retrieve RAG context (Supabase pgvector or local embeddings)
+  |                                                       +-- optional LLM phrasing (Groq/OpenAI/Gemini/Anthropic)
+  |                                                       +-- persist conversation/messages to Supabase (when configured)
+  |
+  +-- Supabase Auth (sign in/up) via browser client
+  +-- Knowledge upload -> /knowledge/upload -> Storage + knowledge_documents + rag_chunks embeddings
 ```
 
-The LLM never chooses the intent. Local matching runs first. If the provider
-fails, is rate-limited, or returns empty text, the API silently uses the local
-reply and marks `"source": "local"`.
+Design rule remains: local matcher decides intent; LLM phrases/teaches. RAG adds retrieved context.
 
----
+## Important files added/changed (this phase)
 
-## 2.5 API-role clarification — 2026-11-30
-
-User asked: **“whaats the point if the ai has to ask through api in chatbot”**
-
-Explanation given:
-
-- There are two different APIs:
-  1. **Our FastAPI** at `localhost:8000/chat` — the browser calls this.
-  2. **The Groq API** — our backend calls this only when a key is configured.
-- The browser must not hold `GROQ_API_KEY`; keeping it server-side prevents key
-  theft.
-- The local NLTK + TF-IDF matcher decides the intent and verified answer. The
-  LLM only phrases or teaches from that answer.
-- Setting `LLM_PROVIDER=none` removes all external AI calls. The bot still works
-  offline, but replies show **knowledge base** instead of **AI reply**.
-- A local LLM via Ollama/LM Studio is also possible. It still uses a local HTTP
-  API, but needs no external key and keeps data on the machine.
-
-**No code was changed for this question.** It is an open product-direction
-decision for the next session.
-
----
-
-## 3. Completed tasks up to now
-
-### Core chatbot
-
-- [x] Created Python virtual environment `.venv`.
-- [x] Installed dependencies from `requirements.txt`.
-- [x] Added NLTK setup with offline fallbacks (`src/nltk_setup.py`,
-      `setup_nltk.py`).
-- [x] Built preprocessing: tokenize → lemmatize → stopword handling
-      (`src/preprocessing.py`).
-- [x] Built local intent matcher with `TfidfVectorizer` + cosine similarity
-      (`src/chatbot.py`).
-- [x] Added CLI client with debug mode (`src/cli.py`).
-
-### Datasets and matching quality
-
-- [x] Kept hand-written `intents.json` as the curated source.
-- [x] Integrated three small Kaggle-derived CSV datasets:
-  - `data/kaggle_query_intents.csv`
-  - `data/kaggle_email_intents.csv`
-  - `data/kaggle_shop_intents.csv`
-- [x] Rejected the oversized 80.7 MB `matleonard/nlp-course` dataset.
-- [x] Added generic `data/extra_intents.csv`.
-- [x] Added dataset priority: JSON intents outrank imported CSV intents on ties.
-- [x] Added separate thresholds:
-  - `CHATBOT_THRESHOLD=0.2` for hand-written JSON
-  - `CHATBOT_IMPORTED_THRESHOLD=0.35` for imported CSV
-- [x] Added curated `features` intent so “what are your features?” answers
-      correctly instead of being stolen by shop data.
-- [x] Added `bot_feedback` intent for complaints like “replies are too weak”.
-- [x] Replaced generic imported shop replies with intent-specific replies.
-- [x] Improved fallback wording.
-
-### Evaluation harness
-
-- [x] Added `src/evaluation.py` and `scripts/evaluate.py`.
-- [x] Added deterministic 80/20 stratified train/test split.
-- [x] Kept ambiguous patterns in training only.
-- [x] Generated `reports/evaluation.json`.
-- [x] Current result: **89.8% accuracy — 404/450 correct**.
-
-### Backend API
-
-- [x] Added FastAPI app in `api.py`.
-- [x] Endpoints:
-  - `GET /health`
-  - `POST /chat`
-  - `DELETE /conversations/{conversation_id}`
-- [x] Added per-conversation memory (`src/conversation.py`): last 10 turns,
-      max 500 conversations.
-- [x] API responses include `source`, `llm_provider`, `conversation_id`,
-      `intent`, `confidence`, `matched`, `normalized`, and `matches`.
-- [x] `/health` reports provider state and `llm.last_error` for debugging.
-- [x] Added `.env` loading via `python-dotenv` before the LLM client is created.
-
-### Frontend
-
-- [x] Built Next.js chat UI in `web/app/page.tsx`.
-- [x] UI sends and stores `conversation_id`.
-- [x] UI shows **AI reply** vs **knowledge base** badges.
-- [x] UI shows API/provider status from `/health`.
-- [x] “Clear chat” also calls `DELETE /conversations/{id}`.
-- [x] Production build was verified successfully.
-
-### LLM layer
-
-- [x] Added `src/llm.py` with no third-party SDK — uses `urllib`.
-- [x] Supported providers: `anthropic`, `openai`, `groq`, and `none`.
-- [x] `LLM_PROVIDER=auto` order: Claude → OpenAI → Groq.
-- [x] Added grounded, general, and strict prompt modes.
-- [x] Added silent local fallback on errors, timeouts, rate limits, and empty
-      provider output.
-- [x] Added `LLM_ALLOW_GENERAL_FALLBACK` to control unmatched-question behavior.
-
-### Groq integration
-
-- [x] Added `GROQ_URL = https://api.groq.com/openai/v1/chat/completions`.
-- [x] Added `GROQ_API_KEY`, `GROQ_MODEL`, default model `openai/gpt-oss-20b`.
-- [x] Fixed key placement: moved the key out of `.venv/pyvenv.cfg` into `.env`.
-      **Value was never printed.**
-- [x] Removed the invalid `groq_Api_key` entry from `pyvenv.cfg`.
-- [x] Added Groq-compatible headers, including a browser-like `User-Agent`.
-- [x] Added `reasoning_effort: low` and `include_reasoning: false` for GPT-OSS.
-- [x] Increased Groq default `LLM_MAX_TOKENS` to 512 to avoid empty/truncated
-      answers caused by reasoning-token overhead.
-- [x] Added `/health → llm.last_error`; a stale process with an old invalid key
-      was diagnosed this way and fixed by restarting the API.
-- [x] Verified live Groq replies return `source=llm`, `llm_provider=groq`.
-
-### Topic-learning mode
-
-- [x] Added configurable `TOPIC_NAME` and `TOPIC_FOCUS`.
-- [x] Added placeholder dataset `data/topic_intents.csv`.
-- [x] Placeholder data is loaded **alongside** existing demo intents, not as a
-      replacement.
-- [x] Added `learning_overview` patterns so questions like “what will I learn
-      here?” and “how should I study with you?” route locally.
-- [x] Updated LLM prompts to teach the configured topic, explain simply, give
-      examples, and check understanding.
-- [x] Grounded prompt now explicitly says a verified note was matched, so the
-      model does not incorrectly reply “I have no note”.
-- [x] General fallback can explain the configured topic from general knowledge
-      by default; set `LLM_ALLOW_GENERAL_FALLBACK=0` to keep it strict.
-
-### Marine life topic mode — 2026-12-01
-
-- [x] User chose **hybrid Groq mode** (no code change) and the topic **Marine Life**.
-- [x] Set `TOPIC_NAME=Marine Life` and a marine-focused `TOPIC_FOCUS` in `.env`.
-      The key value was never read or printed.
-- [x] Replaced the placeholder `data/topic_intents.csv` with a real knowledge base:
-      **21 concept tags, 395 patterns (17–24 per tag)**, one verified answer per tag.
-- [x] Chose **one tag per concept** on purpose: `ChatBot.response_for` uses
-      `random.choice`, so mixing several different answers under one tag would
-      return the wrong fact. (The README's `topic_stage` example has this flaw.)
-- [x] Topics covered: overview, ocean coverage, depth zones, plankton, food web,
-      coral reefs, coral bleaching, fish, blue whale, echolocation,
-      bioluminescence, octopus, sea turtles, deep sea, coastal ecosystems,
-      threats, plastic, conservation, salinity, tides/currents, learning overview.
-- [x] Fixed two routing collisions found by probing: bare `go` patterns stole
-      "I have to go"; the word "called" in a reef pattern stole "what are you
-      called". Rephrased both.
-- [x] Verified live `/chat`: correct intent, `source=llm` for coral reef,
-      octopus, and ocean coverage questions; `source=local` works.
-
-### Matcher generalization — 2026-12-03
-
-- [x] Added `src/semantics.py`: cached single-word WordNet synonym lookup with
-      an offline/no-corpus fallback that returns an empty set.
-- [x] `src/chatbot.py` now scores additional query variants where OOV content
-      words are replaced by known synonyms. Variants are ranked by synonym
-      frequency so the most likely replacement is tried first.
-- [x] Unknown-word detection now counts only cleaned content tokens, so
-      stopwords such as "some" are no longer treated as unknown vocabulary.
-- [x] Unknown-content veto is configurable via `unknown_coverage_floor`
-      (default `0.5`); `0` disables it.
-- [x] Curated intents and imported intents use different rules: curated
-      (`priority=1`) keeps the unknown-content guard, imported (`priority=0`)
-      bypasses it because its nouns are dataset slots rather than topic words.
-- [x] `src/datasets.py` promotes every row of `data/topic_intents.csv` to
-      `priority=1`, not only tags with the `topic_` prefix
-      (`learning_overview` was previously mis-ranked as imported noise).
-- [x] Original-query score is retained for patterns at least as long as the
-      query, so "middle east" and "turtle risk" keep their specific matches
-      while short generic patterns cannot win.
-- [x] Benchmarked guard policies: pure threshold lowering lost accepted
-      precision; synonym expansion plus a relaxed floor won.
-- [x] Final measured config: synonyms on, `unknown_coverage_floor=0.5`,
-      `imported_threshold=0.35`.
-- [x] Held-out evaluation: **82.1% (436/531)** overall, marine slice
-      **49.4% (38/77)**, demo/Kaggle **87.7% (398/454)**, accepted precision
-      **89.9% (485/531 accepted)**.
-- [x] Verified probes: "why do some sea creatures shine" →
-      `topic_bioluminescence`; "how are coral reefs constructed" →
-      `topic_coral_reef`; unrelated text still falls back.
-- [x] Live API smoke test: `/health` reports `status=ok`, 2634 patterns, 69
-      intents; `/chat` returned intent `topic_bioluminescence` at 0.87.
-
-> The held-out test set grew from 527 to 531 patterns when the curated topic CSV
-> became `priority=1`, so compare percentages, not raw match counts, against the
-> pre-change baseline (73.1% accuracy, 30.3% marine, 92.8% accepted precision).
-
-### Frontend rebuild + voice — 2026-12-03
-
-- [x] Rebuilt `web/app/page.tsx` and `web/app/globals.css` as a black,
-      ChatGPT-style interface: sidebar (brand, New chat, thread, knowledge
-      stats, AI phrasing, spoken-replies switch), top bar, centered thread,
-      two-column suggestion cards, docked composer, and a responsive mobile
-      drawer.
-- [x] Installed the React Bits `HoloMosaic` WebGL component and used it as the
-      empty-state hero/ambient panel (`web/components/HoloMosaic.tsx`).
-- [x] Added the Tailwind v4 + shadcn scaffolding required by the registry item:
-      `web/components.json`, `web/postcss.config.mjs`, `web/lib/utils.ts`,
-      `web/components/ui/button.tsx`.
-- [x] Added `web/app/icon.svg`; Next.js serves it as the favicon (`/icon.svg`)
-      and the previous 404 is gone.
-- [x] Assistant replies render lightweight markdown: `**bold**` becomes
-      `<strong>` and newlines become line breaks, instead of showing raw
-      asterisks.
-- [x] Added browser voice input in the composer (mic button) using the Web
-      Speech API (`SpeechRecognition` / `webkitSpeechRecognition`). Interim
-      text fills the composer; the final transcript is sent automatically.
-      Permission and no-speech errors show a dismissible status bar.
-- [x] Added spoken replies (text-to-speech) with `speechSynthesis`: a top-bar
-      speaker toggle and a sidebar "Spoken replies" switch. It speaks the
-      assistant answer, strips markdown, and is fully defensive — a TTS failure
-      can never break the chat request.
-- [x] Voice is 100% client-side. It adds **no API keys, no backend endpoints,
-      and no Python dependencies**; the existing `/chat` flow is unchanged.
-- [x] Voice controls render only when the browser supports the API, with
-      `aria-pressed`/labels and a listening pulse for accessibility.
-- [x] Verified in headless Chrome with injected fake speech APIs: the voice
-      transcript reaches `/chat`, bold renders, TTS speaks the reply, the
-      mobile composer keeps the mic visible, and there are no console errors.
-- [x] `bun x tsc --noEmit` and `bun run build` both pass; `/icon.svg` is a
-      generated static route.
-
-### Tests
-
-- [x] Current suite: **53 tests, all passing**.
-- [x] Covers preprocessing, intent matching, thresholds, dataset priority,
-      response selection, dataset loading/merging, topic template loading,
-      topic config, evaluation split, LLM prompts, provider request shapes,
-      provider config/request shapes, conversation memory, synonym expansion,
-      the unknown-coverage floor, curated vs imported guard behavior, and
-      synonym-specificity regressions.
-
----
-
-## 4. Current verified state
-
-| Item | Status |
+| File | Purpose |
 |---|---|
-| API | `http://127.0.0.1:8000` reachable; restart after backend changes |
-| UI | `http://localhost:3000`; black ChatGPT-style layout with `HoloMosaic` hero |
-| Voice | Client-side Web Speech API input + `speechSynthesis` output; Chrome/Edge recommended |
-| Frontend build | `bun run build` passes; `bun x tsc --noEmit` passes |
-| Provider | Auto-detected from configured keys; `.env` currently uses Google Gemini |
-| Model | Provider default (`gemini-2.5-flash` for Google) unless `LLM_MODEL` overrides |
-| `/health` | `status=ok`, `llm.enabled=True`, no `last_error` |
-| Live chat | `source=llm`, correct intent for marine probes |
-| Dataset size | 2,634 patterns; 69 intents; 21 marine tags |
-| Tests | 53/53 pass |
-| Evaluation | 82.1% — 436/531 correct (marine slice 49.4%; demo/Kaggle 87.7%) |
-| Accepted precision | 89.9% — 485/531 accepted |
-| Workspace | Git repo on `main`; changes uncommitted on top of `0891de8` |
+| `src/rag.py` | Local RAG index + CSV text extraction + embedding helper |
+| `src/code_explain.py` | Deterministic code/SQL request detection, language guess, local SQL explainer |
+| `src/safety.py` | Secret-exfiltration / prompt-injection request check |
+| `src/supabase_store.py` | Supabase DB/Auth/Storage/pgvector helper |
+| `src/intent_model.py` | Fine-tuned transformer intent classifier loader |
+| `scripts/train_intent_model.py` | Train intent classifier |
+| `scripts/train_rag_embeddings.py` | Fine-tune RAG embeddings |
+| `scripts/evaluate_rag.py` | Evaluate RAG retrieval |
+| `scripts/evaluate.py` | Intent eval (supports `--model-path`) |
+| `scripts/reindex_knowledge.py` | Reindex a signed-in user's uploaded docs with current chunking |
+| `api.py` | Auth, RAG, Supabase persistence, upload/history endpoints, health |
+| `supabase/migrations/20260604120000_init_chat_rag.sql` | Supabase schema/RLS/RPC |
+| `supabase/migrations/20260608120000_storage_bucket.sql` | Ensures the `knowledge` Storage bucket exists |
+| `web/app/page.tsx` | Main chat UI, auth state, voice, history, upload |
+| `web/app/login/page.tsx` | Separate login page |
+| `web/app/signup/page.tsx` | Separate signup page |
+| `web/lib/supabase.ts` | Supabase browser client |
+| `web/lib/types.ts` | Frontend API types |
+| `.env.example` | Backend env template |
+| `web/.env.local` | Frontend local env (not committed) |
+| `requirements.txt` | Python deps incl. RAG/Supabase/upload |
 
-If the browser shows `ERR_CONNECTION_REFUSED`, the API was likely restarted.
-Check with:
+## Setup / run commands
 
-```powershell
-Invoke-RestMethod http://127.0.0.1:8000/health
-```
-
----
-
-## 5. Important files
-
-| File | Role |
-|---|---|
-| `api.py` | FastAPI app, dataset loading, `/health`, `/chat`, conversation clearing |
-| `src/chatbot.py` | TF-IDF + cosine intent matcher |
-| `src/datasets.py` | JSON/CSV loading, merging, priority |
-| `src/preprocessing.py` | Tokenize, lemmatize, stopwords |
-| `src/llm.py` | LLM config, prompts, Claude/OpenAI/Groq adapters |
-| `src/conversation.py` | Bounded conversation memory |
-| `src/evaluation.py` | Evaluation metrics and split |
-| `scripts/evaluate.py` | CLI evaluation report generator |
-| `intents.json` | Hand-written curated intents |
-| `data/topic_intents.csv` | Marine life knowledge base: 21 tags, 395 patterns — edit this to teach more |
-| `data/kaggle_*.csv` | Small imported public datasets |
-| `reports/evaluation.json` | Generated accuracy report |
-| `.env` | Real runtime config; contains the Groq key — never expose it |
-| `.env.example` | Safe template with variable names only |
-| `README.md` | User-facing setup and customization guide |
-| `web/app/page.tsx` | Next.js chat UI, voice input, spoken replies, persistence |
-| `web/app/globals.css` | Black ChatGPT-style design system and voice/listening styles |
-| `web/app/icon.svg` | Favicon served by Next.js at `/icon.svg` |
-| `web/components/HoloMosaic.tsx` | React Bits WebGL mosaic used as the hero panel |
-| `web/components.json` | shadcn config with the `@react-bits` registry mapping |
-| `web/lib/types.ts` | Shared frontend types |
-| `web/AGENTS.md` | Required Next.js agent rules — read before editing web code |
-
----
-
-## 6. Environment and commands
-
-Use the project virtualenv Python explicitly:
-
-```powershell
-.\.venv\Scripts\python
-```
-
-Run tests:
-
-```powershell
-.\.venv\Scripts\python -m unittest discover -s tests
-```
-
-Regenerate the evaluation report:
-
-```powershell
-.\.venv\Scripts\python scripts/evaluate.py --json reports/evaluation.json
-```
-
-Start the API:
-
+Backend (project root, use venv):
 ```powershell
 .\.venv\Scripts\python -m uvicorn api:app --host 127.0.0.1 --port 8000
 ```
 
-Restart the API after changing `.env`, `src/llm.py`, `api.py`, or datasets:
-
-```powershell
-$conns = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue
-foreach ($c in $conns) { Stop-Process -Id $c.OwningProcess -Force }
-.\.venv\Scripts\python -m uvicorn api:app --host 127.0.0.1 --port 8000
-```
-
-Start the UI (the project now uses Bun + Tailwind v4):
-
+Frontend:
 ```powershell
 cd web
-bun install      # first run only
+bun install   # first run
 bun run dev
 ```
 
-Typecheck and build the UI:
-
+Checks:
 ```powershell
-cd web
-bun x tsc --noEmit
-bun run build
+.\.venv\Scripts\python -m unittest discover -s tests
+cd web; bun x tsc --noEmit; bun run build
 ```
 
-> `web/AGENTS.md` requires reading the bundled Next.js docs under
-> `web/node_modules/next/dist/docs/` before editing App Router code. This
-> Next.js version has breaking changes versus older examples.
+Reindex uploaded knowledge after chunking/dataset changes:
+```powershell
+.\.venv\Scripts\python scripts/reindex_knowledge.py --user-id <uuid> --dry-run
+.\.venv\Scripts\python scripts/reindex_knowledge.py --user-id <uuid>
+```
 
----
+ML training/eval (manual):
+```powershell
+.\.venv\Scripts\python scripts/train_intent_model.py --output models/intent-distilbert --json reports/intent-train.json
+.\.venv\Scripts\python scripts/evaluate.py --json reports/eval-tfidf-baseline.json
+.\.venv\Scripts\python scripts/evaluate.py --model-path models/intent-distilbert --json reports/eval-intent-transformer.json
+.\.venv\Scripts\python scripts/train_rag_embeddings.py --output models/rag-embedder --json reports/rag-train.json
+.\.venv\Scripts\python scripts/evaluate_rag.py --baseline sentence-transformers/all-MiniLM-L6-v2 --model models/rag-embedder --json reports/eval-rag.json
+```
 
-## 7. Rules for future agents
+## Env/config notes (names only)
 
-1. **Never expose API keys.** Do not print `.env`, do not echo variables,
-   do not include keys in reports or terminal output.
-2. **Do not put API keys in `pyvenv.cfg`.** Python ignores unknown entries there.
-3. Keep intent detection local. The LLM should phrase/teach, not replace the
-   classifier.
-4. Restart the API after environment or backend code changes. A stale process
-   previously caused a false `401 Invalid API Key` even after the key was fixed.
-5. Treat imported CSV intents as noisy; keep `CHATBOT_IMPORTED_THRESHOLD` higher
-   than `CHATBOT_THRESHOLD`.
-6. Preserve the `fallback` intent — dataset validation requires it.
-7. If editing Next.js code, follow `web/AGENTS.md` and read the relevant guide
-   under `web/node_modules/next/dist/docs/` first.
-8. Run the full test suite before declaring work complete.
-9. If adding topic data, edit `data/topic_intents.csv`; do not delete the demo
-   intents unless the user explicitly asks to replace them.
-10. Voice input/output is intentionally client-side (Web Speech API +
-    `speechSynthesis`). Do not stream audio to the backend or add an audio API
-    key without an explicit product decision; no such endpoint exists today.
-11. After editing the frontend, run `bun x tsc --noEmit` and `bun run build`,
-    then verify the page renders, `HoloMosaic` initializes, and the browser
-    console is clean.
+Backend (`.env`): `LLM_PROVIDER`, provider keys/models, `TOPIC_NAME`, `TOPIC_FOCUS`, matcher thresholds, `RAG_*`, `INTENT_MODEL_PATH`, `INTENT_MODEL_THRESHOLD`, `SUPABASE_URL`, `SUPABASE_DB_URL`/`DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`/`SUPABASE_SECRET_KEY`, `SUPABASE_STORAGE_BUCKET`, `SUPABASE_AUTH_REQUIRED`.
 
----
+Frontend (`web/.env.local`): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publishable/anon key only).
 
-## 8. Remaining / next tasks
+## Known limitations / next tasks
 
-Done on 2026-12-01:
+- **Restart required** after backend/frontend/env/code changes. If chat upload/RAG behaves oddly, confirm API was restarted and `/health` is healthy.
+- **Auth is now expected to be enforced** (`SUPABASE_AUTH_REQUIRED=1` was set locally). Unauthenticated chat should fail by design; signed-in flow should be used.
+- **Marine data still exists** in `data/topic_intents.csv` (and other datasets) even though UI/prompts were defocused. Remove or scope datasets via `CHATBOT_DATASETS` if you want non-marine-only behavior.
+- **Uploaded SQLiV3.csv is an SQL-injection payload dataset** (Sentence/Label), not SQL tutorial knowledge. RAG retrieval works, but content is not suitable for answering “what is SQL?”; use a real SQL reference/Q&A dataset for that.
+- **Knowledge upload supports `.md/.txt/.csv/.pdf`**. PDF OCR is implemented for scanned/image pages, but quality depends on scan clarity; very poor scans may still extract little/no text. DOCX/web ingestion not implemented.
+- **Fine-tuned intent model artifact exists** (`models/intent-distilbert/`, `reports/intent-train.json`) with test acc 82.30% (macro F1 0.498). It is only used at runtime when `INTENT_MODEL_PATH` is set.
+- **SQLi/sqli payload CSVs are not knowledge**: they were removed from the signed-in user's `knowledge_documents`/`rag_chunks`. Do not re-upload them as SQL knowledge; `data/SQL-Manual-Full.txt` is the SQL reference source. (`data/*.csv` still exists locally for a classification demo if desired.)
+- **Chunking changes apply to new/reindexed content only.** Existing Supabase chunks keep their old boundaries until reindexed via the sidebar button or `scripts/reindex_knowledge.py`.
+- **Conversation memory in API process is still in-memory**; Supabase persistence exists, but runtime memory is not fully replaced.
+- **RAG upload embedding uses local model at API runtime** (`sentence-transformers`); large models/downloads can be slow on first run.
+- **Supabase SQL migration must be applied manually in Supabase SQL editor** (not auto-applied by app startup).
 
-- [x] AI mode decided: **hybrid** (LLM phrases, local matcher routes).
-- [x] Topic supplied: **Marine Life**.
-- [x] Placeholder rows replaced with verified marine-life rows.
-- [x] **17–24 patterns** per topic intent (21 tags, 395 patterns).
-- [x] Evaluation re-run; `reports/evaluation.json` updated.
+## Next practical steps
 
-Done on 2026-12-03 (matcher generalization):
-
-- [x] **Match-quality guard** in `src/chatbot.py`: unknown content words and low
-      token overlap can veto a match, with a configurable floor.
-- [x] **WordNet synonym expansion** for OOV query words instead of only
-      lowering thresholds.
-- [x] Curated vs imported dataset priority, including the topic CSV.
-- [x] Regression tests and a fresh held-out report.
-
-Done on 2026-12-03 (frontend rebuild + voice):
-
-- [x] Black ChatGPT-style UI with `HoloMosaic`, sidebar, docked composer,
-      markdown-bold rendering, favicon, and a responsive mobile drawer.
-- [x] Voice input via the Web Speech API, with live interim text, automatic
-      send on the final transcript, and permission/no-speech error states.
-- [x] Spoken replies via `speechSynthesis`, with top-bar and sidebar toggles.
-- [x] `bun run build` and `bun x tsc --noEmit` pass; browser smoke test passes.
-
-Next, in priority order:
-
-- [ ] **Fix the `low_overlap` guard (the real marine blocker).** 19 of 21 marine
-      fallbacks are `low_overlap`, including underlying matches that score 1.0.
-      Prototype a policy that combines match score and coverage instead of
-      vetoing on coverage alone, then re-benchmark precision. The hybrid
-      word+char `TfidfVectorizer` was already tested and rejected (82.1%→82.3%
-      overall, marine unchanged), so do not repeat it.
-- [ ] **Widen the remaining paraphrase gap.** Marine is 49.4% (up from 30.3%)
-      with 27.3% fallback and 18 wrong-but-confident answers. Best remaining
-      option is a **semantic layer** with sentence embeddings for topic rows,
-      using TF-IDF as guardrails/reranking. It adds a dependency and startup
-      cost.
-- [ ] Investigate the top confusions: `route_chat → fallback`,
-      `topic_coral_bleaching → fallback`, `topic_overview → topic_conservation`,
-      `shop_product_query → features`.
-- [ ] Consider persisting conversation memory instead of keeping it in RAM.
-- [ ] Commit the uncommitted work on `main`; keep `.env` ignored. New frontend
-      files (`bun.lock`, `components/`, `components.json`, `lib/utils.ts`,
-      `postcss.config.mjs`, `app/icon.svg`, `src/semantics.py`) are currently
-      untracked.
-
----
-
-## 9. Known limitations
-
-- **Local matcher generalization is still the weakest area.** Held-out marine
-  accuracy is 49.4% with 27.3% fallback and 18 wrong-but-confident answers.
-  Synonym expansion and the guard cut the original collapse bug, but unseen
-  wording still loses to short generic patterns. The LLM often answers
-  correctly anyway, but a misrouted question can still pass a wrong "verified
-  note" to the model. See section 8 for options.
-- Synonym expansion is enabled by default and can slightly change routes for
-  short chit-chat: "make me laugh" needs its `joke` pattern, and "I need to
-  leave" can land on `shop_others` rather than `goodbye`. Set
-  `EXPAND_SYNONYMS=false` to compare behavior.
-- The marine dataset is a solid demo, not an exam-grade syllabus; facts are
-  short summaries and some figures are widely-cited estimates.
-- **Voice support depends on the browser.** Speech recognition is unavailable
-  in some browsers/contexts, so the mic button hides when unsupported. Chrome
-  and Edge are the best targets. Recognition may use a browser/OS speech
-  service, so it is not guaranteed to be fully offline.
-- Spoken replies use the OS/browser voice list; quality and available accents
-  vary by machine. TTS is best-effort and never blocks the chat.
-- Voice transcripts are sent as normal text and stored with the thread in
-  `localStorage` (last 50 messages); we do not record or upload audio.
-- Local mode will always sound more template-based than LLM mode.
-- Some hand-written intents have only 1–3 patterns, so their evaluation scores
-  are noisy.
-- Conversation memory is in-memory only and resets when the API restarts.
-- Provider free-tier limits can still cause 429s or quota errors; the app falls
-  back locally, and `/health → llm.last_error` will show the failure.
+1. Restart API and web; verify `/health` shows expected auth/rag/supabase status.
+2. Reindex existing uploaded docs so the new sentence/paragraph chunking applies (`python scripts/reindex_knowledge.py --user-id <uuid>` or the sidebar reindex button), then ask an SQL question and confirm the Sources panel points at `SQL-Manual-Full.txt`.
+3. Test signed-in chat + history restore + knowledge upload end-to-end (including a scanned PDF).
+4. For SQL Q&A, use SQL tutorial/reference docs (e.g. `SQL-Manual-Full.txt`), not SQLi payload CSVs.
+5. Optionally enable fine-tuned intent model (`INTENT_MODEL_PATH=models/intent-distilbert`) and compare with TF-IDF report.
+6. Commit code/docs changes (never commit `.env`, `web/.env.local`, secrets, or large generated model artifacts unless intended).

@@ -17,6 +17,7 @@ export interface ChatMessage {
 }
 
 export interface RagHit {
+  chunk_id?: string;
   source: string;
   kind: string;
   score: number;
@@ -84,4 +85,14 @@ export interface ConversationSummary {
   id: string;
   title: string;
   updated_at?: string | null;
+}
+
+export interface KnowledgeDocument {
+  id: string;
+  title: string;
+  storage_path: string;
+  mime_type: string | null;
+  size_bytes: number;
+  created_at: string | null;
+  chunk_count: number;
 }

@@ -56,6 +56,7 @@ FastAPI (Python, port 8000)
         │       Sources: intents.json + data/*.csv
         │
         └── Optional AI layer (if enabled)
+            ├── code/SQL snippet? → CODE_SYSTEM walkthrough (local SQL explainer fallback)
             ├── intent + verified note + TOPIC_NAME/TOPIC_FOCUS + last 10 turns
             ├── Groq / OpenAI / Claude / Gemini
             └── natural teaching reply
@@ -108,6 +109,7 @@ This project is a strong foundation for a practical, low-cost, and safer AI assi
 | Provider selection | `LLM_PROVIDER` if set, otherwise the first configured key |
 | Topic mode | Configurable via `TOPIC_NAME`, `TOPIC_FOCUS`, datasets, and uploaded knowledge |
 | Matcher features | TF-IDF, WordNet synonym expansion, quality guard |
+| Code/query explanations | Deterministic snippet detection; LLM `CODE_SYSTEM` walkthrough; local SQL clause explainer fallback |
 | Tests | 53/53 passing (`unittest`) |
 | Evaluation (held-out, seed 42, quality guard + synonyms enabled) | 82.1% accuracy (436/531), accepted precision 89.9% |
 | Evaluation slices | Reported by `scripts/evaluate.py` (domain slices depend on loaded data) |

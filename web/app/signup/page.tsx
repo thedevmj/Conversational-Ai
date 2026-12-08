@@ -39,7 +39,7 @@ export default function SignupPage() {
   return (
     <main className="auth-page">
       <div className="auth-card">
-        <div className="auth-brand"><span className="brand-mark"><Waves size={18} /></span><span>Marine Life</span></div>
+        <div className="auth-brand"><span className="brand-mark"><Waves size={18} /></span><span>AI Assistant</span></div>
         <h1>Create account</h1>
         <p className="auth-sub">Save your conversations across devices.</p>
         {!hasSupabaseConfig() ? (

@@ -201,10 +201,26 @@ class SupabaseStore:
             return False
 
     # ----------------------------- RAG ------------------------------
+    def _ensure_storage_bucket(self, client) -> None:
+        """Create the configured Storage bucket if it does not exist yet."""
+        try:
+            buckets = client.storage.list_buckets() or []
+            names = {
+                (b.get("name") if isinstance(b, dict) else getattr(b, "name", None))
+                for b in buckets
+            }
+            if self.config.bucket in names:
+                return
+            client.storage.create_bucket(self.config.bucket)
+            self.last_error = None
+        except Exception as e:
+            self.last_error = f"ensure_bucket: {type(e).__name__}: {str(e)[:160]}"
+
     def upload_knowledge_file(self, *, user_id: str, filename: str, content: bytes, content_type: str = "text/plain") -> str | None:
         client = self._client()
         if client is None:
             return None
+        self._ensure_storage_bucket(client)
         safe = "".join(ch if ch.isalnum() or ch in {".", "-", "_"} else "-" for ch in filename).strip("-") or "document.txt"
         path = f"{user_id}/{safe}"
         try:
@@ -249,6 +265,95 @@ class SupabaseStore:
                 cur.execute("delete from public.rag_chunks where user_id=%s::uuid and source=%s and kind='doc'", (user_id, source))
         except Exception as e:
             self.last_error = f"delete_user_doc_chunks: {type(e).__name__}: {str(e)[:160]}"
+
+    def list_knowledge_documents(self, *, user_id: str, limit: int = 100) -> list[dict[str, Any]]:
+        conn = self._connect()
+        if conn is None:
+            return []
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    select k.id::text, k.title, k.storage_path, k.mime_type, k.size_bytes, k.created_at,
+                           (select count(*) from public.rag_chunks c where c.doc_id = k.id) as chunk_count
+                    from public.knowledge_documents k
+                    where k.user_id=%s::uuid
+                    order by k.created_at desc
+                    limit %s
+                    """,
+                    (user_id, limit),
+                )
+                rows = cur.fetchall() or []
+            return [
+                {
+                    "id": r[0],
+                    "title": r[1] or r[2].rsplit("/", 1)[-1],
+                    "storage_path": r[2],
+                    "mime_type": r[3],
+                    "size_bytes": int(r[4] or 0),
+                    "created_at": r[5].isoformat() if r[5] else None,
+                    "chunk_count": int(r[6] or 0),
+                }
+                for r in rows
+            ]
+        except Exception as e:
+            self.last_error = f"list_knowledge_documents: {type(e).__name__}: {str(e)[:160]}"
+            return []
+
+    def download_knowledge_file(self, *, storage_path: str) -> bytes | None:
+        client = self._client()
+        if client is None:
+            return None
+        try:
+            return client.storage.from_(self.config.bucket).download(storage_path)
+        except Exception as e:
+            self.last_error = f"download_knowledge_file: {type(e).__name__}: {str(e)[:160]}"
+            return None
+
+    def set_document_storage_path(self, *, user_id: str, doc_id: str, storage_path: str) -> bool:
+        conn = self._connect()
+        if conn is None:
+            return False
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "update public.knowledge_documents set storage_path=%s where id=%s::uuid and user_id=%s::uuid",
+                    (storage_path, doc_id, user_id),
+                )
+                return cur.rowcount > 0
+        except Exception as e:
+            self.last_error = f"set_document_storage_path: {type(e).__name__}: {str(e)[:160]}"
+            return False
+
+    def delete_knowledge_document(self, *, user_id: str, doc_id: str) -> bool:
+        conn = self._connect()
+        if conn is None:
+            return False
+        try:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "select storage_path from public.knowledge_documents where id=%s::uuid and user_id=%s::uuid",
+                    (doc_id, user_id),
+                )
+                row = cur.fetchone()
+                if not row:
+                    return False
+                storage_path = str(row[0])
+                # rag_chunks cascade on doc delete.
+                cur.execute(
+                    "delete from public.knowledge_documents where id=%s::uuid and user_id=%s::uuid",
+                    (doc_id, user_id),
+                )
+        except Exception as e:
+            self.last_error = f"delete_knowledge_document: {type(e).__name__}: {str(e)[:160]}"
+            return False
+        client = self._client()
+        if client is not None:
+            try:
+                client.storage.from_(self.config.bucket).remove([storage_path])
+            except Exception as e:
+                self.last_error = f"delete_knowledge_storage: {type(e).__name__}: {str(e)[:160]}"
+        return True
 
     def list_conversations(self, *, user_id: str, limit: int = 30) -> list[dict[str, Any]]:
         conn = self._connect()

@@ -1,0 +1,3398 @@
+SQL MANUAL — STRUCTURED QUERY LANGUAGE (Version 1.2)
+OCR transcription of all 119 PDF pages. Formatting, tables, and some characters may contain OCR errors.
+
+
+========== PDF PAGE 001 ==========
+Structured Query Language
+Version 1.2
+Copyright © 2001
+Relational Systems Corporation
+3646 Townline Road
+Omer, Michigan 48749
+Phone 989-653-3114 - Fax 989-653-3115
+
+
+========== PDF PAGE 002 ==========
+Table of Contents
+
+INTRODUCTION
+
+Course Objectives
+
+What is a Relational Database?
+What is SQL?
+
+BASIC QUERIES
+
+Selecting All Columns & Rows
+Selecting Specific Columns
+Selecting Specific Rows
+Sorting Rows
+
+Eliminating Duplicate Rows
+
+ADVANCED OPERATORS
+The LIKE Operator
+
+The AND Operator
+
+The BETWEEN Operator
+The OR Operator
+
+The IN Operator
+
+The IS NULL Operator
+Precedence and Negation
+
+EXPRESSIONS
+
+Arithmetic Expressions
+Expressions in Other Clauses
+Column Aliases
+
+FUNCTIONS
+
+Statistical Functions
+Grouping
+
+Functions in Other Clauses
+
+4
+
+11
+13
+17
+20
+
+23
+25
+27
+29
+31
+33
+35
+
+38
+A
+43
+
+46
+49
+51
+
+MULTI-TABLE QUERIES
+Joins
+
+Table Aliases
+
+Unions
+
+QUERIES WITHIN QUERIES
+Single-Valued Subqueries
+Multi-Valued Subqueries
+Correlated Subqueries
+
+MAINTAINING TABLES
+Inserting Rows
+Updating Rows
+Deleting Rows
+Transactions
+
+DEFINING DATABASE OBJECTS
+
+Defining Tables
+Loading Tables
+Integrity Constraints
+Defining Indices
+Defining Views
+
+APPENDICES
+
+The Exercise Database
+Answers to Exercises
+Syntax Summary
+
+A Brief Critique
+Recommended Reading
+Index
+
+55
+59
+61
+
+64
+66
+68
+
+71
+73
+75
+77
+
+80
+82
+84
+88
+90
+
+93
+94
+111
+116
+117
+118
+
+
+========== PDF PAGE 003 ==========
+INTRODUCTION
+
+Course Objectives
+What is a Relational Database?
+
+What is SQL?
+
+
+========== PDF PAGE 004 ==========
+Course Objectives
+When you finish this course, you will know what a relational database is, know what
+SQL is, and know what you can do to the former with the latter. You will also know
+why SQL is an important relational database language, and will actually be able to...
+Cue D> Retational
+- poe | {|
+i | Se
+
+Query a relational database
+The full range of SQL's query capabilities are explored in this course. Ample
+exercises, with answers, are provided for each topic. By the time you're done, you will
+be able to get information out of a relational database using SQL.
+Maintain a relational database
+You will also be able to put information into a relational database via SQL. You will
+learn how to insert new data, update existing data, and delete obsolete data. You will
+also understand how databases work in multi-user environments.
+Define a relational database
+Finally, you will know enough to actually create database objects with SQL, including,
+tables, constraints, indices, and views. Database design, however, which is covered
+in our other course offerings, is not addressed in this course.
+
+3
+
+
+========== PDF PAGE 005 ==========
+What is a Relational Database?
+A relational database is a collection of data stored in tables. Each table consists of
+one or more vertical columns, and zero or more horizontal rows. Pictured below are
+two tables from our exercise database, with three rows of sample data in each.
+PERSONS
+[Einstein [1879-03-20 |Mate [Germany |S |
+1812-07-22 [Male |England__|W
+1830-07-15
+COUNTRIES
+81337541| 137823] 1331000
+263814032| 3679192| 6380000|English | 95
+England | 58295119| 94251] 980200English | 99)
+Tables are identified by name
+Table names must be unique within a database. Typical SQL databases allow up to
+18 characters in a table name. The first character must be a letter, while the
+remaining characters can be letters, numbers, or underscores.
+Columns are identified by name
+Column names are unique within each table, but the same column name can
+appear in different tables. Both tables above, for example, have COUNTRY columns.
+Rows are identified by their contents
+The rows of a table do not have names, nor is their position in a table fixed.
+Therefore, we refer to the rows of tables by describing the data values they contain:
+‘Person number 2,' for instance, or 'All English-speaking countries."
+
+4
+
+
+========== PDF PAGE 006 ==========
+What is SQL?
+SQL is the most popular of all database languages. The name is an acronym for
+Structured Query Language, though SQL is much more than just a query language.
+Some pronounce the name as three separate letters, S-Q-L, but most say, 'sequel.'
+Developed by IBM
+Originally developed in 1974 by D. D. Chamberlin and others at IBM's San Jose
+Research Laboratory, SQL was finally released to the public as an integral part of
+IBM's SQL/DS and DB2 database products in 1982-1983.
+Accepted by the world
+SQL was adopted as an official standard by the American National Standards
+Institute (ANSI) in 1986, and in 1987 by the International Organization for
+_ Standardization (ISO). It is currently available in over 100 commercial products.
+
+Implemented in many different ways
+In spite of its popularity and its acceptance as an official standard, the SQL language
+is rather poorly defined and suffers from a number of internal inconsistencies. The
+result is a variety of SQL ‘dialects' that differ slightly, but annoyingly, one from another.
+
+5
+
+
+========== PDF PAGE 007 ==========
+What Is SQL? continued
+The basic SQL language is actually quite small, and relatively easy to learn and use.
+It consists of six basic statement types (select, insert, update, delete, create, and
+drop) that can be conveniently grouped into the three categories shown below.
+’ SQL STATEMENTS BY CATEGORY
+
+[GATEGORY JSiAiEWENT 2 PURPOSE
+SELECT Display rows of one or more tables
+Maintenance | INSERT Add rows to a table
+
+UPDATE Change rows in a table
+
+DELETE Remove rows from a table
+Definition CREATE Add tables, indices, views
+
+DROP Remove tables, indices, views
+Query statements
+The SELECT statement, which has many different forms, is used to formulate all
+queries. SELECT statements ‘ask questions’ whose answers may be found in, or
+derived from, one or more of the tables in a database.
+Maintenance statements
+The INSERT statement, which has two different forms, is used to add new rows to a
+table (one or more at a time). The UPDATE statement is used to modify existing
+rows, while the DELETE statement is used to remove obsolete rows.
+Definition statements
+The CREATE statement, which also has several different forms, is used to define
+new tables, indices, and views in a database. Various forms of the DROP statement
+are used to remove these components when they are no longer required.
+
+6
+
+
+========== PDF PAGE 008 ==========
+What Is SQL? continued
+A SQL statement is a collection of clauses, keywords, and parameters that perform a
+particular function. In the examples below, each clause is shown on a separate line;
+keywords appear in all uppercase letters, parameters in all lowercase letters.
+
+SELECT columns DELETE CREATE
+
+FROM table FROM table INDEX index
+
+WHERE comparisons WHERE comparisons ON table ( columns )
+Clauses
+The various clauses of SQL statements are named after their initial words: the
+SELECT clause, for example, or the FROM clause. SQL allows multiple clauses per
+line, but most SQL programmers use separate lines for clarity and ease of editing.
+Keywords
+SQL reserves a small number of words, called keywords, for specific purposes.
+Keywords can be entered in upper, lower, or mixed-case letters; they are shown here
+in all uppercase. Keywords may not be used as table or column names.
+Parameters
+Parameters are the ‘variable’ parts of each clause. When formulating a SQL
+statement, you insert the appropriate column names, table names, and other such
+values in place of the lowercase parameters shown above.
+
+if
+
+
+========== PDF PAGE 009 ==========
+BASIC QUERIES
+Selecting All Columns & Rows
+Selecting Specific Columns
+Selecting Specific Rows
+Sorting Rows
+Eliminating Duplicate Rows
+8
+
+
+========== PDF PAGE 010 ==========
+Selecting All Columns & Rows
+The simplest kind of query displays all the columns and all the rows of a single
+table. An asterisk is entered in the SELECT clause (to indicate that all columns
+should be included), and the table name is specified inthe FROM clause, like so:
+SELECT* E___[Entertainer |
+FROM JOBS V
+[L___[instructor |
+SELECT
+FROM RELIGIONS Y" [England [Catholic | __30
+All queries have SELECT and FROM clauses
+The FROM clause follows the SELECT clause
+The asterisk ( * ) means ‘all columns’
+The table name is specified in the FROM clause
+Columns and rows appear in arbitrary order
+9
+
+
+========== PDF PAGE 011 ==========
+Selecting All Columns & ROWS. continues
+The general syntax of a SQL SELECT statement appears below. Keywords and
+examples are shown in uppercase letters, while parameters appear in lowercase.
+SYNTAX SUMMARY
+SELECT. [DC
+FROM JOBS
+Exercises
+1. Ask the instructor for a brief tutorial in the use of the classroom database.
+2. Select all the columns and all the rows of the PERSONS table.
+3. Explore the COUNTRIES table using a SELECT statement.
+4. Take a look at the ERRORS table.
+5. Inspect the ARMIES table.
+_ Extra Credit
+6. Most self-respecting databases have a table called SYSCOLUMNS. Take a peek.
+7. Choose any other table from the SYSCOLUMNS table and display it.
+10
+
+
+========== PDF PAGE 012 ==========
+Selecting Specific Columns 7
+To select specific columns, we enter a list of columns in the SELECT statement
+(instead of an asterisk). Each column name is separated from the others by a
+comma and optional spaces. The columns are displayed in the order listed.
+SELECT TITLE
+FROM JOBS :
+SELECT TITLE, JOB [Entertainer [E_ |
+FROM JOBS /
+instructor [|__|
+SELECT *, JOB E[Enteraner Je
+FROM JOBS
+Column names are listed in the SELECT clause
+. Column names are separated by commas
+Columns appear in the order listed
+Rows appear in arbitrary order —
+4
+
+
+========== PDF PAGE 013 ==========
+Selecting Specific Columns continued
+The revised syntax of a SQL SELECT statement appears below. Note that it has
+been expanded to include the column list parameter in the SELECT clause.
+SYNTAX SUMMARY_ -
+[eEAUSE (PARAMETERS EOE
+SELECT
+fcolist LANGUAGE, COUNTRY
+FROW JOBS
+Exercises
+1. Select only the JOB column from the JOBS table.
+2. Show the NAME and BDATE columns from the PERSONS table.
+3. The RELIGIONS table contains three columns — COUNTRY, RELIGION, and
+PERCENT. Display all of these columns, but show them in reverse order.
+Extra Credit
+4. Show all the columns of the COUNTRIES table, but put the COUNTRY column on
+both ends (so we can line ‘em up with a ruler). Do this first without using an
+asterisk, then do it again with one.
+12
+
+
+========== PDF PAGE 014 ==========
+Selecting Specific Rows
+Rows in a table are identified by the values they contain. It is therefore important to
+understand the different categories of values that SQL supports, and the appropriate
+syntax for entering each kind of value in query statements.
+VALUE SUMMARY
+[CATEGORY [DESCRIPTION BaNPES
+NUMERIC
+“T, 1024000
+[decimal values (3.141519, -96
+NON- "Chamberlin', ‘SELECT’
+NUMERIC multiple words ‘We love SQL’, 'The LORD is good to me’
+single quotes '10 O"Clock'’, 'I don"t know’
+'yyyy-mm-dd' format '1996-01-01', 1996-12-31"
+Numeric values are entered in the normal way
+Numeric values are specified in queries as one or more of the following characters:
++-0123456789.
+The sign is optional, but must appear first. Only one decimal point is allowed. Note
+that commas, dollar signs, and percent signs are not allowed in numeric values.
+Non-numeric values are enclosed in quotes
+Non-numeric values, called strings, are entered inside of single quote marks. Use ;
+two consecutive single quote marks inside a string to represent a single quote.
+Date values are entered in 'yyyy-mm-dd' format
+While the SQL standard lacks a uniform representation of dates, the format shown
+above is supported in most SQL dialects. Dates must be enclosed in single quotes.
+13
+
+
+========== PDF PAGE 015 ==========
+Selecting Specific Rows continued
+
+A comparison is a phrase that consists of a column name, a comparison operator,
+
+and a value. All comparisons yield a result of either true or false. Comparisons are
+
+used to specify which rows of a table should be included in the result of a query.
+
+COMPARISON OPERATORS
+
+fF Equalto [NAME = EINSTEIN
+
+Not equal to BDATE <> 1944-05-02"
+
+POP < 100000
+
+Less than or equalto [NAME <='O"Grady’
+
+Greater than AREA > 999
+
+Greater than or equal to |BDATE >= '1962-06-19'
+
+A column name is specified on the left
+
+The column name can be entered in upper, lower, or mixed-case letters. In this text,
+
+columns names are shown in uppercase. Note that even though column names are
+
+non-numeric, they are not enclosed in quotes.
+
+A value is specified on the right
+
+Values must be entered appropriately for their value type — that is, numbers as they
+
+would normally be written, strings in single quotes, and dates in the 'yyyy-mm-dd'
+
+format. Values should be of the same type as columns to which they are compared.
+
+An operator is specified in the middle
+
+Comparison operators are placed between column names and values. Spaces on
+
+either side of a comparison operator are allowed, but are not required. However,
+
+spaces are not allowed between symbols in multiple symbol operators ( <>, <=, >= ).
+14
+
+
+========== PDF PAGE 016 ==========
+Selecting Specific Rows continued
+Comparisons are specified in the WHERE clause of a SQL SELECT statement. The
+WHERE clause must immediately follow the FROM clause. The result table includes
+all the rows of the source table where the comparison is true.
+SoLsTEvEN, (COUNTRY | __ AREA
+3679192
+SELECT COUNTRY, AREA = i 3849674
+FROM COUNTRIES sy 3696100
+WHERE AREA > 3000000 [Brazil [| 3286500
+Russia | __ 6592800
+meer
+FROM PERSONS —/ [Chekhov [Russia__|
+WHERE COUNTRY = ‘RUSSIA’ [Babel [Russia __|
+SOUSTAIEMENT NAME |BDATE
+[Dante [1265-03-21
+SELECT NAME, BDATE Shikabu [1000-09-03
+FROM PERSONS —/ 0354-04-30
+WHERE BDATE < "1300-01-01! [Magnus [1193-12-05
+[Paul [0013-06-01
+The WHERE clause follows the FROM clause
+Comparisons are entered in the WHERE clause
+Rows where the comparison is true are displayed
+15
+
+
+========== PDF PAGE 017 ==========
+Selecting Specific Rows continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the WHERE clause. A summary of SQL's comparison operators is also included.
+SYNTAX SUMMARY :
+SELECT
+
+LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+= [Equalto——~———(NAME= EINSTEIN |
+Not equal to BDATE <> '1944-05-02'
+POP < 100000
+Less than or equal to NAME <= 'O"Grady’
+Greater than AREA > 999
+Greater than or equal to_ | BDATE >= '1962-06-19"
+Exercises
+1. Display all columns and rows in the COUNTRIES table. Now show only countries
+
+whose area is less than 30 square miles. There should be 5 rows in the result.
+2. Show the name and country of everyone in the PERSONS table. Now limit the
+result to people who were born in Canada. The final result table contains 6 rows.
+3. Show the name and birth date of people born after 1964-01-01. There are 9 rows.
+Extra Credit
+4. What is the birth date of the person named O'Toole?
+16
+
+
+========== PDF PAGE 018 ==========
+Sorting Rows
+To sort the rows of a result table, use the ORDER BY clause. This optional clause
+must be the last clause in a query. Column names, column positions in the SELECT
+clause, and the keyword DESC (descending) can be entered as parameters.
+SELECT COUNTRY, AREA —\,__ | Vatican City
+ORDER BY AREA [Tuvalu |
+SELECT COUNTRY, AREA ga
+FROM COUNTRIES oY [Nau [8
+ORDER BY 2 [Tau |
+[Russia | _ 6592800
+FROM COUNTRIES an 3696100
+ORDER BY AREA DESC 3679192
+[Brazil | 3286500
+The ORDER BY clause must be last
+A column name or position can be specified
+DESC indicates a descending sort
+17
+
+
+========== PDF PAGE 019 ==========
+Sorting Rows continued
+Rows in a result table can be ordered based on the values in more than one column
+by entering a column list in the ORDER BY clause. The left-to-right order of the
+columns indicates the major-to-minor sort sequence.
+net LANGUAGE | "7 POR
+1651545
+SELECT LANGUAGE, POP 3413904
+FROM COUNTRIES 55979018
+ORDER BY LANGUAGE —/ 549338
+65359623
+533016
+20643769
+ea oa LANGUAGE] —_-POP|
+1651545
+SELECT LANGUAGE, POP 3413904
+FROM COUNTRIES ay 55979018
+ORDER BY LANGUAGE, POP DESC Cy 65359623
+30120420
+29168848
+28539321
+A column list is allowed in the ORDER BY clause
+Column names are separated by commas
+Columns are listed in major-to-minor sequence
+18
+
+
+========== PDF PAGE 020 ==========
+Sorting Rows continued
+
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+
+the ORDER BY clause. The square brackets indicate that DESC is optional.
+
+SYNTAX SUMMARY
+
+SELECT
+
+LANGUAGE, COUNTRY
+
+FROM JOBS
+
+WHERE AREA > 3000000
+
+ORDER BY col [ DESC ] list LANGUAGE DESC, COUNTRY
+
+pos [ DESC ] list 1 DESC, 3
+
+Exercises
+
+1. Show all columns of the PERSONS table for people from Ireland. There are 6
+such people. Now show them in alphabetical order.
+
+2. Display all columns of the COUNTRIES table for German-speaking countries.
+The result table contains 4 rows. Now sort by GNP, largest on top.
+
+3. Display the country, job, and name of all Italians in the database, sorted by name
+within job. There are 10 rows in the result table.
+
+Extra Credit
+
+4. Which country has the largest military budget? Which has the smallest? Which
+has the most troops? the most tanks? ships? planes?
+
+19
+
+
+========== PDF PAGE 021 ==========
+Eliminating Duplicate Rows
+Typically, tables do not contain duplicate rows. Queries, however, may result in
+duplicate rows when a subset of the columns is selected. The keyword DISTINCT is
+used in the SELECT clause to prevent the display of duplicate rows in a result table.
+SOLSAEVEND [RELIGION _
+Catholic
+SELECT RELIGION Catholic
+FROM RELIGIONS Catholic
+WHERE PERCENT = 100 ‘ Catholic
+ORDER BY RELIGION
+SasAey RELIGION _
+Catholic
+SELECT DISTINCT RELIGION . [Eastern Or...
+FROM RELIGIONS
+WHERE PERCENT = 100 |Muslim |
+ORDER BY RELIGION
+DISTINCT is entered after the keyword SELECT
+DISTINCT eliminates duplicate rows
+DISTINCT may only be entered once in a query
+20
+
+
+========== PDF PAGE 022 ==========
+Eliminating Duplicate Rows continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the optional keyword DISTINCT in the SELECT clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT ] LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+ORDER BY col | DESC ] ist LANGUAGE DESC, COUNTRY
+pos | DESC ] list 1 DESC, 3
+Exercises
+1. Display just the JOB column from the PERSONS table. There are 402 rows (don't
+bother counting them). Now eliminate the duplicates. Only 7 should remain.
+2. Display an alphabetical list of languages where the literacy rate is less than 30
+percent. Now eliminate the duplicates. The final result should have 9 rows.
+3. List the countries that have produced at least one scientist, sorted by country.
+Now remove duplicates. Only 10 rows should remain.
+Extra Credit
+4. Make an alphabetical list of religions practiced by less than five percent of their
+country's population. Eliminate any duplicate rows. 7 rows should remain.
+21
+
+
+========== PDF PAGE 023 ==========
+ADVANCED OPERATORS
+The LIKE Operator
+The AND Operator
+The BETWEEN Operator
+The OR Operator
+The IN Operator
+The IS NULL Operator
+Precedence and Negation
+22
+
+
+========== PDF PAGE 024 ==========
+The LIKE Operator
+The LIKE operator is used to find values that match a pattern. Patterns are always
+entered in quotes. A percent symbol is used to represent zero or more unknown
+characters; an underscore represents a single unknown character.
+SELECT NAME, COUNTRY <p, |Zimbalist
+FROM PERSONS 4
+oe [NAME | COUNTRY |
+[Einstein [Germany _|
+SELECT NAME, COUNTRY 7 >
+FROM PERSONS /
+WHERE NAME LIKE 'EINST__N';
+[Einstein [Germany _|
+SELECT NAME, COUNTRY ra), _ [Springsteen
+FROM PERSONS —/ [Steinbeck
+WHERE NAME LIKE '%ST__N%'
+LIKE finds values that match a pattern
+Percent ( % ) represents zero or more characters
+Underscore (_ ) represents one character
+23
+
+
+========== PDF PAGE 025 ==========
+The LIKE Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the LIKE operator in the WHERE clause, and the % and _ characters in the example.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] LANGUAGE, COUNTRY
+JOBS
+WHERE AREA > 3000000
+col LIKE pattern NAME LIKE '%ST__N%'
+ORDER BY col { DESC J list LANGUAGE DESC, COUNTRY
+pos | DESC ] list {1 DESO, 3
+Exercises
+1. Select all countries that include ‘guinea’ in their name. You should find 4 rows.
+2. Display all columns for people with the letter z as the second character in their
+name. There are 2 such individuals.
+3. Show all columns for persons born on July 15. There are 6 such people.
+Extra Credit
+4. Find all people with an apostrophe in their name. There are 3 such people.
+5. Make a list of religions that contain the word ‘orthodox’ in them. Sort the list, and
+make sure there are no duplicates. The result contains 10 rows.
+24
+
+
+========== PDF PAGE 026 ==========
+The AND Operator
+The AND operator is used to combine two comparisons, creating a compound
+comparison. The keyword AND is placed between the two comparisons. Both
+comparisons must evaluate to true for the compound comparison to be true.
+1950-08-15
+SELECT NAME, BDATE . Albert Il 1934-06-06
+FROM PERSONS [Achebe [1930-11-16
+WHERE NAME LIKE 'A%' V 1947-08-25
+AND BDATE >= '1900-01-01' 1920-08-22
+1935-10-01
+1700
+SELECT COUNTRY, GNP \ 1400
+FROM COUNTRIES [Jamaica [1600]
+WHERE GNP >= 1000 : 1170
+AND combines two comparisons
+AND is placed between two comparisons
+Both comparisons must evaluate to true
+25
+
+
+========== PDF PAGE 027 ==========
+The AND Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the AND operator in the WHERE clause.
+
+SYNTAX SUMMARY
+
+SELECT
+
+[DISTINCT] LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+col LIKE pattern NAME LIKE “ST N%'
+cempr AND cmpr NAME LIKE '%ST__N%' AND JOB ='S'
+ORDER BY col | DESC ] fist LANGUAGE DESC, COUNTRY
+pos [ DESC | list 4 DESC, 3
+
+Exercises
+
+4. List all columns for scientists from Germany. You should find 7 scientists.
+
+2. Display all columns for countries with a GNP less than three billion, and a literacy
+rate less than 40 percent. Remember that GNP is stored in millions of dollars.
+Sort the result by GNP. The result table contains 7 rows.
+
+3. Show the country name and literacy rate of countries where the literacy rate is
+between 55 and 60 percent. There are 7 rows.
+
+Extra Credit
+
+4. Show all columns for English people born in the 16th century, sorted by name.
+
+The result table contains 4 rows.
+
+5. Show all columns for the eight armies that have more than 100,000 troops, less
+than 1,000 tanks, less than 1,000 ships, and less than 1,000 planes.
+
+. 26
+
+
+========== PDF PAGE 028 ==========
+The BETWEEN Operator
+Some compound comparisons using the AND operator can be more conveniently
+expressed using the BETWEEN operator. BETWEEN compares each column value
+with a range of values. The range always includes the end points.
+Sse. [COUNTRY | LITERACY
+Equatorial... | si
+SELECT COUNTRY, LITERACY [Guatemala | 55 |
+AND LITERACY <= 60 [Ghana | 60
+ORDER BY LITERACY a a]
+Equatorial...
+SELECT COUNTRY, LITERACY
+FROM COUNTRIES
+WHERE LITERACY BETWEEN 55 AND 60 7
+ORDER BY LITERACY [Ghana | —60|
+BETWEEN compares each column value to a range
+The range includes both end points
+The second value must be greater than the first
+27
+
+
+========== PDF PAGE 029 ==========
+The BETWEEN Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the BETWEEN operator in the WHERE clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+col LIKE pattern NAME LIKE '%ST_ON%’
+empr AND cmpr NAME LIKE '%ST_N%' AND JOB ='S'
+col BETWEEN i AND j LITERACY BETWEEN 55 AND 60
+ORDER BY col | DESC } lst LANGUAGE DESC, COUNTRY
+pos | DESC J list 1 DESC, 3
+Exercises
+1. Using the BETWEEN operator, list all columns for countries with areas greater
+than or equal to five and less than or equal to 75 square miles. There are 5 rows.
+2. Select all columns for countries having between 100,000 and 200,000 people.
+There are 6 rows in the result.
+3. Select all columns for armies whose equipment includes over 300 but less than
+. 400 planes. There are 9 such armies.
+Extra Credit
+4. Select all columns for armies with at least 300,000 troops, whose budget is
+between 10 and 100 billion dollars. Remember that BUDGET is in millions of
+dollars. There are 4 such armies.
+28
+
+
+========== PDF PAGE 030 ==========
+The OR Operator
+The OR operator is used to combine two comparisons, creating a compound
+comparison. The keyword OR is placed between the two comparisons. Either or both
+comparisons must evaluate to true for the compound comparison to be true.
+SsmieveT NAME |[BDATE
+1483-06-15
+SELECT NAME, BDATE N 1509-06-04
+FROM PERSONS
+WHERE NAME = 'LUTHER'
+OR NAME = 'CALVIN'
+Sea COUNTRY _
+English
+SELECT COUNTRY, LANGUAGE English
+FROM COUNTRIES > English
+WHERE COUNTRY = 'GHANA' ey
+OR COUNTRY ='USA’
+OR COUNTRY = ‘FIJI
+OR combines two comparisons
+OR is placed between two comparisons
+Either or both comparisons must evaluate to true
+29
+
+
+========== PDF PAGE 031 ==========
+The OR Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the OR operator in the WHERE clause.
+SYNTAX SUMMARY
+oe PRS eee SL
+SELECT
+[DISTINCT] LANGUAGE, COUNTRY
+FROM 1088
+WHERE AREA > 3000000
+cal LIKE pattern NAME LIKE '%ST__N%'
+empr AND cmor NAME LIKE S87 N%' AND JOB ='S'
+col BETWEEN | AND j LITERACY BETWEEN 55 AND 60
+cmpr OR cmpr NAME = 'LUTHER' OR NAME ='CALVIN'
+ORDER BY col [ DESC J list LANGUAGE DESC, COUNTRY
+. pos [ DESC ] list 1 DESC, 3
+Exercises
+1. Display all columns in the ARMIES table for Israel and Iraq.
+2. Show all columns for people who were born on either 1835-10-19 or 1917-02-06.
+There are 4 such people... or are there?
+3. List names and birth dates for Poe, Hugo, and Dahl.
+Extra Credit
+4. How many people in the database were born in the 13th or 15th century?
+30
+
+
+========== PDF PAGE 032 ==========
+The IN Operator
+Some compound comparisons using the OR operator can be more conveniently
+expressed using the IN operator. IN compares each column value with a list of
+values. The list is enclosed in parentheses; the values are separated with commas.
+1802-08-05
+SELECT NAME, BDATE 1916-09-01
+WHERE NAME ='POE' LY
+OR NAME = 'HUGO'
+OR NAME = 'DAHL'
+[Hugo | 1802-08-05
+SELECT NAME, BDATE —>\, [Dahl___[1916-09-01
+FROM PERSONS L/ |Poe _ [1809-04-09
+WHERE NAME IN ( ‘POE’, 'HUGO', 'DAHL' ) Pf
+IN compares each column value to a list
+The list is enclosed in parentheses
+Values in the list are separated by commas
+31
+
+
+========== PDF PAGE 033 ==========
+The IN Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the IN operator in the WHERE clause.
+SYNTAX SUMMARY ,
+SELECT
+[DISTINCT] LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+col LIKE pattern NAME LIKE '%ST_oON%'
+empr AND cmpr NAME LIKE '%ST__N%' AND JOB ='S’
+col BETWEEN 1 AND} LITERACY BETWEEN 55 AND 60
+empr OR cmor NAME =‘LUTHER' OR NAME = ‘CALVIN’
+col IN ( value list ) NAME IN ('POE', 'HUGO', 'DAHL' )
+ORDER BY col | DESC | list LANGUAGE DESC, COUNTRY
+pos | DESC | lst 4 DESC, 3
+Exercises
+4. Show all columns for Einstein, Galilei, and Newton, using IN.
+2. Display all columns for countries with a literacy rate of 20, 40, or 60 percent.
+There are 5 such countries.
+3. List the names and countries of all scientists in the database who are from
+Germany, Austria, or Italy. There are 11 rows in the result table.
+Extra Credit
+4. Find all people from Germany, Austria, or Italy who are writers, entertainers, or
+business leaders. There are 11. Official job identifiers are in the JOBS table.
+32
+
+
+========== PDF PAGE 034 ==========
+The IS NULL Operator
+A null value is a missing entry in a column. Null means ‘unknown’ or ‘does not apply.’
+Nulls are neither blanks nor zeros (two nulls are not necessarily equal, and you
+cannot do arithmetic with nulls). The IS NULL operator locates rows with null values.
+SELECT COUNTRY, POP aN
+FROM COUNTRIES
+WHERE POP IS NULL
+—— Darus |
+SELECT NAME, BDATE Sys
+FROM PERSONS
+WHERE COUNTRY = 'IRAN'
+AND BDATE IS NULL
+Nulls are missing values
+Nulls are not the same as blanks
+Nulls are not the same as zeros
+IS NULL locates null values
+33
+
+
+========== PDF PAGE 035 ==========
+The IS NULL Operator continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the IS NULL operator in the WHERE clause.
+SYNTAX SUMMARY
+cc PMS pare
+SELECT
+[ DISTINCT ]j LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3600000
+col LIKE pattern NAME LIKE '%ST__N%’
+empr AND empr NAME LIKE '%ST_N%’ AND JOS ='S'
+col BETWEEN 1 AND j LITERACY BETWEEN 55 AND 60
+empr OR cmpr NAME =‘LUTHER' OR NAME = ‘CALVIN’
+col IN ( value list ) NAME IN CPOE’, ‘HUGO’, DAHL’)
+col IS NULL POP IS NULL
+ORDER BY col | DESC I fist LANGUAGE DESC, COUNTRY
+pos | DESC ] list 1 DESC, 3
+Exercises
+1. Show all columns for countries whose GNP is unknown. There is 1 such country.
+2. Display all columns for entertainers whose gender is null. There are 2 such.
+3. Select all columns for Israelis whose birth date is unknown. There are 9 of them.
+Extra Credit
+4. How many countries have an area less than 10 square miles and a GNP greater
+than 250 million? How many countries have an area less than 10 square miles
+and a GNP less than or equal to 250 million? Given those results, how many
+countries would you guess have an area less than 10 square miles?
+34
+
+
+========== PDF PAGE 036 ==========
+Precedence and Negation
+Parentheses are used to indicate precedence — the order in which comparisons are
+evaluated. SQL evaluates comparisons enclosed in parentheses first. The keyword
+NOT is used to negate, or reverse, the result of a comparison.
+CEC Ce eam aa
+:
+SELECT JOB, NAME
+FROM PERSONS
+AND (JOB ='S' OR JOB='W") Ww [Dante]
+ORDER BY JOB, NAME
+le _[Fabio —_—|
+SELECT JOB, NAME [M____|Epiphani_
+WHERE COUNTRY = ITALY’ —/
+AND NOT ( JOB ='S' OR JOB = 'W' )
+ORDER BY JOB, NAME
+Comparisons in parentheses are evaluated first
+NOT is placed in front of a comparison .
+NOT reverses the result of a comparison
+. 35
+
+
+========== PDF PAGE 037 ==========
+Precedence and Negation continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+parentheses and the keyword NOT in the WHERE clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] LANGUAGE, COUNTRY
+FROM JOBS
+WHERE AREA > 3000000
+[NOT] col LIKE pattern NAME LIKE ‘%ST__N%'
+emor AND empr NAME LIKE ‘%ST__ N%' AND JOB ='S’
+col BETWEEN I AND |} LITERACY BETWEEN 55 AND 60
+NAME = 'LUTHER' OR NAME = ‘CALVIN
+col IN ( value list ) NAME IN ('POE’, ‘HUGO', ‘DAHL }
+‘Fool IS NULL POP IS NULL
+( compound cmpr ) ( JOB = 'S' OR JOB ='W' )
+ORDER BY col { DESC Hist LANGUAGE DESC, COUNTRY
+pos [DESC ] list 1 DESC, 3
+Exercises
+4. Display all columns for Germans who are either theologians or business
+leaders. Sort the result by name. There are 3 rows.
+2. Modify the previous query to find all Germans who are not business leaders or
+theologians. The result contains 11 rows.
+Extra Credit
+3. How many armies, not including the USA and Russia, have a military budget
+greater than 30 billion dollars? There are...
+36
+
+
+========== PDF PAGE 038 ==========
+EXPRESSIONS
+Arithmetic Expressions
+Expressions in Other Clauses
+Column Aliases
+37
+
+
+========== PDF PAGE 039 ==========
+Arithmetic Expressions
+An arithmetic expression is a phrase formed with operands (numeric values and/or
+column names) and arithmetic operators (shown below). Arithmetic expressions are
+evaluated by SQL and replaced with the appropriate numeric value.
+ARITHMETIC OPERATORS
+| _[Subtact——=SS~S=*BDATE- 365
+* ‘| Multiply POP * 1.25
+PERCENT / 100
+2+(472)
+Operands can be numeric values or column names
+In an expression, valid operands include numbers, column names, and other
+expressions. When a column is used in an expression, the values in that column
+must be numeric or valid dates. Only addition and subtraction are valid with dates.
+Operators are specified between operands
+An arithmetic operator is placed between its operands, in the usual way. While
+spaces are not required on either side of arithmetic operators, spaces are included
+in the examples above for readability.
+Expressions in parentheses are evaluated first
+Arithmetic expressions that are enclosed in parentheses are evaluated by SQL first.
+The results are then combined with other expressions in the same statement. The
+placement of parentheses can significantly affect the value of the expression.
+
+38
+
+
+========== PDF PAGE 040 ==========
+Arithmetic Expressions continued
+Along with the asterisk and column names, expressions can be specified in the
+column list of a SELECT clause. SQL inserts a calculated column in the result table
+at the given position. The new column name defaults to the expression itself.
+Ee 2 COUNTRY | POP/AREA
+246.66
+SELECT COUNTRY, POP / AREA . 590.15
+FROM COUNTRIES | > |Liechtenst... 494.41
+WHERE LANGUAGE = 'GERMAN' e Switzerland 444.47
+Eee i) sl COUNTRY | GNP)
+147840
+SELECT COUNTRY, GNP * 1.1 " 1464100
+FROM COUNTRIES Liechtenst...
+WHERE LANGUAGE = 'GERMAN' Switzerland 164010
+Expressions are specified in the SELECT clause
+Expressions produce new columns in the result
+Expressions are calculated for each row
+39
+
+
+========== PDF PAGE 041 ==========
+Arithmetic Expressions continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+expressions in the SELECT clause. The arithmetic operators are also summarized.
+SYNTAX SUMMARY
+Cee | PARAMETERS (POMP
+SELECT
+[ DISTINCT] LANGUAGE, COUNTRY
+POP /AREA
+FROM
+WHERE AREA > 3000000
+ORDER BY col { DESC J list LANGUAGE DESC, COUNTRY
+pos | DESC | list 1 DESS, 3 :
+Geo VNC ee
+|- | Subtract BDATE - 365
+* | Multiply POP * 1.25
+PERCENT / 100
+(0 [Precedence __—*(2 (4/2) |
+Exercises
+1. If 20% of Canadians moved to the USA, how many new Americans would that be?
+2. How much money is spent per trooper in the USA? in China?
+3. Calculate the total number of military vehicles (tanks plus ships plus planes)
+owned by the United States.
+
+Extra Credit
+4. 45% of our military budget is spent on $125 hammers. How many do we own?
+
+40
+
+
+========== PDF PAGE 042 ==========
+Expressions in Other Clauses
+Since SQL treats expressions in SELECT statements as ‘virtual columns’ filled with
+calculated values, we can use expressions in place of column names in both the
+WHERE and ORDER BY clauses, as illustrated in the examples below.
+2272.26
+SELECT COUNTRY, POP / AREA ‘ 3029.58
+FROM COUNTRIES 11702.29
+WHERE POP / AREA > 2000 ‘ 2148.97
+Bangladesh 2235.70
+Sa SAVE
+11702.29
+SELECT COUNTRY, POP / AREA 3029.58
+WHERE POP / AREA > 2000 —/  |Bangladesh| 2235.70
+ORDER BY POP / AREA DESC 2148.97
+Expressions can be used in the WHERE clause
+Expressions can be used in the ORDER BY clause
+ra
+
+
+========== PDF PAGE 043 ==========
+Expressions in Other Clauses continues
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+expressions in the WHERE and ORDER BY clauses.
+
+SYNTAX SUMMARY
+
+eae PAS eee
+
+SELECT
+
+[DISTINCT] LANGUAGE, COUNTRY
+
+POP / AREA
+FROW JOBS
+WHERE AREA > 3000000
+POP /AREA> 00
+ORDER BY coi [ DESC J list LANGUAGE DESC, COUNTRY
+pos | DESC | ist 4 DESC, 3
+expr [ DESC ] list POP / AREA DESC
+
+Exercises
+
+4. Display the country, population, area, and the population density (POP/AREA) for
+countries whose population density is less than seven people per square mile.
+Put the highest population density on top. The result table contains 7 rows.
+
+2. Show the country, population, literacy rate, and number of literate people for all
+countries with over 100 million literates. To find the number of literates, divide the
+literacy rate by 100 and multiply the result by population. There are 7 rows.
+
+Extra Credit
+
+3. Let's assume that all armies spend 30 percent of their budget on ashtrays, and
+that the average military ashtray costs $650. Display each country and the :
+number of ashtrays per soldier, but only if the number of ashtrays per soldier is
+greater than 10. Put the largest count on top. There are 9 such countries.
+
+42
+
+
+========== PDF PAGE 044 ==========
+Column Aliases
+The keyword AS can be used in the SELECT clause to define a column alias — a
+user-assigned name for a column. Column aliases can be specified for any column,
+but they are most frequently used to give meaningful names to calculated columns.
+SGLSTAEMENT COUNTRY | POP/AREA
+11702.29
+SELECT COUNTRY, POP / AREA . {Malta | 3029.58
+FROM COUNTRIES 2272.26
+WHERE POP / AREA > 2000 4 Bangladesh} 2235.70
+ORDER BY POP / AREA DESC 2148.97
+ne [COUNTRY |. DENSITY|
+11702.29
+SELECT COUNTRY, [Matta | 3029.58
+POP / AREA AS DENSITY > 2272.26
+FROM COUNTRIES | /  |Bangladesh| 2235.70
+WHERE DENSITY > 2000 2148.97
+ORDER BY DENSITY DESC fo
+Column aliases are defined in the SELECT clause
+Aliases can be used in the WHERE clause
+Aliases can be used in the ORDER BY clause
+AS is optional in some dialects
+43
+
+
+========== PDF PAGE 045 ==========
+Column Aliases continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the keyword AS and column aliases in the SELECT clause.
+
+SYNTAX SUMMARY
+
+SELECT
+
+[DISTINCT ] col [ AS alias ] list LANGUAGE AS LANG, COUNTRY
+expr [ AS alias ] list POP / AREA AS DENSITY
+
+FROW JOBS
+
+WHERE AREA > 3000000
+POP /AREA > 300
+
+ORDER BY col { DESC Tlist LANGUAGE DESC, COUNTRY
+
+pos [ DESC J iist 1 DESC,3
+exor | DESC ] list POP / AREA DESC
+
+Exercises
+
+41. Show the country, population, literacy rate, and number of literate people for all
+countries with over 100 million literates. Call the calculated column READERS,
+and use this alias wherever appropriate. There are 7 rows in the result.
+
+2. Using a column alias, display the country, population, GNP, and GPP (short for
+gross personal product = GNP * 1000000 / POP) for countries whose GPP is over
+20,000. Sort by GPP descending. The result contains 9 rows.
+
+Extra Credit
+
+3. It is proposed that the nations of the world reduce their troops by 20% and apply
+the savings to nuclear power plants. An average trooper costs $20,000. How
+much will each country contribute? Call the calculated column FISSION_FUND,
+put the largest on top, and eliminate countries contributing less than two billion.
+
+44
+
+
+========== PDF PAGE 046 ==========
+FUNCTIONS
+Statistical Functions
+Grouping
+Functions in Other Clauses
+45
+
+
+========== PDF PAGE 047 ==========
+Statistical Functions
+A statistical function is a built-in program that accepts a parameter and returns a
+summary value. The parameter may be either a column name or an expression. The
+five statistical functions supported by standard SQL are shown in the following table.
+STATISTICAL FUNCTIONS
+COUNT () Count all rows COUNT (* )
+Count non-null rows COUNT ( JOB )
+[Count unique rows | COUNT (DISTINCT JOB)
+SUM () Total value SUM ( POP )
+MIN () Smallest value MIN ( POP )
+Largest value MAX (POP )
+AVG() | Average value [AVG (POP/AREA)
+Statistical functions accept parameters
+Parameters are either column names or expressions. Parameters must always be
+enclosed in parentheses. Note that spaces inside and outside the parentheses are
+optional, but are shown in the examples above for readability.
+Statistical functions return summary values
+SUM and AVG can only be used with columns that contain numeric values. COUNT,
+MIN, and MAX can be used with any type of column. All statistical functions operate
+on a single column or expression.
+COUNT accepts a variety of parameters
+COUNT(*) produces a count of rows. COUNT(column) produces a count of rows
+where the specified column contains non-null values. COUNT(DISTINCT column)
+produces a count of unique, non-null values in the given column.
+46
+
+
+========== PDF PAGE 048 ==========
+Statistical Functions continued
+If a SELECT clause contains nothing but statistical functions, SQL displays grand
+totals for the query. The resulting table contains one row, with one column for each
+statistical function. Column aliases may be used to rename the column(s).
+16025475
+SELECT AVG ( POP ) i > ;
+FROM COUNTRIES
+WHERE LANGUAGE = 'ENGLISH'
+Lei cans: EISHEST
+263814032
+SELECT MIN ( POP ) AS LOWEST, .
+MAX ( POP ) AS HIGHEST >
+FROM COUNTRIES 4
+WHERE LANGUAGE = 'ENGLISH'
+Only functions are specified in the SELECT clause
+The result contains only one row
+The result contains one column for each function
+Column aliases may be assigned
+47
+
+
+========== PDF PAGE 049 ==========
+Statistical Functions continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+functions in the SELECT clause. A summary of statistical functions is also shown.
+SYNTAX SUMMARY
+SELECT
+DISTINCT} col | AS alias | list LANGUAGE AS LANG, COUNTRY
+expr [ AS allas ] list POP / AREA AS DENSITY
+func [ AS alias ] list MIN ( POP ) AS LOWEST
+FROM JOBS
+WHERE AREA > 3000000
+ORDER BY col [ DESC ] list LANGUAGE DESC, COUNTRY
+pos [ DESC ] list 4 DESC, 3
+expr [ DEST ] list POP / AREA DESC
+COUNT () Count all rows COUNT (*)
+Count non-null rows COUNT ( JOB )
+COUNT ( DISTINGT JOB)
+SUM () Total value SUM ( POP )
+MIN () Smallest value MIN ( POP )
+Largest value MAX ( POP )
+AVG () AVG (POP / AREA)
+Exercises
+4. Find the total number of troops in the ARMIES table. You should get 17,846,400.
+2. Show the minimum, maximum, and average literacy rates for French-speakers.
+The minimum is 18%, the maximum is 100%, and the average is 51.38%.
+3. Find a count of countries (190) and a count of distinct languages (79) in one query.
+48
+
+
+========== PDF PAGE 050 ==========
+Grouping
+lf a SELECT clause contains column names and functions, SQL displays subtotals.
+The specified columns must also be listed in the GROUP BY clause. SQL divides
+the table into groups, calculates subtotals for each, and displays one row per group.
+es |
+SELECT JOB, ae ee) .
+COUNT (*) AS TOTAL Ce ET)
+FROM PERSONS R [a
+WHERE GENDER = 'MALE' F
+GROUP BY JOB
+ORDER BY JOB wo |
+SOU STATEMENT op [COUNTRY | _TOTAL|
+B_[England
+SELECT JOB, COUNTRY, B_|Francee |
+COUNT (*) AS TOTAL \ |B [Germany [2
+FROM PERSONS iB usa | a
+WHERE GENDER = ‘MALE’ Ce fAustia |
+GROUP BY JOB, COUNTRY E [Belgium
+ORDER BY JOB, COUNTRY E [Canada| |
+Group columns are specified in the SELECT clause
+Group columns are repeated in the GROUP BY clause
+GROUP BY follows the FROM and WHERE clauses
+49
+
+
+========== PDF PAGE 051 ==========
+G ro u pl ng continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the GROUP BY clause following the WHERE clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] col [ AS alias ] list JOB, COUNTRY
+expr | AS allag | st POP / AREA AS DENSITY
+func [AS alias ] list MIN (POP ) AS LOWEST
+FROM
+WHERE AREA > 3000000
+GROUP BY JOB, COUNTRY
+' JORDER BY col { DESC | list LANGUAGE DESC, COUNTRY
+pos [ DESC J list 4 DESC, 3
+expr [ DESC | ist POP / AREA DESC
+Exercises
+1. Display each language and the total number of people that speak it. Limit your
+result to the following languages: Hebrew, Spanish, English, and French.
+2. List the minimum, maximum, and average literacy rates for the above languages.
+3. In a single query, calculate the number of males and females in each of the
+following countries: Canada and France. Sort by gender within country.
+Extra Credit
+4. List the number of people of each gender that do each job. Do not include people
+whose gender is unknown. Sort the result by gender within job. The result table
+should contain 12 rows.
+50
+
+
+========== PDF PAGE 052 ==========
+Functions in Other Clauses
+Since SQL sorts a result after all other processing has taken place, a function may
+be specified in the ORDER BY clause, as shown below. The function can be entered
+directly, or referenced via a column alias defined in the SELECT clause.
+San TC Joa | COUNT®)
+a Cr)
+SELECT JOB, COUNT (*) | wo
+FROM PERSONS = Mf 36
+WHERE GENDER = MALE" —yY | [28
+GROUP BY JOB
+ORDER BY COUNT (* ) DESC RR | 14
+Sse co ae
+a a)
+SELECT JOB, COUNT (*) AS TOTAL wT
+WHERE GENDER = ‘MALE’ —/ |B ||
+GROUP BY JOB
+ORDER BY TOTAL DESC RR | 14
+Functions can be used in the ORDER BY clause
+Functions can be entered directly
+Functions can be referenced via column aliases
+51
+
+
+========== PDF PAGE 053 ==========
+Functions in Other Clauses continued
+Functions cannot be specified in the WHERE clause because that clause is
+evaluated before grouping (and function execution) takes place. Functions can,
+however, appear in the HAVING clause, which is processed after grouping occurs.
+csv ee
+ae IC
+SELECT JOB, COUNT (*) AS TOTAL a ee:
+WHERE GENDER = MALE’ —/ jp | 28 |
+GROUP BY JOB
+ORDER BY TOTAL DESC Rf
+SsAeer fee CA
+a a)
+SELECT JOB, COUNT (*) AS TOTAL a a)
+FROM PERSONS ee ET]
+WHERE GENDER = ‘MALE’
+GROUP BY JOB
+HAVING TOTAL > 30
+ORDER BY TOTAL DESC
+The HAVING clause follows the GROUP BY clause
+_ The HAVING clause is just like WHERE except...
+The HAVING clause is executed after grouping
+52
+
+
+========== PDF PAGE 054 ==========
+Functions in Other Clauses continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the HAVING clause, and the extension of the ORDER BY clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] col | AS alias | list LANGUAGE AS LANG, COUNTRY
+exor [ AS alias | ist POP / AREA AS DENSITY
+func [ AS. allas ] list MIN (POP ) AS LOWEST
+JOBS
+WHERE AREA > 3000000
+GROUP BY JOB, COUNTRY
+HAVING COUNT (*)> 30
+ORDER BY col | DESC | list LANGUAGE DESC, COUNTRY
+pos | DESC J ist 1 DESC, 3
+expr [ DESC | list POP / AREA DESC
+func [ DESC ] list COUNT (* ) DESC
+Exercises
+1. Count the writers in each country. Sort by count descending. There are 12 rows.
+2. List languages that are spoken by less than a million people. There are 11 rows.
+3. Find the minimum, maximum, and average literacy rates for each language
+whose minimum is not equal to the maximum. The result contains 13 rows.
+Extra Credit
+4. Display language, total area, and total population for all languages spoken in
+more than one country. Put the largest total area on top. There are 13 rows.
+53
+
+
+========== PDF PAGE 055 ==========
+MULTI-TABLE QUERIES
+Joins
+Table Aliases
+Unions
+54
+
+
+========== PDF PAGE 056 ==========
+Joins
+
+A full column name consists of a table name, a period, and a column name, with no
+
+intervening spaces. Full column names are necessary in multi-table queries when
+
+the same column name appears in more than one table.
+
+FULL COLUMN NAMES FOR THE EXERCISE DATABASE
+
+PERSONS
+INAME ____PERSONSNAME Ci
+
+COUNTRIES
+PoP ——~S~SC*COOUNTRIESPOP—=*d
+
+ARMIES
+sHips——~SC*ARMIESSSHIPS
+
+JOBS
+
+Se ee
+
+RELIGIONS
+
+Full column name format is tablename.columnname
+
+55
+
+
+========== PDF PAGE 057 ==========
+Joins , continued
+Columns from two or more tables can be combined into a single result table using a
+technique called joining. The principles behind joining are illustrated in the three
+steps below. Starting with two tables that have at least one column in common...
+PERSONS JOBS
+PERSON |
+[1 [Einstein [S|
+2 [Dickens |W _|
+E [Entertainer |
+1) We append ALL the rows of the second table onto EACH of the rows of the first...
+[einstein [S—([S__—_—_—[ Scientist _|
+einstein [Sw ——*(Wrrter—_—|
+[einstein [8 [E Entertainer |
+2) Then we select only the rows where the common columns contain equal values...
+[einstein [s_——«([S__——_—[Scientist |
+3) Finally, we eliminate the redundant column. The result is:
+[PERSON [NAME [JOB [TLE
+
+56
+
+
+========== PDF PAGE 058 ==========
+J OIns continued
+To join two or more tables using SQL, 1) list all the required tables in the FROM
+clause; 2) enter the appropriate comparison(s) in the WHERE clause; and 3) specify
+which columns should appear in the result in the SELECT clause. Like so:
+PERSONS JOBS
+[PERSON [NAME JOB
+[Einstein [S|
+[Entertainer |
+SELECT PERSON, NAME, PERSONS.JOB, TITLE aN :
+WHERE PERSONS.JOB = JOBS.JOB ,
+[Einstein |S __—_—([ Scientist _
+Multiple tables are specified in the FROM clause
+Join comparisons are entered in the WHERE clause
+Full column names are employed as necessary
+; 57
+
+
+========== PDF PAGE 059 ==========
+Joins continued
+Note that the SELECT clause now allows full column names, FROM supports a table
+list, and the WHERE clause includes column-to-column comparisons.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] col [ AS alias ] list NAME, PERSONS.JOB, TITLE
+
+expr [ AS allas ] list POP / AREA AS DENSITY
+
+func [AS allas | list MIN (POP ) AS LOWEST
+FROM |[tablelist_ __—_—_—_—__|PERSONS, JOBS
+WHERE PERSONS.JOB = JOBS.JOB
+GROUP BY JOB, COUNTRY
+HAVING COUNT (")> 30
+ORDER BY co! [ DESC ] list LANGUAGE DESO. COUNTRY
+
+pos [ DESC J list 4 DESC, 3
+
+expr [ DESC ] list POP / AREA DESC
+
+func [ DESC ] list COUNT (* } DESG
+Exercises
+1. List the name and native language of each scientist born in the 20th century.
+
+There are 6 rows in the result.
+2. List the country, the GNP, and the military budget for all countries with over 100
+million people. There are 8 rows in the result.
+3. Revise the previous query to include the percent of GNP spent on the military.
+Extra Credit
+4. Approximately how many members of the German military are Protestant?
+58
+
+
+========== PDF PAGE 060 ==========
+Table Aliases
+The keyword AS can be used in the FROM clause to define a table alias — a
+user-assigned name for a table. Table aliases can be specified for any table, but
+they are most frequently used in multi-table queries to shorten full column names.
+
+SELECT PERSON, NAME, PERSONS.JOB, TITLE
+
+FROM PERSONS, JOBS
+
+WHERE PERSONS.JOB = JOBS.JOB
+ie Se ee
+
+SELECT PERSON, NAME, P.JOB, TITLE
+
+FROM PERSONS AS P, JOBS AS J
+
+WHERE P.JOB = J.JOB
+Table aliases are defined in the FROM clause
+Table aliases can be used in any clause
+Once an alias is defined, the original cannot be used
+AS is optional in some dialects
+
+59
+
+
+========== PDF PAGE 061 ==========
+Table Aliases continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+table aliases in the FROM clause.
+SYNTAX SUMMARY
+SELECT
+[DISTINCT] col [ AS allas | jist NAME, PERSONS.JOB, TITLE
+expr [ AS allas ] list POP / AREA AS DENSITY
+func [ AS alles | list MIN (POP } AS LOWEST
+FROM table [ AS alias ] list PERSONS, JOBS AS J
+WHERE PERSONS.JOB = J.JOB
+GROUP BY JOB, COUNTRY
+[HAVING [comparisons with funes [COUNT (*)> 30
+ORDER BY col [ DESC ] list LANGUAGE DESC, COUNTRY
+pos [ DESC ] list 7 DESC, 3
+axor | DESC | ist POP / AREA DESC
+func | DESC | ist COUNT (* } DESC
+Exercises
+1. Using table aliases, display country, population, and number of troops for each
+country with more than 100 million people. The are 8 rows in the result.
+2. List all languages spoken in countries that are over 90 percent Muslim. Use table
+aliases, and eliminate duplicates from the result. There are 4 such languages.
+Extra Credit
+3. List the name, job title, and native language for all persons in the database born
+before January 1, 1400. There are 10 such people.
+60
+
+
+========== PDF PAGE 062 ==========
+Unions
+A union combines the rows of two similar queries into a single result with no
+duplicates. The keyword UNION is placed between the queries. The ORDER BY
+clause, if used, must specify column positions and appear in the final query only.
+SELECT COUNTRY
+FROM COUNTRIES india | [india
+WHERE POP > 200000000
+SELECT COUNTRY ~V
+FROM RELIGIONS
+WHERE RELIGION = ‘ATHEISM'
+AND PERCENT > 30 [Russia |
+ORDER BY 1 a
+The number and type of columns must match
+The UNION keyword is placed between the queries
+ORDER BY, if used, must be the last clause
+ORDER BY must specify column positions
+Duplicate rows are not included in the result
+61
+
+
+========== PDF PAGE 063 ==========
+U n ions continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+the UNION clause.
+SYNTAX SUMMARY
+SELECT
+DISTINCT] col [AS allas ] list NAME, PERSONS. JOB, TITLE
+
+exor [ AS allas | list POP / AREA AS DENSITY
+
+func [ AS alias | list MIN (POP } AS LOWEST
+FROM table [ AS allas ] list PERSONS, JOBS AS J
+WHERE PERSONS.JOB = J.JOB
+GROUP BY JOB, COUNTRY
+HAVING COUNT (7}> 30
+UNION SELECT.
+ORDER BY col | DESC } list LANGUAGE DESC, COUNTRY
+
+pos | DESC | list 7 DESC, 3
+
+expr [| DESC | ist POP / AREA DESC
+
+func [ DESC jist COUNT (*) DESC
+Exercises
+1. List the eight countries that are more than 40% Protestant; then list the four that
+
+speak German. Union the previous two. How many rows are in the final result?
+2. Union all countries that have produced a scientist, with all countries that have a
+military budget over 10 billion. Sort the result by country name. There are 12 rows.
+Extra Credit
+3. List person, country, and language names where the second letter is Z.
+62
+
+
+========== PDF PAGE 064 ==========
+QUERIES WITHIN QUERIES
+Single-Valued Subqueries
+Multi-Valued Subqueries
+Correlated Subqueries
+63
+
+
+========== PDF PAGE 065 ==========
+Single-Valued Subqueries
+A single-valued subquery is a query that 1) produces a result with a single column
+and a single row; and 2) is ‘nested’ in the WHERE clause of another query.
+Subqueries must be enclosed in parentheses.
+SESE
+. 30150531
+‘ SELECT AVG ( POP )
+FROM COUNTRIES 4
+SQUSTATEMENE
+81337641
+SELECT COUNTRY, POP ‘ 263814032
+FROM COUNTRIES [England | 58295119
+WHERE POP > 30150531 V 34292742
+36200251
+93985648
+SS Fe COUNTRY | POP!
+81337541
+SELECT COUNTRY, POP . 263814032
+FROM COUNTRIES [England | 58295119
+WHERE POP > (SELECT AVG ( POP ) 4 34292742
+FROM COUNTRIES ) 36200251
+93985848
+Single-valued queries can be used in comparisons
+Subqueries are enclosed in parentheses
+64
+
+
+========== PDF PAGE 066 ==========
+Single-Valued Subqueries continued
+The current syntax of a SQL SELECT statement appears below. Note the addition of
+single-valued subqueries in the WHERE clause.
+SYNTAX SUMMARY
+SELECT
+[ DISTINCT] col [ AS alias ] list NAME, PERSONS JOB, TITLE
+expr [AS allas } ist POP / AREA AS DENSITY
+furs [ AS alias | list MIN CPOP ) AS LOWEST
+FROM table [ AS allas ] list PERSONS, JOBS AS J
+WHERE PERSONS.JOB = J.JOB
+column oper ( subquery )| POP > (SELECT AVG ( POP )... )
+GROUP BY JOB, COUNTRY
+HAVING COUNT (7) >30
+UNION SELECT.
+ORDER BY LANGUAGE DESC, COUNTRY
+Exercises
+1. Find the largest population of all countries. Now use that query as a subquery to
+display all columns for the country with the largest population.
+2. Display all columns for armies whose budget is higher than the average budget
+of all armies. There are 5 rows in the result table.
+Extra Credit
+3. Show the native language, name, job title, and birth date of all people with the
+same job as Luther. Sort by name within language. The result contains 13 rows.
+65
+
+
+========== PDF PAGE 067 ==========
+Multi-Valued Subqueries
+A multi-valued subquery is a query that 1) returns a single-column result with zero,
+one, or more rows; and 2) is 'nested' in the WHERE clause of another query.
+Multi-valued subqueries always follow the IN operator.
+FROM PERSONS / {- |
+WHERE GENDER = 'FEMALE'
+Hf Instructor |
+SELECT JOB, TITLE ‘ Theologian
+WHERE NOT JOB IN V
+('W,'R’, E'S’, 'M') Key Grip
+L__|Instructor _|
+SELECT JOB, TITLE Theologian
+FROM JOBS IB _—|[Business... | .
+WHERE NOT JOB IN
+( SELECT DISTINCT JOB 4 Key Grip
+FROM PERSONS
+WHERE GENDER = 'FEMALE' )
+Multi-valued subqueries follow the IN operator
+66
+
+
+========== PDF PAGE 068 ==========
+Multi-Valued Subqueries continued
+; The current syntax of a SQL SELECT statement appears below. Note the addition of
+multi-valued subqueries in the WHERE clause.
+SYNTAX SUMMARY
+SELECT
+~ TEDISTINCT? col { AS alias } list NAME, PERSONS.JOB, TITLE
+exor | AS allas |] ist POP / AREA AS DENSITY
+func [ AS allas | list MIN (POP ) AS LOWEST
+FROM table [| AS alias ] list PERSONS, JOBS AS J
+WHERE PERSONS.JOB = J.JOB
+column oper ( subguery }|POP > (SELECT AVG (POP)... )
+column IN (subquery ) |JOBIN (SELECT DISTINCT JOB ... )
+GROUP BY JOB, COUNTRY
+HAVING comparisons with funcs | COUNT (*}>30
+UNION SELECT...
+ORDER BY LANGUAGE DESC, COUNTRY
+Exercises
+1. Make a list of countries whose literacy rate is less than 50%. Now, use that query
+to show all columns for writers born in any of those countries. There are 2 rows.
+2. Display all columns for people who were born in countries that are over 95% .
+Catholic. There are 13 such people.
+Extra Credit
+3. Show all columns for military leaders born in English-speaking countries that
+have less than the average number of troops in their army. There are 2 rows.
+67
+
+
+========== PDF PAGE 069 ==========
+Correlated Subqueries
+A correlated subquery is a single- or multi-valued subquery that references the outer
+query via a table alias defined in the outer query's FROM clause. The subquery is
+executed once for each row of the outer query.
+SELECT JOB, NAME
+FROM PERSONS
+WHERE JOB ='S' 7™>
+AND BDATE = —/
+( SELECT MIN ( BDATE )
+FROM PERSONS
+WHERE JOB ='S')
+eine [08 NAVE
+E_[Hepbun
+SELECT JOB, NAME Shikabu
+FROM PERSONS AS P [M____[Montcaim_|
+WHERE BDATE = [Dupont |
+( SELECT MIN ( BATE ) S_____[Magnus |
+FROM PERSONS tT [Pau __|
+WHERE JOB = P.JOB ) Ro [dean
+Correlated subqueries are executed multiple times
+Correlated subqueries require table aliases
+68
+
+
+========== PDF PAGE 070 ==========
+Correlated Subqueries continued
+The current syntax of a SQL SELECT statement appears below. Note that correlated
+subqueries can be single-valued or multi-valued, and require table aliases.
+SYNTAX SUMMARY
+SELECT
+[ DISTINCT] cal [ AS alias | list NAME, PERSONS JOB, TITLE
+expr [ AS alias ] list POP / AREA AS DENSITY
+func [ AS alias ] list MIN (POP ) AS LOWEST
+FROM table [ AS alias ] list PERSONS AS P
+WHERE PERSONS.JOB = J.JOB
+column oper ( subquery )|BDATE = ( SEL ... WHERE JOB = P.JOB )
+column IN (subquery ) |BDATE IN (SEL ... WHERE JOB = P.JOB )
+GROUP BY JOB, COUNTRY
+COUNT (7)> 30
+SELECT.
+ORDER BY LANGUAGE DESC, COUNTRY
+Exercises
+1. Show the job and name for the youngest person from each profession. The result
+has 7 rows and includes such people as Grisham, Mountbatten, and Forbes.
+2. Using a single query with a correlated subquery, show all columns for the
+youngest male and the youngest female. What else do they have in common?
+Extra Credit
+3. Find the dominant religion in each German-speaking country. The result table
+contains 4 rows.
+69
+
+
+========== PDF PAGE 071 ==========
+ee
+MAINTAINING TABLES
+Inserting Rows
+Updating Rows
+Deleting Rows
+Transactions
+70
+
+
+========== PDF PAGE 072 ==========
+Inserting Rows
+New rows may be inserted into a table one at time using the SQL INSERT statement.
+A table name and column list are specified in the INTO clause, and a value list,
+enclosed in parentheses, is entered in the VALUES clause.
+COUNTRIES ( BEFORE )
+28539321/ 919595] 89000
+11101633, 39449| _10000]Serbo-Gro..| 89
+
+INSERT
+
+INTO COUNTRIES ( COUNTRY, LITERACY, AREA, POP )
+
+VALUES ( ‘Beulah’, 100, 1146807, 144000 )
+COUNTRIES ( AFTER )
+[COUNTRY | POP] AREA| GNP LANGUAGE | LITERACY
+28539321] 919595] 89000
+11401833| 39449) _10000|Serbo-Gro..| 89]
+a4ooo| 1146807) |; S| ——«*O
+A table name is specified in the INTO clause
+A column list follows the table name
+Appropriate values are listed in the VALUES clause
+Unlisted columns are assigned default values
+
+71
+
+
+========== PDF PAGE 073 ==========
+Inserting Rows continued
+The general syntax of a SQL INSERT statement appears below. It contains three
+clauses: INSERT, INTO, and VALUES.
+
+INSERT SYNTAX SUMMARY
+
+INSERT fC
+
+INTO table ( col list ) COUNTRIES ( COUNTRY, POP )
+
+VALUES ( value list ) ( ‘Beulah’, 144000 )
+
+Exercises
+
+1. Select all columns and all rows of the JOBS table. Now add a row to the JOBS
+table using 'A' for the job and ‘Author’ for the title.
+
+2. Select all columns for persons with a person number greater than or equal to
+500. Now add yourself to the PERSONS table as person number 500. Fill in all of
+the columns. If your job is not in the JOBS table, use job 'R'.
+
+3. Add a friend to the PERSONS table. Use 501 as the person number.
+
+/ 72
+
+
+========== PDF PAGE 074 ==========
+Updating Rows
+You can modify one or more rows of a table using the UPDATE statement. The table
+is specified in the UPDATE clause, and new values are entered in the SET clause.
+All rows are updated unless the WHERE clause is used to restrict the operation.
+COUNTRIES ( BEFORE )
+28530821| 919595 89000
+11101833] _38449[ _10000|Serbo-Gro..| 89
+44o00] 1146807]; | ~~
+ee ae
+
+UPDATE COUNTRIES
+
+SET AREA = 53501998, LANGUAGE = 'Hebrew', POP = 100000000
+
+WHERE COUNTRY = 'Beulah'
+COUNTRIES (AFTER )
+28530321, 919595] 89000
+11107833] 39449 10000|Serbo-Oro..| 89
+700000000| 53501098, __——-|Hebrew | __100
+A table name is specified in the UPDATE clause
+New values are specified in the SET clause
+The WHERE clause specifies which rows to update
+Omitting the WHERE clause updates all rows
+
+73
+
+
+========== PDF PAGE 075 ==========
+Updating Rows continued
+The general syntax of a SQL UPDATE statement appears below. It contains three
+clauses: UPDATE, SET, and the optional WHERE clause.
+UPDATE SYNTAX SUMMARY
+Case PASANETERS eee
+UPDATE COUNTRIES
+AREA = 7982, LANGUAGE = Hebrew
+WHERE COUNTRY = ‘Beulah’
+Exercises
+1. Change all of the writers to authors. Run a query to verify your changes.
+2. Change your birth date to a more recent date, and your job to entertainer. But don't
+kid yourself — you're not getting any younger. Run a query to verify your changes.
+
+3. Now change the authors back to writers. Verify the result.
+
+74
+
+
+========== PDF PAGE 076 ==========
+Deleting Rows
+You can delete one or more rows from a table using the DELETE statement. A table
+is specified in the FROM clause, and optional comparisons are entered in the
+WHERE clause. Omitting the WHERE clause deletes all rows.
+COUNTRIES ( BEFORE )
+[COUNTRY ["“"Pop| AREA] _GNP/LANGUAGE| LITERACY,
+28539321] 919595] 89000
+4101833] 39449] _10000|Serbo-Gro..| 89
+fo0000000[ 53501008] __—-|Hebrew | 100,
+
+DELETE
+
+FROM COUNTRIES
+
+WHERE COUNTRY = ‘Yugoslavia’
+COUNTRIES ( AFTER )
+28539321| 919595] 69000
+00000000] 53501996) ___—-|Hebrew | __100|
+A table name is specified in the FROM clause
+The WHERE clause specifies which rows to delete
+Omitting the WHERE clause deletes all rows
+
+75
+
+
+========== PDF PAGE 077 ==========
+Deleting Rows continued
+
+The general syntax of a SQL DELETE statement appears below. It contains three
+
+clauses: DELETE, FROM, and the optional WHERE clause.
+
+DELETE SYNTAX SUMMARY
+
+a
+
+FROM COUNTRIES
+
+WHERE COUNTRY = ‘Yugoslavia’
+
+Exercises
+
+1. Delete your friend and yourself from the database using separate statements.
+Run a query to verify that you no longer exist. Pinch yourself — you really do.
+
+2. Run a query to count the number of people born in the 18th century. There are 27
+such people. Now delete them. Re-run the count to verify the changes.
+
+3. How many rows are there in the RELIGIONS table? Delete all of the rows where
+the religion includes ‘orthodox’ in the name. There should be 369 rows left.
+
+76
+
+
+========== PDF PAGE 078 ==========
+Transactions
+A transaction is a collection of related maintenance operations whose effects can be
+permanently applied to, or completely removed from a database. Transactions can
+include insert, update, and/or delete operations against one or more tables.
+2. =...
+ROLLBACK
+
+ROLLBACK permanently reverses transactions
+The ROLLBACK statement 'undoes' all maintenance operations performed since the
+beginning of the session, or since the previous COMMIT, whichever is more recent.
+COMMIT permanently applies transactions
+The COMMIT statement permanently applies all maintenance operations performed
+since the beginning of the session, or since the previous COMMIT to the database.
+
+77
+
+
+========== PDF PAGE 079 ==========
+Transactions continued
+The general syntax of SQL transaction statements appears below. There are two
+distinct statements, ROLLBACK and COMMIT.
+ROLLBACK SYNTAX SUMMARY
+(IAUSE| PARAMETERS EME
+ROUBACK |] C™—~—SCSCSdY
+COMMIT SYNTAX SUMMARY
+ike ieee a parE Sa) ae
+com fT C—~—~—CSCsY
+Exercises
+1. Rollback all of the changes made to the database so far. Is 'A’ in the JOBS table?
+How many rows are now in the RELIGIONS table? There should be 389.
+2. Delete all rows from PERSONS and ARMIES. See if they are gone. Rollback this
+transaction. See if they are back.
+3. Add yourself back into the PERSONS table. Commit yourself. Rollback. Are you
+still there? If you are, delete yourself and commit again.
+78
+
+
+========== PDF PAGE 080 ==========
+DEFINING DATABASE OBJECTS
+Defining Tables
+Loading Tables
+Integrity Constraints
+Defining Indices
+Defining Views
+79
+
+
+========== PDF PAGE 081 ==========
+Defining Tables
+New tables are defined in a database by entering a CREATE TABLE statement. In its
+simplest form, the CREATE TABLE statement includes a new table name and one or
+more column definitions. Tables are removed using the DROP TABLE statement.
+
+CREATE TABLE WRITERS DROP TABLE WRITERS
+
+(
+
+NAME CHAR (20 ),
+
+BDATE DATE,
+
+GENDER CHAR (6 ),
+
+COUNTRY CHAR ( 20),
+
+SALES NUMERIC ( 9, 2 )
+
+)
+Tables are added with the CREATE TABLE statement
+One CREATE TABLE statement is required for each table. In most SQL dialects,
+table names cannot exceed 18 characters in length, must begin with a letter, and
+cannot contain any characters other than letters, digits, and underscores.
+Columns are defined in parentheses
+A column definition includes a name, data type, and optional size (in parentheses).
+Column definitions are separated by commas. Data types differ between systems.
+Tables are removed with the DROP TABLE statement
+The DROP TABLE statement permanently removes a specified table from the
+database. Both CREATEs and DROPs are automatically committed upon execution.
+
+80
+
+
+========== PDF PAGE 082 ==========
+Defining Tables continued
+The general syntax of a SQL CREATE TABLE statement appears below. The syntax
+of a SQL DROP TABLE statement is also shown.
+CREATE SYNTAX SUMMARY
+CREATE TABLE table TABLE WRITERS
+Cs
+col type (size ) list NAME CHAR (20),
+BDATE DATE, ;
+SALES NUMERIC (9, 2 )
+PO
+DROP SYNTAX SUMMARY
+DROP TABLE table TABLE WRITERS
+Exercises
+1. Create a table called SCIENTISTS with four columns: NAME, BDATE, GENDER,
+and COUNTRY. Make text columns capable of holding 20 characters.
+2. Add a few rows to the new table. Verify that the table and rows exist.
+3. Drop the SCIENTISTS table. Run a query to verify that the table no longer exists.
+81
+
+
+========== PDF PAGE 083 ==========
+Loading Tables
+A batch of rows can be added to a table using the SQL INSERT statement. The
+VALUES clause (which supports one row at a time) is omitted, and a query that
+returns multiple rows is entered in its place. The query is enclosed in parentheses.
+WRITERS ( BEFORE )
+Loren a
+
+INSERT
+
+INTO WRITERS ( NAME, BDATE, GENDER, COUNTRY )
+
+( SELECT NAME, BDATE, GENDER, COUNTRY
+
+FROM PERSONS
+
+WHERE JOB = 'W')
+WRITERS (AFTER )
+1612-07-22 Male [England |
+1930-07-15 |Female[usA |
+Homes [1809-04-09 Wale [USA |
+1622-07-03 [Male [France|
+Multiple rows can be added to a table using INSERT
+A query is specified instead of the VALUES clause
+The query is enclosed in parentheses
+
+82
+
+
+========== PDF PAGE 084 ==========
+Loading Tables continued
+The revised syntax of a SQL INSERT statement appears below. Note the addition of
+the query parameter, which is mutually exclusive with the VALUES clause.
+INSERT SYNTAX SUMMARY
+coNee | | |PASERS ewe
+nseeT fT
+INTO table (col list} COUNTRIES (COUNTRY, POP )
+VALUES ( value list } (Beulah’, 144000 }
+[| | (query ) (SELECT...)
+Exercises
+1. Recreate the SCIENTISTS table with four columns: NAME, BDATE, GENDER, and
+COUNTRY. Make text columns capable of holding 20 characters.
+2. Load the SCIENTISTS table with only female scientists. How many are there?
+3. Load all of the male scientists into the SCIENTISTS table. How many now?
+4. Insert all of the theologians into the SCIENTISTS table, since systematic theology
+is the greatest of all sciences. How many rows are in the table now?
+5. Drop the SCIENTISTS table.
+83
+
+
+========== PDF PAGE 085 ==========
+Integrity Constraints
+The values that appear in a column can be restricted by specifying constraints in the
+CREATE statement. Constraints are enforced by the database at insert, update, and
+delete time. The two simplest, NOT NULL and DEFAULT, are entered as follows: .
+
+CREATE TABLE WRITERS
+
+(
+
+NAME CHAR ( 20 ) NOT NULL,
+
+BDATE DATE,
+
+GENDER CHAR (6 ) DEFAULT ‘Male’,
+
+COUNTRY CHAR ( 20 ),
+
+SALES NUMERIC (9, 2 ) DEFAULT 0
+
+)
+NOT NULL prevents null values
+Since null values are generally considered undesirable, the NOT NULL constraint is
+provided to prevent null values from being stored in a column. NOT NULL is
+specified after the data type and size for a given column, as shown above.
+DEFAULT provides initial values for new rows
+Entering the keyword DEFAULT, followed by a value (as shown above), tells the
+database to assign that value in the specified column whenever a row is added to
+that table and no user-specified value is provided.
+
+84
+
+
+========== PDF PAGE 086 ==========
+Integrity Constraints continued
+The UNIQUE and CHECK constraints provide a higher level of integrity by forcing
+values in a table to meet additional conditions. Both UNIQUE and CHECK may apply
+to one column, or to a combination of columns in a given table.
+
+CREATE TABLE WRITERS
+
+(
+
+NAME CHAR ( 20 ) NOT NULL,
+
+BDATE DATE,
+
+GENDER CHAR (6 ) DEFAULT ‘Male’,
+
+COUNTRY CHAR ( 20),
+
+SALES NUMERIC ( 9, 2 ) DEFAULT 0,
+
+UNIQUE (NAME ),
+
+CHECK (GENDER IN { ‘Male’, 'Female' )),
+
+CHECK (SALES >= 0) ;
+
+)
+UNIQUE prevents duplicate values
+The keyword UNIQUE, followed by a list of columns (in parentheses), prevents
+duplicate values from being stored in the specified combination of columns.
+UNIQUE constraints are entered below column definitions.
+CHECK insures valid values
+The keyword CHECK, followed by a comparison (in parentheses), prevents rows that
+do not satisfy the CHECK criteria from being stored in the table. CHECK constraints
+are entered below column definitions.
+
+85
+
+
+========== PDF PAGE 087 ==========
+Integrity Constraints continued
+A primary key is the column (or collection of columns) that is always unique for each
+row in a table. A foreign key is a column whose values refer to a primary key in some
+other table. PRIMARY KEY and FOREIGN KEY constraints can be defined like so:
+
+CREATE TABLE WRITERS
+
+(
+
+NAME CHAR ( 20 ),
+
+BDATE DATE,
+
+GENDER CHAR (6 ) DEFAULT 'Male’,
+
+COUNTRY CHAR ( 20),
+
+SALES NUMERIC (9, 2 ) DEFAULT 0,
+
+CHECK ( GENDER IN ( ‘Male’, 'Female’ ) ),
+
+CHECK ( SALES >= 0 ),
+
+PRIMARY KEY ( NAME ),
+
+FOREIGN KEY ( COUNTRY )
+
+REFERENCES COUNTRIES ( COUNTRY )
+
+)
+PRIMARY KEY insures unique rows
+Entering PRIMARY KEY, followed by a column list in parentheses, tells the database
+to prevent nulls and duplicates for the specified combination of columns.
+FOREIGN KEY references primary key values
+Foreign keys are defined by entering FOREIGN KEY, a column list, REFERENCES,
+the referenced table, and that table's primary key (as shown above). The system
+insures that values in foreign key columns exist in the referenced table.
+
+86
+
+
+========== PDF PAGE 088 ==========
+Integrity Constraints continued
+The revised syntax of a CREATE TABLE statement appears below. Note the NOT
+NULL, DEFAULT, UNIQUE, CHECK, PRIMARY KEY and FOREIGN KEY constraints.
+CREATE SYNTAX SUMMARY
+ea Piers 2 we oo a
+CREATE TABLE table TABLE WRITERS
+CR
+col type (size ) list NAME CHAR (20 },
+BDATE DATE,
+SALES NUMERIC (9, 2)
+NOT NULL ; NOT NULL
+DEFAULT value, DEFAULT 0,
+UNIQUE (col list ), (NAME ),
+CHECK (GENDER IN ( ‘Male’, 'Female' )),
+PRIMARY KEY | (col list ), (NAME ),
+FOREIGN KEY |{ col list ) ( COUNTRY )
+REFERENCES table REFERENCES COUNTRIES
+(col list ) ( COUNTRY )
+Ps
+Exercises
+1. Create a THEOLOGIANS table with these four columns: NAME, BDATE, GENDER,
+and COUNTRY columns. Make text columns hold 20 characters each. Gender
+cannot be null, defaults to ‘male’, and must be either ‘male’ or ‘female’; NAME is
+the primary key; and COUNTRY is a foreign key that references COUNTRIES.
+Load the table with the appropriate rows from the PERSONS table.
+2. Try adding a row with an invalid country, like Prussia. Now try adding a row with a
+null gender (nulls are entered as NULL, and are not enclosed in quotes).
+3. Drop the THEOLOGIANS table.
+87
+
+
+========== PDF PAGE 089 ==========
+Defining Indices
+
+An index is an invisible data structure that makes a table quicker to access. Indices
+_ are created with the CREATE INDEX statement, are automatically used by SQL when
+
+appropriate, and are removed from the database via the DROP INDEX statement.
+
+Sa smAreveNT  sCSQESTATEMENT
+
+CREATE INDEX GJX DROP INDEX GJX
+ON PERSONS ( GENDER, JOB )
+
+Indices are added with the CREATE INDEX statement
+
+Indices are defined using the CREATE INDEX statement. Index names must be
+
+unique within a database, and are used internally by the system. Index names are
+
+also used when removing an existing index.
+
+Indices are used automatically
+
+Queries in SQL take less time to execute when appropriate indices are defined.
+
+Indices, however, consume additional disk space, and slow down maintenance
+
+operations (since the indices must be updated as well).
+
+Indices are removed with the DROP INDEX statement
+
+To remove an index from a database, use the DROP INDEX statement. The table's
+
+data remains; disk space previously occupied by the index is freed for other
+
+purposes. Both CREATEs and DROPs are automatically committed upon execution.
+
+88
+
+
+========== PDF PAGE 090 ==========
+Defining Indices continued
+
+The general syntax of a SQL CREATE INDEX statement appears below. The syntax
+
+of a SQL DROP INDEX statement is also shown.
+
+CREATE SYNTAX SUMMARY
+
+CREATE INDEX index INDEX GJX
+
+[ON _—_|[ table ( collist ) PERSONS ( GENDER, JOB )
+
+DROP SYNTAX SUMMARY
+
+DROP INDEX index INDEX GJX
+
+Exercises
+
+1. Create a table called REGIONS with one CHAR(10) column called NAME. Insert
+four rows, setting the values to North, South, East, and West respectively. Now
+insert the table into itself until you have about 65,536 rows.
+
+2. Count the rows, subtotaled by region name. Note the time required to execute the
+query.
+
+3. Create an index called RX on the NAME column of the REGIONS table. Rerun the
+query from the last exercise. Is it faster, slower, or about the same? Why?
+
+4. Drop the index and the table.
+
+89
+
+
+========== PDF PAGE 091 ==========
+Defining Views ,
+A view is a virtual table that is derived from other tables (or views) in a database.
+Views are not physically stored in the database, but can be queried as if they were
+actual tables. The following examples show how to create and remove views:
+SGUSTATEMENT SOL STATEMENT
+
+CREATE VIEW PTV ( PERSON, NAME, TITLE ) DROP VIEW PTV
+
+AS
+
+SELECT PERSON, NAME, TITLE
+
+FROM PERSONS AS P, JOBS AS J
+
+WHERE P.JOB=J.JOB
+Views are added with the CREATE VIEW statement
+Views are handy for frequently accessed information that is difficult to derive, such as
+summaries involving multiple tables. Any query statement can be used to define a
+view, with the exception that view definitions cannot contain ORDER BY clauses.
+Views may be updateable
+Typically, a view created from a single table with all non-null columns included can
+be updated; other views cannot. Information updated via a view is changed in the
+underlying tables involved in that view, as appropriate.
+Views are removed with the DROP VIEW statement
+To remove a view from a database, use the DROP VIEW statement. Note that
+removing a view from a database does not remove data from any of the underlying
+tables. Both CREATEs and DROPs are automatically committed upon execution.
+
+90
+
+
+========== PDF PAGE 092 ==========
+Defining Views continued
+The general syntax of a SQL CREATE VIEW statement appears below. The syntax of
+a SQL DROP VIEW statement is also shown.
+
+CREATE SYNTAX SUMMARY
+
+CREATE VIEW view (col list ) VIEW PTV ( PERSON, NAME, TITLE )
+
+SELECT «
+
+DROP SYNTAX SUMMARY
+
+(cLAUSE”_ [PARAMETERS MET
+
+DROP VIEW view VIEW PTV
+
+Exercises
+
+1. Create a view called IV that contains the same columns as the PERSONS table,
+but only those persons who were born in Israel. Query the view to verify it.
+
+2. Insert a friend into the IV view, using 502 as the person number and Israel as the
+country. Now insert a long-lost friend into IV, using 503 as the person number
+and setting the country to USA. What happened to your long-lost friend?
+
+3. Create a view called IJV, based on the IV view. Include the NAME, BDATE, and
+COUNTRY columns, together with the TITLE column from the JOBS table.
+
+4. Drop all of your views. Thank you. Bye bye.
+
+91
+
+
+========== PDF PAGE 093 ==========
+APPENDICES
+The Exercise Database
+Answers to Exercises
+Syntax Summary
+A Brief Critique
+Recommended Reading
+Index
+92
+
+
+========== PDF PAGE 094 ==========
+The Exercise Database
+The following tables constitute the logical database for all examples and exercises.
+Note that the actual tables installed in your classroom will have more rows.
+PERSONS
+E _[BDATE [GENDER [COUNTRY |JoB |
+1 [Einstein [1879-03-20 [Male [Germany [S|
+1812-07-22 [Mele England |W ‘|
+1830-07-15
+COUNTRIES
+[COUNTRY | POP, AREA) GNP LANGUAGE] LITERACY
+81337541|  137823| 1331000
+263814032] 3679192] 6380000/English | —_ 95
+[England | 58295119) 94251[  980200|Englsh |__|
+ARMIES
+[COUNTRY | BUDGET| TROOPS] —_TANKS| SHIPS __ PLANES.
+36200 3673002855
+280600| 1650500 14524 10600
+England | 41700] 264300
+JOBS RELIGIONS
+[COUNTRY [RELIGION | PERCENT
+E [Entertainer | [Germany [Catholic
+[England [Catholic
+POP is in people. AREA is in square miles. GNP is in millions of dollars. LANGUAGE
+is the principal language of the country. LITERACY is in percent. BUDGET is in
+millions of dollars. TROOPS are active troops only. These tables are for illustration
+purposes only. No animals were harmed in the production of this database.
+
+93
+
+
+========== PDF PAGE 095 ==========
+.
+Answers to Exercises
+Page 10 Page 12
+14. O Most Kind and Gracious Instructor, could 1. select job
+you please give us a brief tutorial in the use from jobs
+of the classroom database?
+2. select name,bdate
+2. select * from persons
+from persons
+3. select percent,religion,country
+3. select * from religions
+from countries
+4. select country,pop,area,gnp, language,
+4. select * literacy,country
+from errors from countries
+This query generates a syntax error. select *,country
+from countries
+5. select *
+from armies
+6. select *
+from syscolumns
+7. select *
+from how-would-we-know-what-you-picked
+94
+
+
+========== PDF PAGE 096 ==========
+s
+Answers to Exercises continued
+Page 16 Page 19
+1. select * 1+. select *
+from countries from persons
+where country="'ireland’
+select *
+from countries select *
+where area<30 from persons
+where country="'ireland’
+2. select name,country order by name
+from persons
+2. select *
+select name,country from countries
+from persons where language='german’
+where country='canada’
+select *
+3. select name,bdate from countries
+from persons where language='german’
+where bdate>'1964-01-01' order by gnp desc
+4. select bdate 3. select country,job,name
+from persons from persons
+where name='o"toole’ where country="italy'
+order by job,name
+Note the consecutive quotes in the string.
+O'Toole's birth date is 1932-08-12. 4. select *
+from armies
+order by budget desc
+The USA has the largest budget. ;
+select *
+from armies
+order by budget
+Vietnam has the smallest budget.
+China has the most troops.
+Russia has the most tanks.
+Russia has the most ships.
+The USA has the most planes.
+95
+
+
+========== PDF PAGE 097 ==========
+.
+Answers to Exercises continued
+Page 21 Page 24
+1. select job 1. select country
+from persons from countries
+where country like '%guinea%' .
+select distinct job
+from persons 2. select *
+from persons
+2. select language where name like '_z%'
+from countries
+where literacy<30 3. select *
+order by language from persons
+where bdate like '%07-15'
+select distinct language
+from countries 4. select *
+where literacy<30 from persons
+order by language : where name like '%"%'
+3. select country 5. select distinct religion
+from persons from religions
+where job='s' where religion like '"%orthodox%'
+order by country order by religion
+select distinct country
+from persons
+where job='s'
+order by country
+4. select religion
+from religions
+where percent<5
+order by religion :
+select distinct religion
+from religions
+where percent<5
+order by religion
+96
+
+
+========== PDF PAGE 098 ==========
+.
+
+Answers to Exercises continued
+Page 26 Page 28
+1. select * 1. select *
+
+from persons from countries
+
+where job="'s’ where area between 5 and 75
+
+and country="germany'
+
+2. select *
+
+2. select * from countries
+
+from countries where pop between 100000 and 200000
+
+where gnp<3000
+
+and titeracy<40 3. select *
+
+order by gnp from armies
+
+where planes between 301 and 399
+
+3. select country,literacy
+
+from countries 4. select *
+
+where literacy>=55 from armies
+
+and literacy<=60 where troops>=300000
+
+and budget between 10000 and 100000
+
+4. select *
+
+from persons
+
+where country='england’
+
+and bdate like 15%"
+
+order by name
+5. select *
+
+from armies
+
+where troops>100000
+
+and tanks<1000 ;
+
+and ships<1000
+
+and planes<1000
+
+97
+
+
+========== PDF PAGE 099 ==========
+z
+Answers to Exercises continued
+Page 30 Page 32
+1. select * 1. select *
+from armies from persons
+where country="'israel' where name in (‘einstein’,‘galile’',‘newton’)
+or country="iraq'
+2. select *
+2. select * from countries
+from persons where literacy in (20,40,60)
+where bdate="1835-10-19'
+or bdate='"1917-02-06' 3. select name,country
+from persons
+3. select name,bdate where job ='s'
+from persons and country in (‘germany',‘austria’, italy’)
+where name='Poe'
+or name="'Hugo' 4. select *
+or name="DahI' from persons
+where job in (‘w’,'e’,’b’) and
+4. select * country in (‘germany’,‘austria', italy’)
+from persons
+where bdate like '12%'
+or bdate like 14%"
+Five people were born during this period.
+98
+
+
+========== PDF PAGE 100 ==========
+os
+Answers to Exercises continued
+Page 34 Page 36
+1. select * 1. select *
+from countries from persons
+where gnp is null where country="germany’
+and (job="b' or job="t')
+2. select * order by name
+from persons
+where job='e" 2. select *
+and gender is null from persons
+where country='germany’
+3. select * and not (job="'b' or job='t')
+from persons order by name
+where country="israel'
+and bdate is null 3. select *
+from armies
+4. select * where not country in (‘usa’, 'russia')
+from countries and budget>30000
+where area<10
+and gnp>250 ..3 rows in the result.
+There is one such country.
+select *
+from countries
+where area<10
+and gnp<=250
+There are two such countries.
+select *
+from countries
+where area<10
+You would guess the answer to be three, the
+total number of rows returned by the first two
+queries. But there are actually four. One
+country, because it has a null gnp, does not
+appear in either of the first two queries.
+; 99
+
+
+========== PDF PAGE 101 ==========
+a
+
+Answers to Exercises continued
+Page 40 Page 42
+1. select pop*.2 1. select country,pop,area,pop/area
+
+from countries from countries
+
+where country="canada’ where pop/area<7
+
+order by pop/area desc
+5,686,909 Canadian-Americans, eh?
+2. select country,pop, literacy, literacy/100*pop
+
+2. select budget*1000000/troops from countries
+
+from armies where literacy/100*pop>100000000
+
+where country='usa’
+
+3. select country,budget*1000000*.3/650/troops
+$170,000.09 is spent per trooper in the USA. from armies
+where budget*1000000*.3/650/troops>10
+
+select budget*1000000/troops order by budget*1000000*.3/650/troops desc
+
+from armies :
+
+where country='China’'
+
+$921.50 is spent per trooper in China. ;
+3. select tanks+shipstplanes
+
+from armies
+
+where country="usa’
+
+The total is 25,354 military vehicles.
+4. select budget*1000000*.45/125
+
+from armies
+
+where country='usa’
+
+1,010,160,000 hammers!
+
+100
+
+
+========== PDF PAGE 102 ==========
+s
+
+Answers to Exercises continued
+Page 44 Page 48
+1. select country,pop,literacy, 1. select sum(troops)
+
+literacy/100*pop as readers from armies
+
+from countries
+
+where readers>100000000 2. select
+
+min(literacy),max(literacy),avg (literacy)
+
+2. select country,pop,gnp, from countries
+
+gnp*1000000/pop as gpp where language='french’
+
+from countries ,
+
+where gpp>20000 3. select
+
+order by gpp desc count(country),count(distinct language)
+
+from countries
+
+3. select country,
+
+troops*.20*20000 as fission_fund
+
+from armies
+
+where fission_fund>=2000000000
+
+order by fission_fund desc
+
+There are 11 contributing countries.
+
+101
+
+
+========== PDF PAGE 103 ==========
+.
+Answers to Exercises continued
+Page 50 Page 53
+1. select language,sum(pop) 1. select country,count(person) .
+from countries from persons
+where language in where job='w'
+(‘hebrew', ‘spanish’, english’, 'french’) group by country
+group by language order by count(person)
+2. select language,min(literacy), 2. select language,sum(pop)
+max(literacy),avg (literacy) from countries
+from countries group by language
+where language in ~ having sum(pop)<1000000
+(hebrew','spanish','english’,'french’)
+group by language 3. select language,min(literacy),
+max(literacy),avg (literacy)
+3. select country,gender,count(person) from countries
+from persons group by language
+where country in having min(literacy)<>max(literacy)
+(‘canada'’,'france')
+group by country,gender 4. select language,sum(area),sum(pop)
+order by country,gender from countries
+group by language
+4. select job,gender,count(person) having count(*)>1
+from persons : order by sum(area) desc
+where not gender is null
+group by job,gender
+order by job,gender
+102
+
+
+========== PDF PAGE 104 ==========
+.
+Answers to Exercises continued
+Page 58 Page 60
+1. select name,language 1. select c.country,pop,troops
+from persons,countries from countries as c,armies as a
+where persons.country=countries.country where c.country=a.country
+and job='s' and pop>100000000
+and bdate like '19%'
+2. select distinct language
+2. select countries.country,gnp,budget from country as c,religion as r
+from countries,armies where c.country=r.country
+where countries.country=armies.country and religion='muslim’
+and pop>100000000 and percent>90
+3. select countries.country,gnp,budget, 3. select name,title language
+budget/gnp*100 from persons as p,jobs as j,countries as c
+from countries,armies where p.job=j.job
+where countries.country=armies.country and p.country=c.country
+and pop>100000000 and bdate<'1400-01-01'
+4. select troops*percent/100
+from armies,religions
+where armies.country=religions.country
+and armies.country='germany’
+and religion='protestant'
+Assuming troops in the German military are a
+cross-section of the population as a whole,
+about 165,285 of them are Protestant.
+103
+
+
+========== PDF PAGE 105 ==========
+1.
+Answers to Exercises continued
+Page 62 Page 65
+1. select country 1. select max(pop)
+from religions from countries
+where religion="protestant’
+and percent>40 select *
+union from countries
+select country where pop=
+from countries (select max(pop)
+where language='german' from countries)
+There are 10 rows in the result. China wins.
+2. select country 2. select *
+from persons from armies
+where job='s' where budget>
+union (select avg(budget)
+select country from armies)
+from armies
+where budget>10000 3. select language,name,title,bdate
+order by 1 from persons as p,jobs as j,countries as c
+where p.job=j.job
+3. select name and p.country=c.country
+from persons and p.job=
+where name like '"_z%!' (select job
+union from persons
+select country where name="'luther')
+from countries order by language,name
+where country like '_z%'
+union
+select language
+from countries
+where language like '_z%'
+There are 9 rows in the result.
+. 104
+
+
+========== PDF PAGE 106 ==========
+a
+Answers to Exercises continued
+Page 67 Page 69
+1. select country 1. select job,name
+from countries from persons as p
+where literacy<50 where bdate=
+(select max(bdate)
+select * from persons
+from persons where job=p.job)
+where job='w’
+and country in 2. select *
+(select country from persons as p
+from countries where bdate=
+where literacy<50) (select max{bdate)
+from persons
+2. select * where gender=p.gender)
+from persons
+where country in Both are from Liechtenstein, are royalty,
+(select country were born in the first half of the year, and
+from religions have virtually unpronounceable names.
+where religion='catholic'
+and percent>95) 3. select country,religion
+from religions as r :
+3. select * where percent=
+from persons (select max(percent)
+where job='m' from religions
+and country in where country=r.country)
+(select country and country in
+from countries (select country
+where language="english') from countries
+and country in where language="german')
+(select country
+from armies
+where troops<
+(select avg(troops)
+from armies))
+105
+
+
+========== PDF PAGE 107 ==========
+s
+Answers to Exercises continued
+Page 72 Page 74
+1. select * 1. update persons
+from jobs set job='A'
+where job='w'
+insert
+into jobs(job, title) select *
+values(‘A','Author') from persons
+order by job
+2. select *
+from persons 2. update persons
+where person>=500 set bdate='bdate' job="E'
+where person=500
+insert
+into persons select *
+(person,name,bdate,gender,country,job) from persons
+values(500,'name’,'bdate','gen','country’, job’) where person=500
+3. insert 3. update persons
+into persons set job="W'
+(person,name,bdate,gender,country,job) where job="a’
+values(501,'name','bdate','gen','country',‘job’)
+select *
+from persons
+order by job
+106
+
+
+========== PDF PAGE 108 ==========
+.
+Answers to Exercises continued
+Page 76 Page 78
+1. delete 1. rollback
+from persons
+where person=501 select * from jobs
+delete ‘A’ should no longer be in the JOBS table.
+from persons
+where person=500 select count(*) from religions
+select * 2. delete
+from persons from persons
+where person>=500
+delete :
+ow! from armies
+2. select count(*) select * from persons
+from persons select * from armies
+where bdate like '17%'
+They're gone!
+delete
+from persons rollback
+where bdate like '17%'
+select * from persons
+select count(*) select * from armies
+from persons
+where bdate like '17%' They're back!
+3. select count(*) 3. insert
+from religions into persons
+(person,name,bdate,gender,country,job)
+There should be 389 rows. values(500,'name',‘bdate','gen', country’, job’)
+delete commit
+from religions
+where name like '%orthodox%' rollback
+select count(*) select * from persons where person=500
+from religions
+You're still there!
+delete
+from persons
+where person=500
+commit
+107
+
+
+========== PDF PAGE 109 ==========
+.
+Answers to Exercises continued
+Page 81 Page 83
+1. create table scientists 1. create table scientists
+( (
+name char(20), name char(20),
+bdate date, bdate date,
+gender char(6), gender char(6),
+country char(20) country char(20)
+) )
+2. insert 2. insert
+into scientists(name,bdate,gender,country) into scientists(name,bdate,gender,country)
+values(‘name'’,'bdate','gen’,'country’) (select name,bdate,gender,country
+from persons
+select * where job='s"
+from scientists and gender='female')
+3. drop table scientists There is 1 female scientist.
+select * 3. insert
+from scientists into scientists(name, bdate,gender,country)
+(select name,bdate,gender,country
+from persons
+where job='s'
+and gender="male')
+select count(*)
+from scientists
+There are now 29 scientists.
+4. insert
+into scientists(name,bdate,gender,country)
+(select name,bdate,gender,country
+from persons
+where job="t')
+select count(*)
+from scientists
+There are 42 scientists in all.
+5. drop table scientists
+108
+
+
+========== PDF PAGE 110 ==========
+os
+Answers to Exercises continued
+Page 87 Page 89
+1. create table theologians 1. create table regions
+( (
+name char(20), name char(10)
+bdate date, )
+gender char(6) not null default 'male’,
+country char(20), insert into regions(name) values(‘north')
+check(gender in (‘male','female')), insert into regions(name) values(‘south')
+primary key(name), insert into regions(name) values(‘east')
+foreign key(country), insert into regions(name) values(‘west')
+references countries(country)
+) insert into regions(name)
+(select name from regions)
+insert
+into theologians(name,bdate,gender,country) Execute the above about 14 times.
+(select name,bdate,gender,country
+from persons 2. select name,count(*)
+where job="t') from regions
+group by name
+2. insert
+into theologians(name,bdate,gender,country) This query should take noticeably long to
+values(‘name',’bdate','gen’,'Prussia’) execute (several seconds is enough). If not,
+double the number of rows (by inserting the
+insert table into itself) and try again.
+into theologians(name,bdate,gender,country)
+values(‘name',‘bdate',null,'country’) 3. create index rx
+on regions(name)
+3. drop table theologians
+The query should now run significantly faster
+because the index is used to collect the rows
+for each group.
+4. drop index rx
+drop table regions
+109
+
+
+========== PDF PAGE 111 ==========
+.
+
+Answers to Exercises continued
+
+Page 91 Extra Credit
+
+1. create view iv This column contains answers to important
+(person,name,bdate,gender,country,job) questions beyond the scope of this text.
+as
+select * 1. Yes, people are evil. This is easily seen from
+from persons a) Scripture, b) reason, and c) experience.
+where country='israel’
+
+a) Scripture. A quote from Jeremiah should
+select * suffice here: ‘The heart is deceitful above all
+from iv things, and desperately wicked."
+
+2. insert b) Reason. If people are basically good —
+into iv even if a significant majority are — then why
+(person,name,bdate,gender,country,job) do we lock up our belongings? Why do we
+vaiues(502,'name' ‘bdate’,'gen’,'Israel’,‘job’) need a police force? an army?
+insert c) Experience. Have you ever noticed how
+into iv little kids ‘figure out’ how to lie without any
+(person,name,bdate,gender,country,job) training? Did you have to be taught to be
+values(503,'name','bdate','gen’,"USA', job’) selfish or lazy, or did it just ‘come to you'?
+Your long-lost friend is inserted (into the 2. No, basically bad people are not fit for
+underlying PERSON table), but is not visible Heaven; they would spoil the place.
+in the view because he/she does not satisfy
+the conditions stated in the view definition. 3. The old self must die, and a new self be
+
+installed in its place. This is totally the work
+
+3. create view ijv(name,bdate,country title) of God and is ‘discovered’ by the individual,
+as much like a newborn baby discovers its
+select name, bdate,country,title hands, feet, etc.
+from iv,jobs
+where iv.job=jobs.job 4. The theological term is ‘regeneration’; this is
+
+commonly called ‘being born again’.
+
+4. drop view ijv
+drop view iv 5. No, very few experience this new birth. In
+
+Noah's day, only 8 survived the flood. Lot
+So long. Farewell. Aufwiedersein. Shalom. and his two daughters were the only ones to
+
+escape the judgment of God on Sodom.
+
+6. No, the 'end of the world' is quite some time
+off, but the current age of grace is rapidly
+coming to a close. Delay is inadvisable.
+
+7. The entire plan is described in the Bible. Our
+text, The Truth, is also yours for the taking.
+
+110
+
+
+========== PDF PAGE 112 ==========
+Syntax Summary
+
+SQL STATEMENTS BY CATEGORY
+
+Maintenance
+
+Definition
+
+oe Trent ce, aaa |
+
+VALUES BY CATEGORY
+
+NUMERIC
+
+NON:
+
+NUMERIC
+111
+
+
+========== PDF PAGE 113 ==========
+Syntax Summary continued
+
+COMPARISON OPERATORS
+
+= —[Equalto—~—SS=NAME=TEINSTEIN,
+
+ARITHMETIC OPERATORS
+
+- [Subtract _—=S~*~*BDATES8SSSSCSCSC“‘*~*~*d
+
+P__|Mutipy ——S=«dPop* 425 SSC~—CS~—SCS
+
+STATISTICAL FUNCTIONS
+
+COUNT ()
+112
+
+
+========== PDF PAGE 114 ==========
+Syntax Summary continued
+SELECT STATEMENT
+seecT ff
+[DISTINCT]
+WHERE
+[NOT]
+ORDER BY
+113
+
+
+========== PDF PAGE 115 ==========
+Syntax Summary continued
+
+INSERT STATEMENT
+
+INSERT PP
+
+INTO table (col list ) COUNTRIES ( COUNTRY, POP )
+
+VALUES ( value list ) ( ‘Beulah’, 144000 )
+
+| query) (SELECT... )
+
+UPDATE STATEMENT
+
+UPDATE [table | COUNTRIES
+
+| AREA = 7992, LANGUAGE = ‘Hebrew
+
+WHERE COUNTRY = ‘Beulah’
+
+DELETE STATEMENT
+
+eAUSE PARAMETERS EE
+
+DeveTe PP
+
+FROM table COUNTRIES
+
+WHERE COUNTRY = "Yugoslavia’
+
+ROLLBACK STATEMENT
+
+Roupack fo |
+
+COMMIT STATEMENT
+
+comm Pd
+114
+
+
+========== PDF PAGE 116 ==========
+Syntax Summary continued
+CREATE STATEMENT
+CREATE TABLE table TABLE WRITERS
+CR
+col type (size ) list NAME CHAR (20),
+BDATE DATE,
+SALES NUMERIC (9, 2)
+NOT NULL NOT NULL
+DEFAULT value, DEFAULT 0,
+UNIQUE (col list ), (NAME ),
+CHECK (GENDER IN ( ‘Male’, 'Female' )),
+PRIMARY KEY |( col list ), (NAME ),
+FOREIGN KEY | ( col list ) (COUNTRY )
+REFERENCES table © REFERENCES COUNTRIES
+(col list ) ( COUNTRY )
+DR
+CREATE INDEX index INDEX GJX
+table ( col list ) PERSONS ( GENDER, JOB )
+CREATE VIEW view (col list) __ | VIEW PTV (PERSON, NAME, TITLE )
+SELECT.
+DROP STATEMENT
+esse ee Pare
+DROP TABLE table TABLE WRITERS
+INDEX index INDEX GJX
+VIEW PTV
+; 115
+
+
+========== PDF PAGE 117 ==========
+A Brief Critique
+
+In spite of its popularity and acceptance as an official standard, the SQL language is
+
+rather poorly defined and suffers from a number of internal inconsistencies, such as:
+
+* The SELECT clause precedes the FROM clause, when, logically, one chooses the
+appropriate tables first, then decides which columns should be displayed.
+
+* The DISTINCT keyword operates on rows, yet must be entered in the SELECT
+clause (where columns, not rows, are listed).
+
+* The asterisk is used for multiple purposes, unnecessarily complicating the SQL
+syntax. Consider, for example, SELECT *, POP*1.1, and SELECT COUNT(*).
+
+* Functions cannot be arbitrarily nested. For example, AVG(POP/AREA) is allowed,
+but AVG(COUNT(RELIGION)) is not.
+
+* SQL ignores null values when applying statistical functions like AVG, rather than
+providing an option to either ignore them or include them in the row count.
+
+¢ The GROUP BY clause should be optional since the required information can
+usually be deduced from the SELECT clause. :
+
+* The HAVING clause is confusing; statistical functions should be allowed in the
+WHERE clause, and the HAVING clause should be eliminated altogether.
+
+* The syntax for different types of SQL statements is inconsistent. For example:
+SELECT columns INSERT UPDATE table DELETE
+FROM tables INTO table(columns) SET column=value,... FROM table
+WHERE... VALUES(values) WHERE... WHERE...
+
+« View definitions may not contain ORDER BY clauses.
+
+While some of these limitations are addressed in certain SQL dialects, that is exactly
+
+the problem — there shouldn't be dialects, there should be ONE good standard.
+
+116
+
+
+========== PDF PAGE 118 ==========
+Recommended Reading
+An Introduction to Database Systems
+C. J. Date
+Probably the best all-around book on relational database ever written. Useful as an
+introductory survey, but equally good as a reference text. We highly recommend this
+book to all who are interested in relational database technology.
+A Guide to the SQL Standard
+C. J. Date
+Another excellent work from Mr. Date. Concise, thorough, yet relatively easy to read.
+Date has also authored or co-authored several other books on specific versions of
+SQL (‘A Guide to DB2,’ for example). These may be more meaningful to you if you
+know which particular product you will be using.
+ERA and LOGIC Workshop Manuals
+Relational Systems Corporation
+Two great database design methodologies (even if we do say so ourselves) for
+quickly and accurately designing a relational database that can be immediately
+implemented on any SQL system. ERA is preferred for operational systems, while
+LOGIC is better for data warehouse applications. You should really invest in both.
+The Holy Bible
+God
+User manual for all the Sons of Adam. Pure, tried, sure. To be read on a daily basis
+(bread alone won't do, as you should know). A lamp to our feet; a light to our path.
+More to be desired than gold, yea, than much fine gold. Also explains why human
+languages — even artificial ones like SQL — are so messy. See Genesis 11.
+
+117
+
+
+========== PDF PAGE 119 ==========
+Index
+alias, 43, 51, 59 God, omnipresent , query, 6
+AND, 25 grand total, 46 querying, 3
+ANSI, 5 GROUP BY, 49 quote ('), 13
+arithmetic operator, 38
+AS, 43, 51, 59, 90 HAVING, 52 range, 27
+asterisk (* ), 9, 46 REFERENCES, 86
+AVG, 46 IN, 31, 66 regeneration, 110
+
+index, 88 relational database, 4
+BETWEEN, 27 inner query, 68 ROLLBACK, 77
+
+INSERT, 6, 71, 82 row, 4
+calculated column, 38 integrity constraint, 84
+Chamberlin, D.D., 5 INTO, 71 save, 77
+CHECK, 85 1S NULL, 33 SELECT, 6, 9-69
+clause, 7 Iso, 5 SET, 73
+column, 4 single-quote ('), 13
+column alias, 43, 51 join, 55 single-valued subquery, 64
+column list, 11, 71 sorting, 17
+column position, 17, 61 keyword, 7 SQL, 5
+COMMIT, 77 statistical function, 46
+comparison, 14, 85 LIKE, 23 Structured Query Language, 5
+comparison operator, 14 loading tables, 82 subquery, correlated, 68
+compound, 25, 29 LOGIC, 117 subquery, multi-valued, 66
+constraint, 84 subquery, single-valued, 64
+correlated subquery, 68 maintaining, 3 subtotal, 49
+COUNT, 46 maintenance, 6 SUM, 46
+course objective, 3 MAX, 46 syntax summary, 111
+CREATE, 6, 80, 88, 90 MIN, 46
+critique, 116 multi-valued subquery, 66 table, 4, 80
+
+table alias, 59, 68
+
+Date, C.J., 117 negation, 35 total depravity, 110
+date value, 13 non-numeric value, 13 total, grand, 46
+defining, 3 NOT, 35 transaction, 77
+definition, 6 NOT NULL, 84
+DEFAULT, 84 null, 33 underscore {_ ), 23
+default value, 71 numeric value, 13 undo, 77
+DELETE, 75 UNION, 61
+DESC, 17 operand, 38 UNIQUE, 85 :
+DISTINCT, 20, 46 operator, 14, 38 UPDATE, 6, 73
+DROP, 6, 80, 88, 90 OR, 29
+duplicate row, 20, 61 ORDER BY, 17, 41, 51, 61 value list, 31, 71
+
+outer query, 68 value range, 27
+ERA, 117 VALUES, 71
+expression, 38, 39 parameter, 7, 46 value, date, 13
+
+parentheses, 31, 35, 38 value, non-numeric, 13
+FOREIGN KEY, 86 pattern, 23 value, numeric, 13
+FROM, 9, 57, 59 percent ( % ), 23 view, 90
+full column name, 55 precedence, 35
+function, statistical, 46 PRIMARY KEY, 86, 87 WHERE, 15, 41, 57
+
+118

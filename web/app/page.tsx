@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Mic,
   Plus,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -27,7 +28,7 @@ import type { Session } from "@supabase/supabase-js";
 import CrystalizedBall from "@/components/CrystalizedBall";
 import HoloMosaic from "@/components/HoloMosaic";
 import { getSupabase, hasSupabaseConfig } from "@/lib/supabase";
-import type { ChatMessage, ChatResponse, ConversationSummary, HealthResponse } from "@/lib/types";
+import type { ChatMessage, ChatResponse, ConversationSummary, HealthResponse, KnowledgeDocument } from "@/lib/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
@@ -38,23 +39,24 @@ type Prompt = { title: string; desc: string; prompt: string };
 const DEFAULT_PROMPTS: Prompt[] = [
   {
     title: "Explain a concept",
-    desc: "Break down a topic simply",
-    prompt: "Explain this concept in simple steps with an example.",
+    desc: "Simple step-by-step answer",
+    prompt: "Explain SQL joins in simple terms with an example.",
   },
   {
-    title: "Summarize my notes",
-    desc: "Turn text into key points",
-    prompt: "Summarize the key points from the knowledge I uploaded.",
+    title: "Summarize a document",
+    desc: "Use your uploaded knowledge",
+    prompt: "Summarize the main points from the document I uploaded.",
   },
   {
-    title: "Compare two things",
-    desc: "See differences clearly",
-    prompt: "Compare these two ideas and give a clear conclusion.",
+    title: "Compare two ideas",
+    desc: "Clear differences and tradeoffs",
+    prompt: "What is the difference between SQL and NoSQL?",
   },
   {
-    title: "Help me learn",
-    desc: "Ask me practice questions",
-    prompt: "Ask me 3 practice questions to test my understanding.",
+    title: "Explain code or a query",
+    desc: "Step-by-step walkthrough",
+    prompt:
+      "Explain this query step by step:\n\n```sql\nSELECT c.name, COUNT(*) AS orders\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'paid'\nGROUP BY c.name\nORDER BY orders DESC\nLIMIT 5;\n```",
   },
 ];
 
@@ -139,27 +141,58 @@ function splitForSpeech(text: string): string[] {
 
 function renderInline(text: string): ReactNode[] {
   return text
-    .split(/(\*\*[^*]+\*\*)/g)
+    .split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
     .filter((part) => part.length > 0)
-    .map((part, index) =>
-      part.startsWith("**") && part.endsWith("**") && part.length > 4 ? (
-        <strong key={index}>{part.slice(2, -2)}</strong>
-      ) : (
-        <span key={index}>{part}</span>
-      ),
-    );
+    .map((part, index) => {
+      if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+        return <strong key={index}>{part.slice(2, -2)}</strong>;
+      }
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+        return (
+          <code key={index} className="inline-code">
+            {part.slice(1, -1)}
+          </code>
+        );
+      }
+      return <span key={index}>{part}</span>;
+    });
 }
 
 function RichText({ text }: { text: string }) {
-  const lines = text.split("\n");
+  const blocks = text.split(/```/);
   return (
     <>
-      {lines.map((line, index) => (
-        <span key={index}>
-          {renderInline(line)}
-          {index < lines.length - 1 ? <br /> : null}
-        </span>
-      ))}
+      {blocks.map((block, blockIndex) => {
+        if (blockIndex % 2 === 1) {
+          const newline = block.indexOf("\n");
+          const firstLine = (newline === -1 ? block : block.slice(0, newline)).trim();
+          const language = /^[a-zA-Z0-9_+-]{1,20}$/.test(firstLine) ? firstLine : "";
+          const code =
+            newline === -1
+              ? firstLine
+              : block.slice(newline + 1).replace(/\r?\n$/, "");
+          return (
+            <div className="code-block" key={`code-${blockIndex}`}>
+              {language && <span className="code-lang">{language}</span>}
+              <pre>
+                <code>{code}</code>
+              </pre>
+            </div>
+          );
+        }
+
+        const lines = block.split("\n");
+        return (
+          <span key={`text-${blockIndex}`}>
+            {lines.map((line, index) => (
+              <span key={index}>
+                {renderInline(line)}
+                {index < lines.length - 1 ? <br /> : null}
+              </span>
+            ))}
+          </span>
+        );
+      })}
     </>
   );
 }
@@ -186,6 +219,8 @@ export default function Home() {
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [uploadBusy, setUploadBusy] = useState(false);
   const [uploadMsg, setUploadMsg] = useState<string | null>(null);
+  const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
+  const [docBusyId, setDocBusyId] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -307,6 +342,63 @@ export default function Home() {
     }
   }, [session?.access_token, authHeaders]);
 
+  const loadKnowledgeDocs = useCallback(async () => {
+    if (!session?.access_token) { setDocuments([]); return; }
+    try {
+      const res = await fetch(`${API_URL}/knowledge/documents`, { headers: authHeaders(false) });
+      if (!res.ok) return;
+      const data = (await res.json()) as { documents?: KnowledgeDocument[] };
+      setDocuments(Array.isArray(data.documents) ? data.documents : []);
+    } catch {
+      // ignore
+    }
+  }, [session?.access_token, authHeaders]);
+
+  useEffect(() => {
+    void loadKnowledgeDocs();
+  }, [loadKnowledgeDocs]);
+
+  const reindexDocument = useCallback(async (doc: KnowledgeDocument) => {
+    if (!session?.access_token) return;
+    setDocBusyId(doc.id);
+    setUploadMsg(null);
+    try {
+      const res = await fetch(`${API_URL}/knowledge/documents/${encodeURIComponent(doc.id)}/reindex`, {
+        method: "POST",
+        headers: authHeaders(false),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data as { detail?: string }).detail || "Reindex failed");
+      setUploadMsg(`Reindexed ${doc.title} (${(data as { chunks?: number }).chunks ?? 0} chunks)`);
+      void loadKnowledgeDocs();
+    } catch (e) {
+      setUploadMsg(e instanceof Error ? e.message : "Reindex failed");
+    } finally {
+      setDocBusyId(null);
+    }
+  }, [session?.access_token, authHeaders, loadKnowledgeDocs]);
+
+  const deleteDocument = useCallback(async (doc: KnowledgeDocument) => {
+    if (!session?.access_token) return;
+    if (!window.confirm(`Delete ${doc.title} and its saved chunks?`)) return;
+    setDocBusyId(doc.id);
+    setUploadMsg(null);
+    try {
+      const res = await fetch(`${API_URL}/knowledge/documents/${encodeURIComponent(doc.id)}`, {
+        method: "DELETE",
+        headers: authHeaders(false),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error((data as { detail?: string }).detail || "Delete failed");
+      setUploadMsg(`Deleted ${doc.title}`);
+      void loadKnowledgeDocs();
+    } catch (e) {
+      setUploadMsg(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setDocBusyId(null);
+    }
+  }, [session?.access_token, authHeaders, loadKnowledgeDocs]);
+
   const loadConversation = useCallback(async (id: string) => {
     if (!session?.access_token) return;
     try {
@@ -345,12 +437,13 @@ export default function Home() {
       if (!res.ok) throw new Error((data as {detail?: string}).detail || "Upload failed");
       setUploadMsg(`Uploaded ${file.name} (${(data as {chunks?: number}).chunks ?? 0} chunks)`);
       void loadConversations();
+      void loadKnowledgeDocs();
     } catch (e) {
       setUploadMsg(e instanceof Error ? e.message : "Upload failed");
     } finally {
       setUploadBusy(false);
     }
-  }, [session?.access_token, authHeaders]);
+  }, [session?.access_token, authHeaders, loadKnowledgeDocs]);
 
   const signOut = useCallback(async () => {
     const supabase = getSupabase();
@@ -500,6 +593,8 @@ export default function Home() {
         setStatus(authErr ? "online" : "offline");
       } finally {
         setLoading(false);
+        // Return focus to the composer once the reply lands so the user can keep typing.
+        window.setTimeout(() => inputRef.current?.focus(), 0);
       }
     },
     [loading, conversationId, useAi, speakText, stopSpeaking, authHeaders],
@@ -726,11 +821,43 @@ export default function Home() {
             <p className="side-label">Knowledge</p>
             {session ? (
               <label className="upload-row">
-                <input type="file" accept=".md,.txt,.csv,text/plain,text/markdown,text/csv" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadKnowledge(f); e.currentTarget.value = ""; }} />
-                <span className="auth-btn auth-link">{uploadBusy ? "Uploading..." : "Upload .md/.txt/.csv"}</span>
+                <input type="file" accept=".md,.txt,.csv,.pdf,text/plain,text/markdown,text/csv,application/pdf" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadKnowledge(f); e.currentTarget.value = ""; }} />
+                <span className="auth-btn auth-link">{uploadBusy ? "Uploading..." : "Upload .md/.txt/.csv/.pdf"}</span>
               </label>
             ) : (
-              <p className="side-empty">Sign in to upload docs</p>
+              <p className="side-empty">Sign in to upload docs (.md/.txt/.csv/.pdf)</p>
+            )}
+            {session && documents.length > 0 && (
+              <div className="doc-list">
+                {documents.map((doc) => (
+                  <div className="doc-item" key={doc.id}>
+                    <div className="doc-copy">
+                      <span title={doc.title}>{doc.title}</span>
+                      <small>{doc.chunk_count} chunks</small>
+                    </div>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={docBusyId === doc.id}
+                      onClick={() => void reindexDocument(doc)}
+                      aria-label={`Reindex ${doc.title}`}
+                      title="Reindex with current chunking"
+                    >
+                      <RefreshCw size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="icon-btn"
+                      disabled={docBusyId === doc.id}
+                      onClick={() => void deleteDocument(doc)}
+                      aria-label={`Delete ${doc.title}`}
+                      title="Delete document and chunks"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                ))}
+              </div>
             )}
             {uploadMsg && <p className="side-empty">{uploadMsg}</p>}
             <div className="stat-row">
@@ -953,7 +1080,9 @@ export default function Home() {
               messages.map((message) =>
                 message.role === "user" ? (
                   <div key={message.id} className="msg user">
-                    <div className="user-bubble">{message.content}</div>
+                    <div className="user-bubble">
+                      <RichText text={message.content} />
+                    </div>
                   </div>
                 ) : (
                   <div key={message.id} className="msg assistant">
@@ -972,24 +1101,48 @@ export default function Home() {
                         </div>
                       )}
 
-                      {!message.verifiedNote && message.ragHits && message.ragHits.length > 0 && (
-                        <div className="verified-note rag-note">
-                          <ShieldCheck size={13} />
-                          <span>
-                            RAG: {message.ragHits[0].kind}:{message.ragHits[0].tag ?? message.ragHits[0].source}
-                          </span>
-                        </div>
+                      {message.ragHits && message.ragHits.length > 0 && (
+                        <details className="rag-sources">
+                          <summary>
+                            <ShieldCheck size={13} />
+                            <span>
+                              Sources ({message.ragHits.length})
+                              <small>from your knowledge base</small>
+                            </span>
+                          </summary>
+                          <div className="rag-source-list">
+                            {message.ragHits.slice(0, 4).map((hit, index) => (
+                              <div className="rag-source" key={`${message.id}-source-${index}`}>
+                                <span className="rag-source-title">
+                                  {index + 1}. {hit.tag ?? hit.source}
+                                </span>
+                                <span className="rag-source-meta">
+                                  {hit.kind} · score {Math.round(hit.score * 100)}%
+                                </span>
+                                {hit.chunk_id && (
+                                  <span className="rag-source-meta" title={hit.chunk_id}>
+                                    {hit.chunk_id}
+                                  </span>
+                                )}
+                              </div>
+                            ))}
+                          </div>
+                        </details>
                       )}
 
                       {message.intent && (
                         <div className="meta">
                           {message.source && (
                             <span className={`badge ${message.source}`}>
-                              {message.source === "llm"
-                                ? "AI phrased"
-                                : message.source === "rag"
-                                  ? "RAG retrieved"
-                                  : "Knowledge base"}
+                              {message.intent === "code_explain"
+                                ? message.source === "llm"
+                                  ? "AI explained"
+                                  : "Local explainer"
+                                : message.source === "llm"
+                                  ? "AI phrased"
+                                  : message.source === "rag"
+                                    ? "RAG retrieved"
+                                    : "Knowledge base"}
                             </span>
                           )}
                           <span className="badge">intent · {message.intent}</span>
