@@ -4,7 +4,7 @@ A configurable conversational assistant that combines **deterministic local inte
 
 The local matcher decides *what* the user is asking and retrieves a verified note. RAG retrieves relevant uploaded knowledge/docs. The LLM, when enabled, decides *how* to explain clearly. When no API key is configured, the chatbot still works using local knowledge-base responses.
 
-> **Current topic:** Marine Life (`TOPIC_NAME=Marine Life`) — 21 concept tags, 395 patterns in `data/topic_intents.csv`, alongside the original demo intents.
+> **Current mode:** General knowledge (`TOPIC_NAME=General Knowledge`). The legacy marine topic template in `data/topic_intents.csv` is opt-in and not loaded by default.
 
 ---
 
@@ -35,8 +35,9 @@ This project solves that gap by providing:
 - **Offline capability** — no API key required; local TF-IDF matching and dataset responses still work.
 - **Safe fallback behavior** — if the LLM times out, rate-limits, returns empty text, or has no key, the API returns the local response with `"source": "local"`.
 - **Server-side key handling** — API keys live in backend environment variables (`.env`), not in the browser.
-- **Configurable topic learning** — replace `data/topic_intents.csv` and set `TOPIC_NAME` / `TOPIC_FOCUS` to teach a different subject without redesigning the system.
+- **Configurable topic learning** — use `data/topic_intents.csv` as a template, set `TOPIC_NAME` / `TOPIC_FOCUS`, and opt in with `CHATBOT_DATASETS` to teach a different subject without redesigning the system.
 - **Quality guardrails** — the matcher rejects weak/ambiguous matches (low overlap, unknown content collapse) to avoid passing wrong verified notes to the LLM.
+- **Answer-quality tuning** — matched notes are authoritative while retrieved chunks are optional context; demo-only datasets are opt-in so they no longer hijack general questions; replies preserve bullets and code indentation.
 
 ---
 
@@ -110,7 +111,7 @@ This project is a strong foundation for a practical, low-cost, and safer AI assi
 | Topic mode | Configurable via `TOPIC_NAME`, `TOPIC_FOCUS`, datasets, and uploaded knowledge |
 | Matcher features | TF-IDF, WordNet synonym expansion, quality guard |
 | Code/query explanations | Deterministic snippet detection; LLM `CODE_SYSTEM` walkthrough; local SQL clause explainer fallback |
-| Tests | 53/53 passing (`unittest`) |
+| Tests | 72/72 passing (`unittest`) |
 | Evaluation (held-out, seed 42, quality guard + synonyms enabled) | 82.1% accuracy (436/531), accepted precision 89.9% |
 | Evaluation slices | Reported by `scripts/evaluate.py` (domain slices depend on loaded data) |
 | Remaining gap | Depends on domain data quality/coverage; measure with eval scripts |
@@ -130,7 +131,7 @@ This project is a strong foundation for a practical, low-cost, and safer AI assi
 +-- api.py                      # FastAPI: /health, /chat, DELETE /conversations/{id}
 +-- intents.json                # Curated hand-written intents
 +-- data/
-|   +-- topic_intents.csv       # Active topic knowledge base (Marine Life)
+|   +-- topic_intents.csv       # Optional legacy topic template (opt-in only)
 |   +-- extra_intents.csv       # Additional small intent data
 |   +-- kaggle_*.csv            # Imported demo datasets
 |   +-- kaggle_datasets.md      # Dataset attribution notes
@@ -196,8 +197,8 @@ GOOGLE_API_KEY=your_google_ai_studio_key_here
 GOOGLE_MODEL=gemini-2.5-flash
 
 # Topic configuration
-TOPIC_NAME=Marine Life
-TOPIC_FOCUS=Teach marine life clearly and accurately. Explain ocean concepts simply, use real examples, define scientific terms in plain language, and encourage curiosity.
+TOPIC_NAME=General Knowledge
+TOPIC_FOCUS=Answer clearly, use retrieved knowledge when it is relevant, and otherwise rely on general knowledge.
 
 # Matcher thresholds
 CHATBOT_THRESHOLD=0.2
@@ -279,9 +280,10 @@ The evaluation report includes overall accuracy, per-intent metrics, confusion p
 ### Teach a new topic
 
 1. Set `TOPIC_NAME` and `TOPIC_FOCUS` in `.env`.
-2. Replace rows in `data/topic_intents.csv`.
-3. Use **one concept per tag** with multiple patterns and one verified answer per row concept.
-4. Restart the API.
+2. Edit `data/topic_intents.csv` (it is a template and is not loaded by default).
+3. Opt in with `CHATBOT_DATASETS="intents.json,data/topic_intents.csv"`.
+4. Use **one concept per tag** with multiple patterns and one verified answer per row concept.
+5. Restart the API.
 
 CSV format:
 
@@ -293,7 +295,7 @@ topic_photosynthesis,how do plants make food,"Plants make food by using sunlight
 
 ### Add more datasets
 
-Supported formats are JSON and CSV. By default the bot loads `intents.json` and files in `data/`.
+Supported formats are JSON and CSV. By default the bot loads `intents.json` and the general intent files in `data/`. Demo-only files (`topic_intents.csv`, `kaggle_query_intents.csv`) are skipped unless you pass them explicitly.
 
 ```powershell
 $env:CHATBOT_DATASETS="intents.json,data/my_topic.csv"

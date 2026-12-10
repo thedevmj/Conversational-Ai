@@ -9,6 +9,8 @@ from src.llm import (
     STRICT_SYSTEM,
     LLMClient,
     LLMConfig,
+    _humanize_reply,
+    _truncate_reply,
     build_prompt,
 )
 
@@ -43,6 +45,16 @@ class PromptTests(unittest.TestCase):
         )
         self.assertTrue(strict.startswith(STRICT_SYSTEM))
 
+    def test_retrieved_context_alone_keeps_general_prompt(self):
+        system, messages = build_prompt(
+            "what is a SQL join?",
+            "fallback",
+            "",
+            retrieved_context="A join combines rows from two tables on a related column.",
+        )
+        self.assertTrue(system.startswith(GENERAL_SYSTEM))
+        self.assertIn("A join combines rows", messages[0]["content"])
+
     def test_topic_config_reaches_prompt(self):
         system, _ = build_prompt(
             "what is photosynthesis?",
@@ -71,6 +83,32 @@ class PromptTests(unittest.TestCase):
             "Detected language (internal, do not mention): sql",
             messages[0]["content"],
         )
+
+
+class ReplyFormattingTests(unittest.TestCase):
+    def test_humanize_preserves_bullets_and_newlines(self):
+        result = _humanize_reply(
+            "Certainly!\n- SELECT: picks columns.\n- FROM: names the table."
+        )
+        self.assertNotIn("Certainly", result)
+        self.assertTrue(result.startswith("- SELECT: picks columns."))
+        self.assertIn("\n- FROM: names the table.", result)
+
+    def test_humanize_preserves_code_indentation(self):
+        result = _humanize_reply(
+            "Here you go:\n```python\ndef add(a, b):\n    return a + b\n```"
+        )
+        self.assertIn("    return a + b", result)
+
+    def test_truncate_prefers_line_boundary(self):
+        text = "a" * 500 + "\n" + "b" * 500
+        self.assertEqual(_truncate_reply(text, 520), "a" * 500)
+        self.assertEqual(_truncate_reply("short", 20), "short")
+
+    def test_truncate_closes_open_code_fence(self):
+        text = "Intro\n```python\n" + "print('x')\n" * 200
+        result = _truncate_reply(text, 400)
+        self.assertEqual(result.count("```") % 2, 0)
 
 
 class LLMClientTests(unittest.TestCase):
@@ -135,7 +173,7 @@ class LLMClientTests(unittest.TestCase):
         self.assertTrue(config.enabled)
         self.assertEqual(config.provider, "groq")
         self.assertEqual(config.model, "openai/gpt-oss-20b")
-        self.assertEqual(config.max_tokens, 512)
+        self.assertEqual(config.max_tokens, 768)
 
     def test_google_config_from_env(self):
         with patch.dict(
@@ -147,7 +185,7 @@ class LLMClientTests(unittest.TestCase):
         self.assertTrue(config.enabled)
         self.assertEqual(config.provider, "google")
         self.assertEqual(config.model, "gemini-2.5-flash")
-        self.assertEqual(config.max_tokens, 512)
+        self.assertEqual(config.max_tokens, 3072)
 
     def test_auto_prefers_google_when_it_is_the_only_key(self):
         with patch.dict(
@@ -205,6 +243,9 @@ class LLMClientTests(unittest.TestCase):
         self.assertEqual(payload["contents"][0]["role"], "user")
         self.assertIn("User message: why do coral reefs matter?", payload["contents"][0]["parts"][0]["text"])
         self.assertEqual(payload["generationConfig"]["maxOutputTokens"], 256)
+        self.assertEqual(
+            payload["generationConfig"]["thinkingConfig"], {"thinkingBudget": 0}
+        )
 
     def test_groq_request_shape(self):
         calls = []

@@ -311,9 +311,9 @@ def chat(http_request: Request, request: ChatRequest, user: dict | None = Depend
     reply = local_reply
     source = "local"
 
-    # Code/query explanations come from the LLM (or the local SQL explainer);
-    # only SQL snippets benefit from the SQL knowledge base.
-    retrieve = (not code_request) or code_language == "sql"
+    # Snippet explanations should focus on the pasted code, not on retrieved
+    # documents (which may be OCR-noisy). Conceptual SQL questions still use RAG.
+    retrieve = not code_request
 
     # Prefer Supabase pgvector when configured; fall back to local in-memory RAG.
     rag_hits = []

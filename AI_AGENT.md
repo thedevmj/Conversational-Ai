@@ -10,7 +10,7 @@ built, what is currently working, and what should be done next.
 
 ## Current status (latest)
 
-- **Backend tests:** `58/58` passing (`.\.venv\Scripts\python -m unittest discover -s tests`, 2026-12-08).
+- **Backend tests:** `72/72` passing (`.\.venv\Scripts\python -m unittest discover -s tests`, 2026-12-08).
 - **Frontend:** `cd web; bun x tsc --noEmit` and `bun run build` passed after latest changes.
 - **Supabase:** migration applied/fixed; `/health` on 2026-12-08 reports `db=true`, `storage=true`, `bucket=knowledge`, `auth_required=true`, `last_error=null`. User confirmed sign-in works and `conversations/messages` rows appear.
 - **Auth enforcement:** root `.env` has `SUPABASE_AUTH_REQUIRED=1`; unauthenticated chat fails by design.
@@ -24,12 +24,13 @@ built, what is currently working, and what should be done next.
 - **Composer focus (2026-12-08):** after a reply (or error) completes, the chat textarea regains focus so the user can keep typing without clicking.
 - **Code/query explanations (2026-12-08):** deterministic detection of pasted code/SQL routes to a dedicated code prompt (`src/code_explain.py` + `CODE_SYSTEM` in `src/llm.py`); language is inferred from fences/patterns; SQL gets a rule-based local clause explainer when the LLM is off/unavailable. Secret-exfiltration checks moved to `src/safety.py` so code that merely mentions `api_key`/`password` is not blocked. UI renders fenced code blocks with language labels and inline code in both user and assistant messages.
 - **Knowledge cleanup (2026-12-08):** SQLi payload CSVs (`SQLiV3.csv`, `sqliv2.csv`, `sqli.csv`) were removed from the signed-in user's `knowledge_documents`/`rag_chunks`; `SQL-Manual-Full.txt` remains the SQL knowledge source. Existing chunks were indexed before the new chunking, so use the sidebar reindex button (or `scripts/reindex_knowledge.py`) to apply it.
+- **Answer-quality pass (2026-12-08):** fixed the main causes of odd replies: the stale `TOPIC_FOCUS=...If context is missing, say so` instruction that made the model refuse answerable questions; `GROUNDED_SYSTEM` being used whenever RAG returned *any* chunk (so noisy OCR chunks forced a refusal) — matched notes are now authoritative and retrieved chunks are optional context with general-knowledge fallback; demo/marine/query-router intents no longer hijack general questions; and canned demo replies (“I'm here for questions about myself and this demo”, “great day to learn NLP”, fake office hours) were rewritten to be honest about what the bot can do. Reply formatting now preserves code indentation, keeps bullets/paragraphs, and closes an open code fence when truncating.
 
 ## What was implemented in this phase
 
 ### 1) Matcher/reply quality (previous pass, still in codebase)
 - WordNet synonym expansion for OOV query words (`src/semantics.py`), with offline-safe fallback.
-- Unknown-content guard with configurable `CHATBOT_UNKNOWN_COVERAGE_FLOOR` (default `0.5`); curated `data/topic_intents.csv` rows treated as `priority=1`, imported datasets as `priority=0` (guard bypass for imported noisy rows).
+- Unknown-content guard with configurable `CHATBOT_UNKNOWN_COVERAGE_FLOOR` (default `0.5`); curated topic CSV rows are treated as `priority=1` when the topic file is explicitly loaded, imported datasets as `priority=0` (guard bypass for imported noisy rows).
 - Original-query score floor for patterns >= query length (prevents short generic pattern stealing).
 - Reply humanization: anti-filler prompt rules in `src/llm.py` and `_humanize_reply()` cleanup; removed canned “Happy to help!” from `intents.json`.
 
@@ -200,7 +201,7 @@ Frontend (`web/.env.local`): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SUPABASE_URL`, 
 
 - **Restart required** after backend/frontend/env/code changes. If chat upload/RAG behaves oddly, confirm API was restarted and `/health` is healthy.
 - **Auth is now expected to be enforced** (`SUPABASE_AUTH_REQUIRED=1` was set locally). Unauthenticated chat should fail by design; signed-in flow should be used.
-- **Marine data still exists** in `data/topic_intents.csv` (and other datasets) even though UI/prompts were defocused. Remove or scope datasets via `CHATBOT_DATASETS` if you want non-marine-only behavior.
+- **Demo-only datasets are opt-in.** `data/topic_intents.csv` (legacy marine topic) and `data/kaggle_query_intents.csv` (image/wiki/scraper/search/router samples that reply with “route that to…” non-answers) are skipped by the default folder scan, so the live assistant answers general questions instead of returning marine/router canned replies. Load them explicitly with `CHATBOT_DATASETS` if you want the old demos.
 - **Uploaded SQLiV3.csv is an SQL-injection payload dataset** (Sentence/Label), not SQL tutorial knowledge. RAG retrieval works, but content is not suitable for answering “what is SQL?”; use a real SQL reference/Q&A dataset for that.
 - **Knowledge upload supports `.md/.txt/.csv/.pdf`**. PDF OCR is implemented for scanned/image pages, but quality depends on scan clarity; very poor scans may still extract little/no text. DOCX/web ingestion not implemented.
 - **Fine-tuned intent model artifact exists** (`models/intent-distilbert/`, `reports/intent-train.json`) with test acc 82.30% (macro F1 0.498). It is only used at runtime when `INTENT_MODEL_PATH` is set.

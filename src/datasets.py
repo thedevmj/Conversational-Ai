@@ -25,8 +25,24 @@ from typing import Any, Iterable
 Source = str | Path | Iterable[str | Path]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-# Hand-written intents plus every JSON/CSV file in data/.
-DEFAULT_DATASETS: list[Path] = [PROJECT_ROOT / "intents.json", PROJECT_ROOT / "data"]
+
+# The marine topic template and the query-router demo are not part of the
+# general-knowledge assistant by default. They can still be loaded explicitly by
+# passing the file path.
+DEFAULT_SKIPPED_FILES: frozenset[str] = frozenset(
+    {"topic_intents.csv", "kaggle_query_intents.csv"}
+)
+
+# Hand-written intents plus every general JSON/CSV file in data/.
+DEFAULT_DATASETS: list[Path] = [
+    PROJECT_ROOT / "intents.json",
+    *sorted(
+        child
+        for child in (PROJECT_ROOT / "data").iterdir()
+        if child.suffix.lower() in {".json", ".csv"}
+        and child.name not in DEFAULT_SKIPPED_FILES
+    ),
+]
 
 _COLUMN_ALIASES: dict[str, tuple[str, ...]] = {
     "tag": ("tag", "intent", "label"),

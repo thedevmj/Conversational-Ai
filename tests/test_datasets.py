@@ -59,10 +59,12 @@ class DatasetTests(unittest.TestCase):
 
     def test_default_datasets_include_kaggle_intents(self):
         bot = ChatBot(intents_path=DEFAULT_DATASETS, randomize_responses=False)
-        self.assertIn("route_image", bot.tags)
         self.assertIn("email_request", bot.tags)
         self.assertIn("shop_refund", bot.tags)
         self.assertGreater(bot.pattern_count, 2000)
+        # Demo-only files are opt-in: marine topic and query-router samples.
+        self.assertNotIn("route_image", bot.tags)
+        self.assertNotIn("topic_bioluminescence", bot.tags)
 
     def test_topic_template_is_loadable(self):
         template = (

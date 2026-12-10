@@ -1,8 +1,15 @@
 import unittest
+from pathlib import Path
 
 from src.chatbot import ChatBot, DEFAULT_INTENTS
 from src.datasets import DEFAULT_DATASETS, load_intents
 from src.evaluation import stratified_split
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+TOPIC_DATASET = PROJECT_ROOT / "data" / "topic_intents.csv"
+QUERY_ROUTER_DATASET = PROJECT_ROOT / "data" / "kaggle_query_intents.csv"
+TOPIC_DATASETS = [*DEFAULT_DATASETS, TOPIC_DATASET]
+LEGACY_DATASETS = [*TOPIC_DATASETS, QUERY_ROUTER_DATASET]
 
 
 class ChatBotTests(unittest.TestCase):
@@ -72,7 +79,7 @@ class PrioritizedDatasetTests(unittest.TestCase):
     def test_features_question_is_not_stolen_by_imported_data(self):
         match = self.bot.predict_intent("what are your features")
         self.assertEqual(match.tag, "features")
-        self.assertIn("intent matching", self.bot.response_for(match).lower())
+        self.assertIn("uploaded documents", self.bot.response_for(match).lower())
 
     def test_negative_feedback_is_acknowledged(self):
         message = (
@@ -81,7 +88,7 @@ class PrioritizedDatasetTests(unittest.TestCase):
         )
         match = self.bot.predict_intent(message)
         self.assertEqual(match.tag, "bot_feedback")
-        self.assertIn("knowledge-base mode", self.bot.response_for(match).lower())
+        self.assertIn("upload", self.bot.response_for(match).lower())
 
     def test_weak_imported_match_falls_back(self):
         self.assertEqual(self.bot.predict_intent("look into it").tag, "fallback")
@@ -96,7 +103,7 @@ class MatchQualityGuardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.bot = ChatBot(
-            intents_path=DEFAULT_DATASETS,
+            intents_path=TOPIC_DATASETS,
             randomize_responses=False,
         )
 
@@ -116,12 +123,12 @@ class MatchQualityGuardTests(unittest.TestCase):
     def test_unknown_coverage_floor_controls_veto(self):
         message = "why do some sea creatures shine brightly"
         loose = ChatBot(
-            intents_path=DEFAULT_DATASETS,
+            intents_path=TOPIC_DATASETS,
             randomize_responses=False,
             unknown_coverage_floor=0.5,
         )
         strict = ChatBot(
-            intents_path=DEFAULT_DATASETS,
+            intents_path=TOPIC_DATASETS,
             randomize_responses=False,
             unknown_coverage_floor=0.75,
         )
@@ -158,7 +165,7 @@ class MatchQualityGuardTests(unittest.TestCase):
 
     def test_guard_can_be_disabled(self):
         bot = ChatBot(
-            intents_path=DEFAULT_DATASETS,
+            intents_path=TOPIC_DATASETS,
             randomize_responses=False,
             min_token_overlap=0.0,
             reject_unknown_content=False,
@@ -170,7 +177,7 @@ class MatchQualityGuardTests(unittest.TestCase):
 class SynonymSpecificityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        intents = load_intents(DEFAULT_DATASETS)
+        intents = load_intents(LEGACY_DATASETS)
         train, _, _, _ = stratified_split(intents, 0.2, 42)
         cls.bot = ChatBot(intents=train, randomize_responses=False)
 

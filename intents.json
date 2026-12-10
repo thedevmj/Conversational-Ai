@@ -81,9 +81,9 @@
         "are you human"
       ],
       "responses": [
-        "I'm ChatBot, a simple rule-based assistant built with NLTK and TF-IDF.",
-        "My name is ChatBot! I'm a small conversational AI demo.",
-        "I'm a chatbot — not human, but always happy to chat."
+        "I'm ChatBot, an AI assistant that combines local intent matching with optional AI answers.",
+        "My name is ChatBot. I'm here to help with questions, documents, and code.",
+        "I'm ChatBot — not human, but always happy to help."
       ]
     },
     {
@@ -100,9 +100,9 @@
         "I need help"
       ],
       "responses": [
-        "I can answer simple questions about myself, how I work, opening hours, location, pricing and contact details. Try asking one of those!",
-        "Ask me about my features, opening hours, location, pricing, or how to contact the team.",
-        "I'm a demo chatbot. Try 'what can you do?' or 'how does this work?'"
+        "I can answer general questions, explain code and SQL, and answer from documents you upload. Ask me anything.",
+        "Ask a question, paste code or a query for an explanation, or upload a document and ask about it.",
+        "I answer questions, explain code and database queries, and use your uploaded documents when they are relevant."
       ]
     },
     {
@@ -120,9 +120,9 @@
         "show me your features"
       ],
       "responses": [
-        "My features are local intent matching, natural AI replies when a provider is configured, and short-term conversation memory. Try 'how does this work?' or 'what are your hours?'",
-        "I can explain how I work, answer questions about hours, location, pricing and contact details, and keep track of our last few messages so follow-ups make sense.",
-        "I match what you say to a topic, then reply from my knowledge base. I also remember the last few turns of our chat."
+        "I can answer general questions, explain code and SQL, retrieve relevant parts of your uploaded documents, and keep context across the conversation.",
+        "I combine local intent matching with retrieval over your knowledge base and optional AI phrasing. I can also explain code and database queries.",
+        "I match what you ask to known topics, retrieve relevant document chunks, and use an AI layer to phrase a clear answer. Voice input and replies work in the browser."
       ]
     },
     {
@@ -143,9 +143,9 @@
         "current consition and replies are too weak and it is not acting like a chatbot at all"
       ],
       "responses": [
-        "Fair point. I'm running in knowledge-base mode, so replies can feel stiff. Add a Claude or OpenAI key for natural phrasing, or ask me directly what I can do.",
-        "You're right. Without an AI provider I only use fixed dataset answers. I can still help with features, hours, location, pricing and contact details.",
-        "Thanks for the feedback. I'll do better. Try 'what are your features?' or configure an AI provider for a more natural chat."
+        "Fair point — tell me which answer felt off and I'll try again. Uploading a relevant document usually gives more grounded answers.",
+        "Thanks for the feedback. Point me at the answer that missed, and add a source document if you want me to stay closer to your material.",
+        "You're right that answer could be better. Ask it another way, or upload a document that covers the topic and I'll use it."
       ]
     },
     {
@@ -161,9 +161,9 @@
         "explain how you work"
       ],
       "responses": [
-        "I turn your message into tokens, lemmatize them with NLTK, then compare TF-IDF vectors with example questions using cosine similarity. The closest example's intent decides my reply.",
-        "I use NLTK for text cleanup and scikit-learn's TF-IDF + cosine similarity to match your question to a known intent.",
-        "Under the hood: tokenize → lemmatize → TF-IDF vector → cosine similarity → response."
+        "I match your message against known intents locally, retrieve relevant chunks from your uploaded documents, then an optional AI layer phrases the answer.",
+        "Local intent matching decides what you are asking. Retrieval pulls relevant document chunks. When an AI provider is configured, it phrases the final answer; otherwise local knowledge answers are used.",
+        "Under the hood: intent matching, knowledge retrieval, then optional AI phrasing. Code and SQL questions get a dedicated explanation path."
       ]
     },
     {
@@ -180,9 +180,9 @@
         "when can I contact you"
       ],
       "responses": [
-        "We're open Monday to Friday, 9:00 AM – 6:00 PM (UTC).",
-        "Our opening hours are 9 AM to 6 PM, Monday through Friday.",
-        "You can reach us during business hours: Mon–Fri, 9:00–18:00 UTC."
+        "I'm available here any time — there are no office hours. Ask whenever you need something.",
+        "There are no set opening hours; this chat is available whenever the app is running.",
+        "I don't keep business hours. Send a question whenever you like."
       ]
     },
     {
@@ -197,9 +197,9 @@
         "where are you based"
       ],
       "responses": [
-        "This is a demo project, so I don't have a physical office — I live in your Python environment! 🐍",
-        "I'm fully virtual: no office, just code. You can find my source in this project folder.",
-        "Nowhere and everywhere — I run locally on your machine."
+        "I'm a local web app, not a physical office or business location.",
+        "I don't have a building or office — I run as software on the machine hosting this app.",
+        "I'm fully virtual: no office, just code running locally."
       ]
     },
     {
@@ -216,9 +216,9 @@
         "cost"
       ],
       "responses": [
-        "This chatbot is free and open-source — the only cost is your curiosity!",
-        "It's free! You just need Python and a few open-source libraries.",
-        "No charges here. Everything runs locally on your computer."
+        "This assistant is free to use. It runs locally with open-source libraries and optional AI provider keys.",
+        "There's no charge to use this chat.",
+        "It's free — the only costs come from any optional AI provider you configure."
       ]
     },
     {
@@ -234,9 +234,9 @@
         "who do I talk to"
       ],
       "responses": [
-        "Since I'm a demo, there's no support inbox. You can edit `intents.json` to teach me new answers!",
-        "No email needed — just tweak the intents file and restart the app.",
-        "You can 'contact' me by adding a new intent in intents.json."
+        "Use this chat to reach me. There's no separate support inbox or public email address.",
+        "I don't have a public email. Keep the conversation here and I'll help with what I can.",
+        "This chat is the way to reach me — there is no support phone number or inbox."
       ]
     },
     {
@@ -266,18 +266,18 @@
         "what's the temperature"
       ],
       "responses": [
-        "I don't have access to live weather data — try a weather app or ask your voice assistant.",
-        "I can't check the weather, but I can tell you it's a great day to learn NLP!",
-        "No weather API here. Maybe ask me about how I work instead?"
+        "I don't have access to live weather data — a weather app or search engine will be more accurate.",
+        "I can't check live weather. Try a weather service for the current forecast.",
+        "No weather feed here. Ask a search engine or weather app for conditions in your area."
       ]
     },
     {
       "tag": "fallback",
       "patterns": [],
       "responses": [
-        "I'm not sure I follow. Could you say that another way? Try asking 'what can you do?' and I'll show you what I know.",
-        "Hmm, I don't have a confident answer for that yet. Ask me about my features, hours, pricing, or how I work.",
-        "I might have misread that. Could you rephrase it? I'm here for questions about myself and this demo."
+        "I don't have a confident local answer for that yet. Try rephrasing it, or upload a document that covers the topic.",
+        "I couldn't match that to the knowledge I have. Ask it another way, or add a relevant document to the knowledge base.",
+        "I don't have reliable local knowledge for that yet. Rephrase the question, or upload a source document and I'll use it."
       ]
     }
   ]
