@@ -8,6 +8,7 @@ shape so the API/CLI stay unchanged.
 
 from __future__ import annotations
 
+import difflib
 import os
 import random
 from collections import Counter

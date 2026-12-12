@@ -1,6 +1,6 @@
 import unittest
 
-from src.code_explain import detect_language, explain_sql_locally, looks_like_code_request
+from src.code_explain import detect_language, explain_sql_locally, looks_like_code_request, looks_like_codebase_question
 from src.safety import looks_like_secret_exfiltration
 
 
@@ -15,6 +15,14 @@ class CodeRequestTests(unittest.TestCase):
         self.assertFalse(looks_like_code_request("select the best option from the list"))
         self.assertFalse(looks_like_code_request("explain the difference between SELECT and FROM"))
         self.assertFalse(looks_like_code_request("hello there"))
+
+    def test_detects_codebase_questions(self):
+        self.assertTrue(looks_like_codebase_question("explain this codebase"))
+        self.assertTrue(looks_like_codebase_question("How does /chat work in api.py?"))
+        self.assertTrue(looks_like_codebase_question("which file handles auth in this project?"))
+        self.assertTrue(looks_like_codebase_question("show me your source code"))
+        self.assertFalse(looks_like_codebase_question("explain this SQL query: SELECT * FROM users"))
+        self.assertFalse(looks_like_codebase_question("how do I structure a python project?"))
 
     def test_detects_languages(self):
         self.assertEqual(detect_language("```py\nprint(1)\n```"), "python")

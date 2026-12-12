@@ -159,6 +159,18 @@ class MatchQualityGuardTests(unittest.TestCase):
                 self.assertEqual(match.tag, expected_tag)
                 self.assertIn(match.reason, {"exact_match", "matched"})
 
+    def test_common_typos_and_abbreviations_still_match(self):
+        cases = {
+            "wat r your featurs": "features",
+            "how does this chatbt work": "how_it_works",
+            "waht time r u open": "hours",
+            "tell me a jock": "joke",
+        }
+        for question, expected_tag in cases.items():
+            with self.subTest(question=question):
+                match = self.bot.predict_intent(question)
+                self.assertEqual(match.tag, expected_tag)
+
     def test_normal_demo_question_still_matches(self):
         match = self.bot.predict_intent("when are you open?")
         self.assertEqual(match.tag, "hours")

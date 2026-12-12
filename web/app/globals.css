@@ -158,11 +158,17 @@
 
 html,
 body {
-  height: 100%;
+  min-height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  min-height: 100dvh;
   overflow: hidden;
   background:
     radial-gradient(900px 520px at 74% -10%, rgba(102, 116, 255, 0.1), transparent 62%),
@@ -204,9 +210,14 @@ button {
 
 .app {
   display: flex;
+  min-height: 100dvh;
   height: 100dvh;
-  min-height: 0;
+  min-width: 0;
   overflow: hidden;
+}
+
+@supports not (height: 100dvh) {
+  .app { min-height: 100vh; height: 100vh; }
 }
 
 /* Sidebar ----------------------------------------------------------- */
@@ -525,6 +536,10 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
   display: none;
 }
 
+.sidebar-overlay {
+  display: contents;
+}
+
 /* Workspace --------------------------------------------------------- */
 
 .workspace {
@@ -577,29 +592,11 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
   letter-spacing: -0.01em;
 }
 
-.model-pill > span:not(.model-orb) {
+.model-pill > span {
   overflow: hidden;
   max-width: 240px;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.model-orb {
-  display: block;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  overflow: hidden;
-  background: radial-gradient(circle at 35% 30%, rgba(130, 160, 255, 0.2), rgba(8, 10, 18, 0.95) 72%);
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.08),
-    0 6px 16px rgba(80, 120, 255, 0.18);
-}
-
-.model-orb-ball {
-  width: 100% !important;
-  height: 100% !important;
 }
 
 .model-chev {
@@ -804,8 +801,22 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
 /* Empty state ------------------------------------------------------- */
 
 .hello {
-  margin: 30px 0 22px;
+  margin: 20px 0 22px;
   text-align: center;
+}
+
+.hero-orb {
+  width: clamp(180px, 28vw, 320px);
+  height: clamp(180px, 28vw, 320px);
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  overflow: hidden;
+  filter: drop-shadow(0 18px 50px rgba(90, 120, 255, 0.18));
+}
+
+.hero-orb-ball {
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .hello h1 {
@@ -921,6 +932,13 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
   padding-top: 20px;
 }
 
+.user-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: min(78%, 620px);
+}
+
 .user-bubble {
   max-width: min(78%, 620px);
   padding: 11px 16px;
@@ -930,6 +948,10 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
   font-size: 15px;
   line-height: 1.62;
   overflow-wrap: anywhere;
+}
+
+.user-col .user-bubble {
+  max-width: 100%;
 }
 
 .msg.assistant {
@@ -1200,6 +1222,12 @@ button.thread-item.active { border-color: rgba(255,255,255,0.08); background: rg
 .msg:hover .msg-actions,
 .msg:focus-within .msg-actions {
   opacity: 1;
+}
+
+.msg-actions.user-actions {
+  margin-left: 0;
+  margin-right: -6px;
+  justify-content: flex-end;
 }
 
 .msg-actions .icon-btn {
@@ -1667,7 +1695,7 @@ textarea:focus-visible {
     position: fixed;
     inset: 0 auto 0 0;
     z-index: 60;
-    width: 282px;
+    width: min(282px, calc(100vw - 24px));
     transform: translateX(-103%);
     transition: transform 0.24s ease;
     box-shadow: 30px 0 80px rgba(0, 0, 0, 0.55);
@@ -1694,11 +1722,41 @@ textarea:focus-visible {
     backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
   }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  .topbar {
+    padding-left: 10px;
+  }
+
+  .workspace {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .prompt-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .prompt-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
+  .auth-page { padding: 16px; }
+  .auth-card { padding: 20px; border-radius: 16px; }
+  .auth-card h1 { font-size: 24px; }
+
   .topbar {
     padding: 0 10px;
+    gap: 10px;
   }
 
   .model-tag {
@@ -1706,11 +1764,12 @@ textarea:focus-visible {
   }
 
   .model-pill > span:not(.model-orb) {
-    max-width: 150px;
+    max-width: 140px;
   }
 
   .status {
     padding: 5px 8px;
+    font-size: 11px;
   }
 
   .thread {
@@ -1727,7 +1786,7 @@ textarea:focus-visible {
   }
 
   .hello {
-    margin: 24px 0 18px;
+    margin: 18px 0 14px;
   }
 
   .hello h1 {
@@ -1736,6 +1795,12 @@ textarea:focus-visible {
 
   .hello p {
     font-size: 13.5px;
+  }
+
+  .hero-orb {
+    width: clamp(150px, 52vw, 220px);
+    height: clamp(150px, 52vw, 220px);
+    margin-bottom: 14px;
   }
 
   .prompt-grid {
@@ -1747,13 +1812,17 @@ textarea:focus-visible {
     padding: 13px;
   }
 
+  .msg {
+    gap: 10px;
+  }
+
   .user-bubble {
-    max-width: 88%;
+    max-width: 92%;
     font-size: 14.5px;
   }
 
   .msg.assistant {
-    gap: 11px;
+    gap: 10px;
   }
 
   .assistant-avatar {
@@ -1765,16 +1834,103 @@ textarea:focus-visible {
     font-size: 14.5px;
   }
 
+  .code-block pre {
+    padding: 24px 12px 12px;
+    font-size: 12px;
+  }
+
+  .rag-sources > summary span {
+    gap: 4px;
+  }
+
   .composer-dock {
-    padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .composer-inner {
+    width: 100%;
   }
 
   .composer-box {
-    border-radius: 24px;
+    padding: 7px 7px 7px 8px;
+  }
+
+  .composer-box textarea {
+    font-size: 16px; /* prevents iOS zoom */
   }
 
   .composer-note {
     font-size: 10px;
+    padding-inline: 4px;
+  }
+
+  .voice-status {
+    width: 100%;
+  }
+
+  .voice-listening {
+    gap: 10px;
+  }
+
+  .voice-ball {
+    width: 52px;
+    height: 52px;
+  }
+
+  .holo-caption {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar-right .status span:last-child {
+    display: none;
+  }
+
+  .topbar-right .status {
+    gap: 0;
+    padding: 6px;
+  }
+
+  .topbar-right .icon-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .model-pill > span:not(.model-orb) {
+    max-width: 110px;
+  }
+
+  .prompt-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .prompt-icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .thread {
+    padding-top: 12px;
+  }
+
+  .hello {
+    margin: 10px 0 12px;
+  }
+
+  .hero-orb {
+    width: 140px;
+    height: 140px;
+    margin-bottom: 10px;
+  }
+
+  .holo-wrap {
+    height: 120px;
   }
 }
 
@@ -1792,4 +1948,71 @@ textarea:focus-visible {
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Voice settings ---------------------------------------------------- */
+.voice-settings {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: rgba(255,255,255,0.03);
+}
+
+.voice-setting {
+  display: grid;
+  gap: 6px;
+  color: var(--app-muted);
+  font-size: 11px;
+}
+
+.voice-setting > span {
+  color: #d5d6df;
+  font-size: 11px;
+}
+
+.voice-select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--app-border);
+  border-radius: 10px;
+  background: #111114;
+  color: var(--app-text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.voice-select:focus,
+.voice-test-btn:focus-visible {
+  outline: 1px solid rgba(108, 120, 255, 0.65);
+  outline-offset: 1px;
+}
+
+.voice-range {
+  width: 100%;
+  accent-color: #6c78ff;
+}
+
+.voice-test-btn {
+  justify-self: start;
+  padding: 8px 10px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  color: var(--app-text);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.voice-test-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.08);
+}
+
+.voice-test-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
 }

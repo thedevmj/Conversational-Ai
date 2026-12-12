@@ -215,6 +215,10 @@ export default function Home() {
   const [speakReplies, setSpeakReplies] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceURI, setSelectedVoiceURI] = useState("");
+  const [voiceRate, setVoiceRate] = useState(1);
+  const [voicePitch, setVoicePitch] = useState(1);
   const [session, setSession] = useState<Session | null>(null);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   const [uploadBusy, setUploadBusy] = useState(false);
@@ -245,6 +249,9 @@ export default function Home() {
       if (Array.isArray(parsed.messages)) setMessages(parsed.messages.slice(-50));
       if (typeof parsed.useAi === "boolean") setUseAi(parsed.useAi);
       if (typeof parsed.speakReplies === "boolean") setSpeakReplies(parsed.speakReplies);
+      if (typeof (parsed as any).selectedVoiceURI === "string") setSelectedVoiceURI((parsed as any).selectedVoiceURI);
+      if (typeof (parsed as any).voiceRate === "number") setVoiceRate(Math.min(1.5, Math.max(0.7, (parsed as any).voiceRate)));
+      if (typeof (parsed as any).voicePitch === "number") setVoicePitch(Math.min(1.5, Math.max(0.7, (parsed as any).voicePitch)));
     } catch {
       // Ignore invalid local state.
     }
@@ -259,6 +266,9 @@ export default function Home() {
           messages: messages.slice(-50),
           useAi,
           speakReplies,
+          selectedVoiceURI,
+          voiceRate,
+          voicePitch,
         }),
       );
     } catch {
@@ -273,7 +283,8 @@ export default function Home() {
     if (!supported) return;
     const synth = window.speechSynthesis;
     const loadVoices = () => {
-      synth.getVoices();
+      const voices = synth.getVoices();
+      setAvailableVoices(voices);
     };
     loadVoices();
     synth.addEventListener("voiceschanged", loadVoices);
@@ -475,8 +486,12 @@ export default function Home() {
 
   const pickVoice = useCallback((): SpeechSynthesisVoice | null => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
-    const voices = window.speechSynthesis.getVoices();
+    const voices = availableVoices.length > 0 ? availableVoices : window.speechSynthesis.getVoices();
     if (voices.length === 0) return null;
+    if (selectedVoiceURI) {
+      const selected = voices.find((voice) => voice.voiceURI === selectedVoiceURI);
+      if (selected) return selected;
+    }
     return (
       voices.find((voice) => /en-US/i.test(voice.lang) && voice.localService) ??
       voices.find((voice) => /en/i.test(voice.lang) && voice.localService) ??
@@ -485,7 +500,7 @@ export default function Home() {
       voices[0] ??
       null
     );
-  }, []);
+  }, [availableVoices, selectedVoiceURI]);
 
   const speakText = useCallback((text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -500,8 +515,8 @@ export default function Home() {
 
       chunks.forEach((chunk, index) => {
         const utterance = new SpeechSynthesisUtterance(chunk);
-        utterance.rate = 1;
-        utterance.pitch = 1;
+        utterance.rate = voiceRate;
+        utterance.pitch = voicePitch;
         utterance.lang = preferred?.lang || "en-US";
         if (preferred) utterance.voice = preferred;
         utterance.onstart = () => setSpeaking(true);
@@ -522,7 +537,7 @@ export default function Home() {
       utteranceQueueRef.current = [];
       setSpeaking(false);
     }
-  }, [pickVoice]);
+  }, [pickVoice, voicePitch, voiceRate]);
 
   const sendMessage = useCallback(
     async (text: string, options?: { fromVoice?: boolean }) => {
@@ -547,10 +562,37 @@ export default function Home() {
       setSidebarOpen(false);
 
       try {
+        let locationPayload: { latitude?: number; longitude?: number; location_name?: string } = {};
+        const wantsWeatherHere = /\b(weather|temperature|temp|forecast|rain|humidity|wind)\b/i.test(message)
+          && /\b(my area|current location|near me|here|my location|my city|this area|around me)\b/i.test(message);
+        if (wantsWeatherHere && typeof navigator !== "undefined" && "geolocation" in navigator) {
+          try {
+            const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: false,
+                timeout: 6000,
+                maximumAge: 300000,
+              });
+            });
+            locationPayload = {
+              latitude: Number(pos.coords.latitude.toFixed(5)),
+              longitude: Number(pos.coords.longitude.toFixed(5)),
+              location_name: "Your current location",
+            };
+          } catch {
+            // Fall back to backend IP-based location.
+          }
+        }
+
         const response = await fetch(`${API_URL}/chat`, {
           method: "POST",
           headers: authHeaders(),
-          body: JSON.stringify({ message, conversation_id: conversationId, use_ai: useAi }),
+          body: JSON.stringify({
+            message,
+            conversation_id: conversationId,
+            use_ai: useAi,
+            ...locationPayload,
+          }),
         });
         if (!response.ok) {
           if (response.status === 401) throw new Error("AUTH");
@@ -605,6 +647,22 @@ export default function Home() {
       void sendMessage(text, options);
     };
   }, [sendMessage]);
+
+  useEffect(() => {
+    if (!selectedVoiceURI || availableVoices.length === 0) return;
+    if (!availableVoices.some((v) => v.voiceURI === selectedVoiceURI)) {
+      setSelectedVoiceURI("");
+    }
+  }, [availableVoices, selectedVoiceURI]);
+
+  const voiceOptions = [...availableVoices]
+    .filter((v) => /en/i.test(v.lang) || v.default)
+    .sort((a, b) => {
+      const ad = a.default ? 1 : 0;
+      const bd = b.default ? 1 : 0;
+      if (ad !== bd) return bd - ad;
+      return `${a.lang} ${a.name}`.localeCompare(`${b.lang} ${b.name}`);
+    });
 
   const startListening = useCallback(() => {
     if (loading) return;
@@ -906,24 +964,82 @@ export default function Home() {
             </span>
           </button>
           {ttsSupported && (
-            <button
-              type="button"
-              role="switch"
-              aria-checked={speakReplies}
-              className="switch-row"
-              onClick={toggleSpeakReplies}
-            >
-              <span className="switch-label">
-                <Volume2 size={14} />
-                <span>
-                  Spoken replies
-                  <small>{speakReplies ? "Voice answers read aloud" : "Voice replies muted"}</small>
+            <>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={speakReplies}
+                className="switch-row"
+                onClick={toggleSpeakReplies}
+              >
+                <span className="switch-label">
+                  <Volume2 size={14} />
+                  <span>
+                    Spoken replies
+                    <small>{speakReplies ? "Voice answers read aloud" : "Voice replies muted"}</small>
+                  </span>
                 </span>
-              </span>
-              <span className={`switch${speakReplies ? " on" : ""}`} aria-hidden="true">
-                <span className="knob" />
-              </span>
-            </button>
+                <span className={`switch${speakReplies ? " on" : ""}`} aria-hidden="true">
+                  <span className="knob" />
+                </span>
+              </button>
+
+              <div className="voice-settings">
+                <label className="voice-setting">
+                  <span>Voice</span>
+                  <select
+                    className="voice-select"
+                    value={selectedVoiceURI}
+                    onChange={(e) => {
+                      setSelectedVoiceURI(e.target.value);
+                      stopSpeaking();
+                    }}
+                  >
+                    <option value="">Auto (best available)</option>
+                    {voiceOptions.map((voice) => (
+                      <option key={voice.voiceURI} value={voice.voiceURI}>
+                        {voice.name} ({voice.lang}){voice.default ? " - default" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label className="voice-setting">
+                  <span>Speed {voiceRate.toFixed(2)}x</span>
+                  <input
+                    className="voice-range"
+                    type="range"
+                    min="0.75"
+                    max="1.3"
+                    step="0.05"
+                    value={voiceRate}
+                    onChange={(e) => setVoiceRate(Number(e.target.value))}
+                  />
+                </label>
+
+                <label className="voice-setting">
+                  <span>Pitch {voicePitch.toFixed(2)}</span>
+                  <input
+                    className="voice-range"
+                    type="range"
+                    min="0.8"
+                    max="1.2"
+                    step="0.05"
+                    value={voicePitch}
+                    onChange={(e) => setVoicePitch(Number(e.target.value))}
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  className="voice-test-btn"
+                  onClick={() => speakText("Hello. This is the selected assistant voice.")}
+                  disabled={speaking}
+                >
+                  Test voice
+                </button>
+              </div>
+            </>
           )}
           <p className="side-note" title={providerLine}>
             {providerLine}
@@ -943,20 +1059,6 @@ export default function Home() {
               <Menu size={18} />
             </button>
             <div className="model-pill">
-              <span className="model-orb" aria-hidden="true">
-                <CrystalizedBall
-                  preset="aurora"
-                  theme="dark"
-                  size={0.84}
-                  speed={0.85}
-                  interactive={false}
-                  intro={false}
-                  particleCount={4500}
-                  glow={0.95}
-                  haze={0.55}
-                  className="model-orb-ball"
-                />
-              </span>
               <span>{topicName ?? "Assistant"}</span>
               <ChevronDown size={14} className="model-chev" />
             </div>
@@ -1045,6 +1147,20 @@ export default function Home() {
                 </div>
 
                 <div className="hello">
+                  <div className="hero-orb" aria-hidden="true">
+                    <CrystalizedBall
+                      preset="aurora"
+                      theme="dark"
+                      size={1}
+                      speed={0.8}
+                      interactive={false}
+                      intro
+                      particleCount={9000}
+                      glow={1.15}
+                      haze={0.6}
+                      className="hero-orb-ball"
+                    />
+                  </div>
                   <h1>What can I help with?</h1>
                   <p>
                     Ask anything in your own words.
@@ -1080,8 +1196,21 @@ export default function Home() {
               messages.map((message) =>
                 message.role === "user" ? (
                   <div key={message.id} className="msg user">
-                    <div className="user-bubble">
-                      <RichText text={message.content} />
+                    <div className="user-col">
+                      <div className="user-bubble">
+                        <RichText text={message.content} />
+                      </div>
+                      <div className="msg-actions user-actions">
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => void copyMessage(message.id, message.content)}
+                          aria-label="Copy message"
+                          title="Copy message"
+                        >
+                          {copiedId === message.id ? <Check size={14} /> : <Copy size={14} />}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 ) : (
@@ -1139,9 +1268,9 @@ export default function Home() {
                                   ? "AI explained"
                                   : "Local explainer"
                                 : message.source === "llm"
-                                  ? "AI phrased"
+                                  ? "AI answer"
                                   : message.source === "rag"
-                                    ? "RAG retrieved"
+                                    ? "Knowledge note"
                                     : "Knowledge base"}
                             </span>
                           )}

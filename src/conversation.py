@@ -26,7 +26,7 @@ class ConversationTurn:
 class ConversationStore:
     """Bounded store of recent turns, keyed by conversation id."""
 
-    def __init__(self, max_turns: int = 10, max_conversations: int = 500) -> None:
+    def __init__(self, max_turns: int = 20, max_conversations: int = 500) -> None:
         self.max_turns = max_turns
         self.max_conversations = max_conversations
         self._store: OrderedDict[str, list[ConversationTurn]] = OrderedDict()

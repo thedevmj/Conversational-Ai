@@ -20,6 +20,17 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 SUPPORTED_DOC_EXTS = {".md", ".txt", ".csv", ".pdf"}
+CODE_DOC_EXTS = {
+    ".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
+    ".sql", ".json", ".yml", ".yaml", ".toml", ".md", ".txt",
+    ".css", ".scss", ".html", ".sh", ".ps1", ".env.example",
+}
+SKIP_DIRS = {
+    ".git", ".next", ".venv", "node_modules", "__pycache__", ".mypy_cache",
+    ".pytest_cache", "dist", "build", "coverage", "models", ".turbo",
+}
+SKIP_FILES = {".env", ".env.local", ".env.development", ".env.production", "web/.env.local"}
+MAX_CODE_FILE_BYTES = 200_000
 
 
 @dataclass(frozen=True)
@@ -325,6 +336,66 @@ def load_knowledge_chunks(knowledge_dir: str | Path) -> list[RagChunk]:
     return chunks
 
 
+
+
+def _is_probably_secret_path(path: Path) -> bool:
+    name = path.name.lower()
+    if name in {".env", ".env.local", ".env.development", ".env.production"}:
+        return True
+    if name.startswith(".env.") and not name.endswith(".example"):
+        return True
+    return False
+
+
+def load_codebase_chunks(root: str | Path, *, max_files: int = 400) -> list[RagChunk]:
+    "Index source files from the repo so the bot can explain this codebase." 
+    base = Path(root)
+    if not base.exists() or not base.is_dir():
+        return []
+    chunks: list[RagChunk] = []
+    count = 0
+    for path in sorted(base.rglob("*")):
+        if count >= max_files:
+            logger.warning("RAG codebase indexing capped at %s files", max_files)
+            break
+        if not path.is_file():
+            continue
+        rel = path.relative_to(base).as_posix()
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if _is_probably_secret_path(path) or rel in SKIP_FILES:
+            continue
+        suffix = path.suffix.lower()
+        allowed_name = path.name in {"Dockerfile", "Makefile", "README"}
+        if suffix not in CODE_DOC_EXTS and not allowed_name:
+            continue
+        try:
+            if path.stat().st_size > MAX_CODE_FILE_BYTES:
+                continue
+            raw = path.read_bytes()
+            if b"\x00" in raw[:4096]:
+                continue
+            text = raw.decode("utf-8", errors="ignore")
+        except Exception as e:
+            logger.warning("RAG: failed to read code file %s: %s", path, e)
+            continue
+        text = text.strip()
+        if not text:
+            continue
+        prefix = f"File: {rel}\n"
+        for i, chunk in enumerate(_chunk_text(prefix + text, max_chars=1200, overlap_chars=150)):
+            chunks.append(
+                RagChunk(
+                    chunk_id=f"code:{rel}:{i}",
+                    source=rel,
+                    text=chunk,
+                    kind="code",
+                    tag=None,
+                )
+            )
+        count += 1
+    return chunks
+
 def load_intent_chunks(intents: Iterable[dict[str, Any]]) -> list[RagChunk]:
     chunks: list[RagChunk] = []
     for intent in intents:
@@ -361,12 +432,14 @@ class RagIndex:
         top_k: int = 3,
         min_score: float = 0.25,
         enabled: bool = True,
+        codebase_dir: str | Path | None = None,
     ) -> None:
         self.model_name = model_name
         self.knowledge_dir = Path(knowledge_dir)
         self.top_k = top_k
         self.min_score = min_score
         self.enabled = enabled
+        self.codebase_dir = Path(codebase_dir) if codebase_dir else None
         self._model: Any = None
         self._chunks: list[RagChunk] = []
         self._embeddings: np.ndarray | None = None
@@ -376,12 +449,16 @@ class RagIndex:
     def from_env(cls, *, knowledge_dir: str | Path | None = None) -> "RagIndex":
         root = Path(__file__).resolve().parent.parent
         kd = knowledge_dir or os.getenv("RAG_KNOWLEDGE_DIR", str(root / "knowledge"))
+        codebase = os.getenv("RAG_CODEBASE_DIR", "").strip()
+        # Default off: do not expose/index this project's codebase unless explicitly enabled.
+        codebase_dir = codebase or (str(root) if _env_bool("RAG_INDEX_CODEBASE", False) else None)
         return cls(
             model_name=os.getenv("RAG_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
             knowledge_dir=kd,
             top_k=_env_int("RAG_TOP_K", 3),
             min_score=float(os.getenv("RAG_MIN_SCORE", "0.25") or 0.25),
             enabled=_env_bool("RAG_ENABLED", True),
+            codebase_dir=codebase_dir,
         )
 
     def describe(self) -> dict[str, Any]:
@@ -390,6 +467,7 @@ class RagIndex:
             "ready": self._embeddings is not None,
             "model": self.model_name,
             "knowledge_dir": str(self.knowledge_dir),
+            "codebase_dir": str(self.codebase_dir) if self.codebase_dir else None,
             "chunks": len(self._chunks),
             "top_k": self.top_k,
             "min_score": self.min_score,
@@ -437,6 +515,11 @@ class RagIndex:
             return
 
         chunks = [*load_intent_chunks(intents), *load_knowledge_chunks(self.knowledge_dir)]
+        if self.codebase_dir:
+            code_chunks = load_codebase_chunks(self.codebase_dir)
+            chunks.extend(code_chunks)
+            if code_chunks:
+                logger.info("RAG codebase indexed: %s chunks from %s", len(code_chunks), self.codebase_dir)
         if not chunks:
             self._chunks = []
             self._embeddings = None
@@ -479,7 +562,18 @@ class RagIndex:
                 hits += 1
         return hits / len(q_tokens)
 
-    def search(self, query: str, *, top_k: int | None = None) -> list[RagHit]:
+    @staticmethod
+    def _intent_for_query(query: str) -> str:
+        q = (query or "").lower()
+        code_signals = (
+            "codebase", "code base", "how does this", "how this works", "explain this project",
+            "api.py", "src/", "web/", "function", "class ", "endpoint", "bug", "refactor",
+            "implement", "where is", "which file", "file ", "stack trace", "traceback",
+            "typescript", "python", "next.js", "fastapi", "supabase", "rag", "llm", "sql",
+        )
+        return "code" if any(s in q for s in code_signals) else "general"
+
+    def search(self, query: str, *, top_k: int | None = None, prefer_code: bool | None = None) -> list[RagHit]:
         if not self.enabled or self._embeddings is None or not self._chunks:
             return []
         q = _clean(query)
@@ -506,7 +600,8 @@ class RagIndex:
 
         # Blend semantic similarity with lightweight lexical overlap.
         # This helps exact SQL terms/identifiers where embeddings can be fuzzy.
-        candidate_n = min(len(self._chunks), max(k * 8, 20))
+        code_intent = self._intent_for_query(q) == "code" if prefer_code is None else prefer_code
+        candidate_n = min(len(self._chunks), max(k * 10, 30))
         idxs = np.argsort(-semantic)[:candidate_n].tolist()
         scored: list[tuple[float, float, int]] = []
         q_lower = q.lower()
@@ -518,7 +613,15 @@ class RagIndex:
             src_boost = 0.08 if chunk.source.lower() in q_lower else 0.0
             # Slight preference for uploaded docs over generic intent snippets for doc-like questions.
             doc_boost = 0.03 if chunk.kind == "doc" else 0.0
-            final = (0.82 * sem) + (0.18 * lex) + src_boost + doc_boost
+            kind_boost = 0.0
+            if code_intent:
+                if chunk.kind == "code":
+                    kind_boost += 0.12
+                elif chunk.kind == "doc":
+                    kind_boost += 0.02
+            elif chunk.kind == "intent":
+                kind_boost += 0.02
+            final = (0.80 * sem) + (0.20 * lex) + src_boost + doc_boost + kind_boost
             scored.append((final, sem, idx))
 
         scored.sort(key=lambda t: (-t[0], -t[1]))
@@ -565,7 +668,7 @@ class RagIndex:
         return out
 
     @staticmethod
-    def format_hits(hits: Iterable[RagHit], *, max_chars: int = 1800) -> str:
+    def format_hits(hits: Iterable[RagHit], *, max_chars: int = 3200) -> str:
         parts: list[str] = []
         total = 0
         for i, hit in enumerate(hits, start=1):

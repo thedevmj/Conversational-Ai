@@ -30,6 +30,19 @@ class FakeModel:
 
 
 class RagIndexTests(unittest.TestCase):
+    def test_from_env_does_not_index_codebase_by_default(self):
+        import os
+        old_flag = os.environ.pop("RAG_INDEX_CODEBASE", None)
+        old_dir = os.environ.pop("RAG_CODEBASE_DIR", None)
+        try:
+            rag = RagIndex.from_env()
+            self.assertIsNone(rag.codebase_dir)
+        finally:
+            if old_flag is not None:
+                os.environ["RAG_INDEX_CODEBASE"] = old_flag
+            if old_dir is not None:
+                os.environ["RAG_CODEBASE_DIR"] = old_dir
+
     def test_build_and_search_intent_chunks(self):
         idx = RagIndex(enabled=True, model_name="fake", top_k=2, min_score=0.1)
         idx._model = FakeModel(

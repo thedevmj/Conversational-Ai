@@ -6,6 +6,7 @@ Run with: python -m uvicorn api:app --reload --port 8000
 from __future__ import annotations
 
 import os
+import re
 import time
 from collections import defaultdict, deque
 from uuid import uuid4
@@ -16,7 +17,8 @@ from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 from src.chatbot import ChatBot
-from src.code_explain import detect_language, explain_sql_locally, looks_like_code_request
+from src.code_explain import answer_sql_question_locally, detect_language, explain_sql_locally, looks_like_code_request, looks_like_codebase_question
+from src.weather import extract_weather_place, looks_like_weather_question, resolve_and_get_weather
 from src.conversation import ConversationStore
 from src.datasets import DEFAULT_DATASETS
 from src.llm import LLMClient
@@ -85,7 +87,7 @@ try:
 except Exception:
     # RAG should never break API startup; fallback to intent-only behavior.
     rag.enabled = False
-conversations = ConversationStore(max_turns=10, max_conversations=500)
+conversations = ConversationStore(max_turns=20, max_conversations=500)
 store = SupabaseStore()
 
 # Simple in-memory guardrails (single-process app).
@@ -102,6 +104,11 @@ def _rate_limit(key: str, *, limit: int, window_seconds: int) -> None:
     cutoff = now - window_seconds
     while bucket and bucket[0] < cutoff:
         bucket.popleft()
+    # Prevent unbounded growth in long-lived single-process runs.
+    if len(_RATE_BUCKETS) > 2000:
+        stale = [k for k, v in _RATE_BUCKETS.items() if not v or (v and v[-1] < cutoff)]
+        for k in stale[:1000]:
+            _RATE_BUCKETS.pop(k, None)
     if len(bucket) >= limit:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a moment and try again.")
     bucket.append(now)
@@ -142,6 +149,9 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     conversation_id: str | None = Field(default=None, max_length=100)
     use_ai: bool = True
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    location_name: str | None = Field(default=None, max_length=120)
 
 
 class RagHitInfo(BaseModel):
@@ -301,8 +311,144 @@ def chat(http_request: Request, request: ChatRequest, user: dict | None = Depend
             rag_hits=[],
         )
 
+    # Live weather (local endpoint logic reused in chat). No API key required.
+    if looks_like_weather_question(message):
+        place = extract_weather_place(message)
+        wants_current_location = bool(re.search(r"\b(my area|current location|near me|here|my location|my city|this area|around me)\b", message, re.IGNORECASE)) or not place
+        used_client_location = False
+        try:
+            weather = None
+            if place:
+                weather = resolve_and_get_weather(place=place)
+            elif wants_current_location and request.latitude is not None and request.longitude is not None:
+                weather = resolve_and_get_weather(
+                    place=request.location_name,
+                    latitude=request.latitude,
+                    longitude=request.longitude,
+                    use_ip_fallback=False,
+                )
+                used_client_location = True
+            elif wants_current_location:
+                weather = resolve_and_get_weather(use_ip_fallback=True)
+                used_client_location = True
+
+            if weather is not None:
+                reply = weather.summary
+                if used_client_location and not (request.latitude is not None and request.longitude is not None):
+                    reply += "\n\nNote: location was estimated from your network/IP. For exact local weather, allow location access in the browser."
+                conversations.add_exchange(conversation_id, message, reply)
+                if store.enabled and user_id:
+                    store.ensure_conversation(conversation_id=conversation_id, user_id=user_id)
+                    store.add_message(conversation_id=conversation_id, user_id=user_id, role="user", content=message)
+                    store.add_message(
+                        conversation_id=conversation_id,
+                        user_id=user_id,
+                        role="assistant",
+                        content=reply,
+                        meta={"intent": "weather", "confidence": 1.0, "matched": True, "source": "weather_api", "match_reason": "weather", "verified_note": weather.location_name, "rag_hits": []},
+                    )
+                return ChatResponse(
+                    response=reply,
+                    intent="weather",
+                    confidence=1.0,
+                    matched=True,
+                    normalized=bot._clean(message),
+                    matches=[(tag, round(score, 4)) for tag, score in bot.top_matches(message)],
+                    source="weather_api",
+                    llm_provider=None,
+                    conversation_id=conversation_id,
+                    match_reason="weather",
+                    suggestions=[],
+                    verified_note=weather.location_name,
+                    rag_hits=[],
+                )
+        except Exception as e:
+            if wants_current_location or place:
+                reply = f"I couldn't fetch live weather right now ({type(e).__name__}). Try again, or ask like: 'weather in Karachi'."
+                conversations.add_exchange(conversation_id, message, reply)
+                if store.enabled and user_id:
+                    store.ensure_conversation(conversation_id=conversation_id, user_id=user_id)
+                    store.add_message(conversation_id=conversation_id, user_id=user_id, role="user", content=message)
+                    store.add_message(conversation_id=conversation_id, user_id=user_id, role="assistant", content=reply, meta={"intent": "weather_error", "confidence": 0.0, "matched": False, "source": "weather_api", "match_reason": "weather_error", "verified_note": None, "rag_hits": []})
+                return ChatResponse(
+                    response=reply,
+                    intent="weather_error",
+                    confidence=0.0,
+                    matched=False,
+                    normalized=bot._clean(message),
+                    matches=[(tag, round(score, 4)) for tag, score in bot.top_matches(message)],
+                    source="weather_api",
+                    llm_provider=None,
+                    conversation_id=conversation_id,
+                    match_reason="weather_error",
+                    suggestions=["weather in Karachi", "what's the weather in London right now"],
+                    verified_note=None,
+                    rag_hits=[],
+                )
+
+    history = conversations.history(conversation_id)
+    if store.enabled and user_id:
+        store.ensure_conversation(conversation_id=conversation_id, user_id=user_id)
+        db_history = store.history(conversation_id=conversation_id, user_id=user_id, limit=20)
+        if db_history:
+            history = db_history
+
     code_request = looks_like_code_request(message)
+    recent_text = " ".join((m.get("content") or "") for m in history[-6:])
+    sql_context = bool(re.search(r"\bsql\b|\bselect\b|\bfrom\b|\bjoin\b|\btable\b|\bcolumn\b|\bquery\b", recent_text, re.IGNORECASE))
+    asks_example = bool(re.search(r"\b(example|sample|show me|give me|how do i|how can i|syntax)\b", message, re.IGNORECASE))
+    conceptual_sql = bool(re.search(r"\b(sql|select|from|where|join|group\s+by|order\s+by|table|tables|column|columns|row|rows|query|statement|database)\b", message, re.IGNORECASE))
+    codebase_context = bool(re.search(r"\b(codebase|code base|repo|repository|project|api\.py|src/|web/|endpoint|fastapi|next\.js|frontend|backend|rag|supabase)\b", recent_text, re.IGNORECASE))
+    asks_codebase = looks_like_codebase_question(message)
+    if asks_codebase:
+        safe = "I can't help with questions about this project's internal codebase or implementation. I can help with general programming, SQL, or explain code you paste here."
+        conversations.add_exchange(conversation_id, message, safe)
+        if store.enabled and user_id:
+            store.ensure_conversation(conversation_id=conversation_id, user_id=user_id)
+            store.add_message(conversation_id=conversation_id, user_id=user_id, role="user", content=message)
+            store.add_message(conversation_id=conversation_id, user_id=user_id, role="assistant", content=safe, meta={"intent": "guardrail_blocked", "confidence": 1.0, "matched": False, "source": "local", "match_reason": "project_codebase_blocked", "verified_note": None, "rag_hits": []})
+        return ChatResponse(
+            response=safe,
+            intent="guardrail_blocked",
+            confidence=1.0,
+            matched=False,
+            normalized=bot._clean(message),
+            matches=[(tag, round(score, 4)) for tag, score in bot.top_matches(message)],
+            source="local",
+            llm_provider=None,
+            conversation_id=conversation_id,
+            match_reason="project_codebase_blocked",
+            suggestions=[],
+            verified_note=None,
+            rag_hits=[],
+        )
+    if not code_request:
+        # Follow-ups like "show an example" after a SQL/code turn should stay in code mode.
+        if (looks_like_code_request(recent_text) or sql_context) and (_FOLLOWUP_RE.search(message) or asks_example):
+            code_request = True
+        # Conceptual SQL questions should be answered directly, not routed to canned intents.
+        elif conceptual_sql:
+            msg_lower = message.lower()
+            sql_signal = bool(re.search(r"\b(sql|table|tables|column|columns|row|rows|query|statement|database|clause|syntax|where|join|group\s+by|order\s+by|having|insert|update|delete|primary key|foreign key)\b", msg_lower))
+            natural_select = bool(re.search(r"\bselect\b", msg_lower)) and not bool(re.search(r"\b(from|table|tables|column|columns|row|rows|query|statement|database|clause|syntax|asterisk|\*)\b", msg_lower))
+            menu_from = bool(re.search(r"\bfrom the\b", msg_lower)) and not bool(re.search(r"\b(table|tables|database|query|statement|clause)\b", msg_lower))
+            asks_sql = asks_example or bool(re.search(r"\b(what|how|why|when|difference|explain|mean|does|define)\b", msg_lower))
+            if sql_signal and asks_sql and not natural_select and not menu_from:
+                code_request = True
+            elif re.search(r"\bselect\b.*\bfrom\b", msg_lower) and sql_signal and not menu_from:
+                code_request = True
+        # Codebase/repo explanation questions should use the code explainer path + code RAG.
+        if not code_request and asks_codebase:
+            code_request = True
+        if not code_request and codebase_context and (_FOLLOWUP_RE.search(message) or asks_example or re.search(r"\b(explain|how|where|what|which|file|function|endpoint|flow)\b", message, re.IGNORECASE)):
+            code_request = True
     code_language = detect_language(message) if code_request else ""
+    if code_request and not code_language:
+        # Recover language from recent context for follow-ups.
+        code_language = detect_language(recent_text)
+        if not code_language and (sql_context or re.search(r"\bsql\b|\bselect\b|\bfrom\b|\btable\b|\bcolumn\b", message, re.IGNORECASE)):
+            code_language = "sql"
+    codebase_question = bool(asks_codebase or codebase_context and code_request)
 
     match = bot.predict_intent(message)
     response_intent = "code_explain" if code_request else match.tag
@@ -312,14 +458,16 @@ def chat(http_request: Request, request: ChatRequest, user: dict | None = Depend
     source = "local"
 
     # Snippet explanations should focus on the pasted code, not on retrieved
-    # documents (which may be OCR-noisy). Conceptual SQL questions still use RAG.
-    retrieve = not code_request
+    # documents (which may be OCR-noisy). Codebase/repo questions DO use local code RAG.
+    has_code_snippet = bool("```" in message or re.search(r"\bselect\b[\s\S]{0,200}?\bfrom\b", message, re.IGNORECASE))
+    retrieve = (not code_request) or (codebase_question and not has_code_snippet)
+    retrieval_text = _retrieval_query(message, history) if retrieve else message
 
     # Prefer Supabase pgvector when configured; fall back to local in-memory RAG.
     rag_hits = []
-    if retrieve and store.enabled and user_id:
+    if retrieve and store.enabled and user_id and not codebase_question:
         try:
-            q_emb = rag._model.encode([message], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)[0].tolist() if rag._model or rag._load_model() else None
+            q_emb = rag._model.encode([retrieval_text], normalize_embeddings=True, convert_to_numpy=True, show_progress_bar=False)[0].tolist() if rag._model or rag._load_model() else None
             if q_emb is not None:
                 # Fetch more candidates, then re-rank with lexical overlap.
                 rag_hits = store.search_rag(
@@ -328,30 +476,57 @@ def chat(http_request: Request, request: ChatRequest, user: dict | None = Depend
                     top_k=max(rag.top_k * 4, 12),
                     min_score=rag.min_score,
                 )
-                rag_hits = RagIndex.rerank_hits(message, rag_hits, top_k=rag.top_k)
+                rag_hits = RagIndex.rerank_hits(retrieval_text, rag_hits, top_k=rag.top_k)
         except Exception:
             rag_hits = []
     if retrieve and not rag_hits:
-        rag_hits = rag.search(message) if rag.enabled else []
+        search_k = max(rag.top_k, 5) if codebase_question else rag.top_k
+        rag_hits = rag.search(retrieval_text, top_k=search_k, prefer_code=codebase_question) if rag.enabled else []
     retrieved_context = rag.format_hits(rag_hits)
-
-    history = conversations.history(conversation_id)
-    if store.enabled and user_id:
-        store.ensure_conversation(conversation_id=conversation_id, user_id=user_id)
-        db_history = store.history(conversation_id=conversation_id, user_id=user_id, limit=10)
-        if db_history:
-            history = db_history
 
     def code_fallback() -> str:
         local_explanation = explain_sql_locally(message)
         if local_explanation:
             return local_explanation
+        local_answer = answer_sql_question_locally(message, history=history)
+        if local_answer:
+            return local_answer
+        # Try extracting SQL from recent conversation context for follow-ups.
+        recent_text_for_code = "\n".join(
+            m.get("content", "")
+            for m in history[-6:]
+            if m.get("role") in {"user", "assistant"} and m.get("content")
+        )
+        local_from_context = explain_sql_locally(recent_text_for_code)
+        if local_from_context:
+            return local_from_context
+        if codebase_question and rag_hits:
+            files = []
+            for h in rag_hits:
+                if h.chunk.source not in files:
+                    files.append(h.chunk.source)
+                if len(files) >= 4:
+                    break
+            file_list = ", ".join(f"`{f}`" for f in files)
+            top = rag_hits[0].chunk
+            snippet = top.text[:500].strip()
+            return (
+                f"Relevant files: {file_list}.\n\n"
+                f"From `{top.source}`:\n{snippet}\n\n"
+                "AI phrasing is unavailable, so this is a direct code-context excerpt. Ask about a specific file/function for a deeper walkthrough."
+            )
         label = code_language or "that snippet"
+        if (code_language == "sql") or ("sql" in (message + " " + recent_text_for_code).lower()):
+            return (
+                "Use `SELECT` to choose columns and `FROM` to choose the table.\n\n"
+                "Example:\n```sql\nSELECT * FROM jobs;\nSELECT name, department_name FROM employees;\n```"
+                "\n- `*` means all columns.\n"
+                "- Name specific columns to return only those columns."
+            )
         return (
             f"The AI phrasing layer is off or unavailable, so I can't walk through {label} line by line right now. "
-            "Local mode can still explain SQL queries — paste a SELECT, INSERT, UPDATE, or DELETE statement."
+            "Paste the code/SQL or ask about a specific file in this repo and I'll use the indexed code context."
         )
-
     if request.use_ai and llm.enabled:
         generated = llm.generate(
             user_message=message,
@@ -459,6 +634,41 @@ def get_conversation_messages(conversation_id: str, user: dict | None = Depends(
     return {"messages": rows}
 
 
+class WeatherRequest(BaseModel):
+    place: str | None = Field(default=None, max_length=120)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    location_name: str | None = Field(default=None, max_length=120)
+
+
+@app.get("/weather")
+def weather_get(place: str | None = None, latitude: float | None = None, longitude: float | None = None, location_name: str | None = None):
+    try:
+        result = resolve_and_get_weather(place=place, latitude=latitude, longitude=longitude, use_ip_fallback=True)
+        if location_name and not place and latitude is not None and longitude is not None:
+            # preserve friendly label when coords were supplied
+            result = result.__class__(**{**result.to_dict(), "location_name": location_name})
+        return result.to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Could not fetch weather: {type(e).__name__}: {str(e)[:160]}")
+
+
+@app.post("/weather")
+def weather_post(request: WeatherRequest):
+    try:
+        result = resolve_and_get_weather(
+            place=request.place,
+            latitude=request.latitude,
+            longitude=request.longitude,
+            use_ip_fallback=True,
+        )
+        if request.location_name and not request.place and request.latitude is not None and request.longitude is not None:
+            result = result.__class__(**{**result.to_dict(), "location_name": request.location_name})
+        return result.to_dict()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Could not fetch weather: {type(e).__name__}: {str(e)[:160]}")
+
+
 def _extract_document_text(name: str, content: bytes) -> str:
     ext = os.path.splitext(name)[1].lower()
     if ext == ".pdf":
@@ -471,6 +681,30 @@ def _extract_document_text(name: str, content: bytes) -> str:
 
         return _csv_to_text(raw)
     return raw
+
+
+_FOLLOWUP_RE = re.compile(
+    r"\b(it|that|this|those|them|its|their|previous|above|earlier|same|again|more|continue|elaborate|simplify|example|another)\b",
+    re.IGNORECASE,
+)
+
+
+def _retrieval_query(message: str, history: list[dict[str, str]]) -> str:
+    """Use recent context when the user sends a short follow-up."""
+    text = " ".join((message or "").split()).strip()
+    if not text or not history:
+        return text
+    # Code/SQL snippets and long, specific questions are usually self-contained.
+    if "```" in text or len(text) > 180:
+        return text
+    is_followup = bool(_FOLLOWUP_RE.search(text)) or len(text.split()) <= 8
+    if not is_followup:
+        return text
+    recent_users = [m.get("content", "").strip() for m in history if m.get("role") == "user" and m.get("content")]
+    if not recent_users:
+        return text
+    context = " ".join(recent_users[-2:])[-500:]
+    return f"{context}\n\nFollow-up question: {text}"
 
 
 def _index_document_text(*, user_id: str, name: str, text: str, doc_id: str | None) -> tuple[int, int]:

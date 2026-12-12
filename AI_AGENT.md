@@ -1,6 +1,6 @@
 # AI Agent Handoff — Conversational AI Project
 
-**Updated:** 2026-12-08  
+**Updated:** 2026-12-10  
 **Purpose:** Give any future AI agent a complete, safe snapshot of what has been
 built, what is currently working, and what should be done next.
 
@@ -10,9 +10,9 @@ built, what is currently working, and what should be done next.
 
 ## Current status (latest)
 
-- **Backend tests:** `72/72` passing (`.\.venv\Scripts\python -m unittest discover -s tests`, 2026-12-08).
-- **Frontend:** `cd web; bun x tsc --noEmit` and `bun run build` passed after latest changes.
-- **Supabase:** migration applied/fixed; `/health` on 2026-12-08 reports `db=true`, `storage=true`, `bucket=knowledge`, `auth_required=true`, `last_error=null`. User confirmed sign-in works and `conversations/messages` rows appear.
+- **Backend tests:** `72/72` passing (`.\.venv\Scripts\python -m unittest discover -s tests`, 2026-12-10).
+- **Frontend:** `cd web; bun x tsc --noEmit` passed on 2026-12-10 after UI changes (`bun run build` was last verified 2026-12-08).
+- **Supabase:** migration applied/fixed; `/health` on 2026-12-10 reports `status=ok`, `db=true`, `storage=true`, `bucket=knowledge`, `auth_required=true`, `last_error=null`. Signed-in chat/history requires auth.
 - **Auth enforcement:** root `.env` has `SUPABASE_AUTH_REQUIRED=1`; unauthenticated chat fails by design.
 - **Knowledge upload:** uploads persist metadata/chunks and the file in the `knowledge` bucket (bucket auto-created on first upload). Signed-in doc management lists `SQL-Manual-Full.txt` with 144 chunks (new chunking) and storage path `<user-id>/SQL-Manual-Full.txt`. Retrieval checks for INNER JOIN / GROUP BY / WHERE all return `SQL-Manual-Full.txt` as every top hit.
 - **ML training:** DistilBERT intent model training completed (`models/intent-distilbert/`, `reports/intent-train.json`): 69 labels, train/eval/test 1891/212/531, eval acc 81.13% (macro F1 0.485), test acc 82.30% (macro F1 0.498). Comparable to TF-IDF baseline (82.1%); keep both for showcase/baseline-vs-ML comparison.
@@ -25,6 +25,8 @@ built, what is currently working, and what should be done next.
 - **Code/query explanations (2026-12-08):** deterministic detection of pasted code/SQL routes to a dedicated code prompt (`src/code_explain.py` + `CODE_SYSTEM` in `src/llm.py`); language is inferred from fences/patterns; SQL gets a rule-based local clause explainer when the LLM is off/unavailable. Secret-exfiltration checks moved to `src/safety.py` so code that merely mentions `api_key`/`password` is not blocked. UI renders fenced code blocks with language labels and inline code in both user and assistant messages.
 - **Knowledge cleanup (2026-12-08):** SQLi payload CSVs (`SQLiV3.csv`, `sqliv2.csv`, `sqli.csv`) were removed from the signed-in user's `knowledge_documents`/`rag_chunks`; `SQL-Manual-Full.txt` remains the SQL knowledge source. Existing chunks were indexed before the new chunking, so use the sidebar reindex button (or `scripts/reindex_knowledge.py`) to apply it.
 - **Answer-quality pass (2026-12-08):** fixed the main causes of odd replies: the stale `TOPIC_FOCUS=...If context is missing, say so` instruction that made the model refuse answerable questions; `GROUNDED_SYSTEM` being used whenever RAG returned *any* chunk (so noisy OCR chunks forced a refusal) — matched notes are now authoritative and retrieved chunks are optional context with general-knowledge fallback; demo/marine/query-router intents no longer hijack general questions; and canned demo replies (“I'm here for questions about myself and this demo”, “great day to learn NLP”, fake office hours) were rewritten to be honest about what the bot can do. Reply formatting now preserves code indentation, keeps bullets/paragraphs, and closes an open code fence when truncating.
+- **Conversation follow-up context (2026-12-10):** fixed follow-ups losing the previous topic. `api.py` now loads history before retrieval, uses a 20-message window (in-memory `ConversationStore` + Supabase history), and builds a context-aware retrieval query for short follow-up/pronoun messages by appending the last 2 user messages; long/specific questions and pasted code/SQL remain self-contained. `src/llm.py` prompt rules now explicitly require resolving follow-ups/pronouns, continuing the same topic unless the user clearly changes subject, and using earlier snippet context for code follow-ups. Fixed a missing `re` import in `api.py`.
+- **UI (2026-12-10):** removed the small crystal ball from the top model pill and added a larger responsive hero crystal ball on the empty chat screen (`web/app/page.tsx`, `web/app/globals.css`).
 
 ## What was implemented in this phase
 
@@ -45,6 +47,7 @@ built, what is currently working, and what should be done next.
 - Knowledge upload UI: signed-in sidebar upload for `.md/.txt/.csv/.pdf`, plus a document list with per-document reindex (applies current chunking) and delete.
 - Assistant replies show a collapsible **Sources** panel (top hits with source/tag, kind, score, chunk id) whenever RAG context was used.
 - App defocused from Marine Life branding/prompts/copy (`web/app/page.tsx`, `web/app/layout.tsx`, login/signup labels). Neutral prompts now used.
+- Empty-state hero includes a large `CrystalizedBall` above the main prompt; the small top-pill orb was removed.
 
 ### 3) RAG (local + Supabase-aware)
 - `src/rag.py`: local embedding index over intent responses and `knowledge/*.md|*.txt|*.csv|*.pdf`.

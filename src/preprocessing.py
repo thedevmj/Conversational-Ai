@@ -25,6 +25,90 @@ _FALLBACK_STOPWORDS = {
 _WORD_RE = re.compile(r"^[a-z]+(?:'[a-z]+)?$")
 _LEMMATIZER = WordNetLemmatizer()
 
+# Small, deterministic typo/abbreviation fixes for common chat input.
+_COMMON_FIXES = {
+    "wat": "what",
+    "wht": "what",
+    "waht": "what",
+    "whats": "what",
+    "pls": "please",
+    "plz": "please",
+    "plzz": "please",
+    "u": "you",
+    "ur": "your",
+    "r": "are",
+    "ru": "are",
+    "im": "i",
+    "dont": "do",
+    "doesnt": "does",
+    "cant": "can",
+    "couldnt": "could",
+    "wont": "will",
+    "isnt": "is",
+    "arent": "are",
+    "idk": "know",
+    "thx": "thanks",
+    "thanx": "thanks",
+    "bcz": "because",
+    "coz": "because",
+    "cuz": "because",
+    "abt": "about",
+    "info": "information",
+    "exmple": "example",
+    "exampl": "example",
+    "explaination": "explanation",
+    "explian": "explain",
+    "explan": "explain",
+    "definately": "definitely",
+    "definatly": "definitely",
+    "selct": "select",
+    "selet": "select",
+    "colum": "column",
+    "colums": "column",
+    "coloum": "column",
+    "coloums": "column",
+    "tabl": "table",
+    "databse": "database",
+    "databae": "database",
+    "querry": "query",
+    "qery": "query",
+    "retrun": "return",
+    "funtion": "function",
+    "fucntion": "function",
+    "marien": "marine",
+    "polution": "pollution",
+    "enviroment": "environment",
+    "photosynthsis": "photosynthesis",
+    "photosyntesis": "photosynthesis",
+    "bioluminiscence": "bioluminescence",
+    "echolocaton": "echolocation",
+    "wheather": "weather",
+    "wether": "weather",
+    "temprature": "temperature",
+    "tempature": "temperature",
+    "jok": "joke",
+    "jock": "joke",
+    "joek": "joke",
+    "featurs": "features",
+    "feautres": "features",
+    "fetures": "features",
+    "chatbt": "chatbot",
+    "chabot": "chatbot",
+    "chatbor": "chatbot",
+    "assistent": "assistant",
+    "asistant": "assistant",
+    "colums": "columns",
+    "colum": "column",
+    "colmn": "column",
+    "selct": "select",
+    "selet": "select",
+    "slect": "select",
+    "form": "from",
+    "wheather": "weather",
+    "wether": "weather",
+    "temprature": "temperature",
+}
+
 
 def _stopwords() -> set[str]:
     ensure_nltk_data()
@@ -34,6 +118,15 @@ def _stopwords() -> set[str]:
         return set(stopwords.words("english"))
     except LookupError:
         return set(_FALLBACK_STOPWORDS)
+
+
+def _fix_token(token: str) -> str:
+    token = token.strip("'")
+    if not token:
+        return token
+    fixed = _COMMON_FIXES.get(token, token)
+    # Common repeated-letter typo: "hellooo" -> "helloo" isn't useful; keep simple.
+    return fixed
 
 
 def tokenize(text: str) -> list[str]:
@@ -47,11 +140,12 @@ def tokenize(text: str) -> list[str]:
         # Fallback if the Punkt models could not be downloaded.
         raw_tokens = re.findall(r"[A-Za-z']+", text.lower())
 
-    return [
-        token.strip("'")
-        for token in raw_tokens
-        if _WORD_RE.match(token) and len(token.strip("'")) > 1
-    ]
+    cleaned: list[str] = []
+    for raw in raw_tokens:
+        token = _fix_token(raw.lower())
+        if _WORD_RE.match(token) and len(token.strip("'")) > 1:
+            cleaned.append(token.strip("'"))
+    return cleaned
 
 
 def _lemmatize(token: str) -> str:
